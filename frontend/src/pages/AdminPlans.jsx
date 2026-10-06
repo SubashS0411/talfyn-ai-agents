@@ -52,11 +52,32 @@ export const AdminPlans = () => {
       ) : data.length === 0 ? (
         <EmptyState 
           icon={CreditCard}
-          title="No Data Found"
-          description="There is currently no data to display for this section."
+          title="No Plans Found"
+          description="There are currently no pricing plans configured."
         />
       ) : (
-        <div>Data loaded</div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1rem' }}>
+          {data.map(plan => (
+            <div key={plan.id} className="card" style={{ padding: '1.25rem', backgroundColor: '#fff', borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+                <h3 style={{ fontSize: '1.125rem', fontWeight: 600 }}>{plan.name}</h3>
+                <span className="badge badge-primary">{plan.subscribers} Subs</span>
+              </div>
+              <div style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '1rem' }}>
+                ${plan.price}<span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', fontWeight: 400 }}>/mo</span>
+              </div>
+              <ul style={{ listStyle: 'none', padding: 0, margin: 0, marginBottom: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                {plan.features.map((feature, idx) => (
+                  <li key={idx} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--success)' }}><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+              <button className="btn btn-primary" style={{ width: '100%', padding: '0.5rem', fontSize: '0.875rem' }}>Edit Plan</button>
+            </div>
+          ))}
+        </div>
       )}
     </div>
   );

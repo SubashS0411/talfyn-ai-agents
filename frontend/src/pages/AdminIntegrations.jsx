@@ -52,11 +52,45 @@ export const AdminIntegrations = () => {
       ) : data.length === 0 ? (
         <EmptyState 
           icon={Link}
-          title="No Data Found"
-          description="There is currently no data to display for this section."
+          title="No Integrations Found"
+          description="There are currently no platform integrations configured."
         />
       ) : (
-        <div>Data loaded</div>
+        <div className="card" style={{ overflowX: 'auto', backgroundColor: '#fff', borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+          <table className="table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+            <thead>
+              <tr style={{ borderBottom: '1px solid #eee' }}>
+                <th style={{ padding: '12px 16px' }}>Integration Name</th>
+                <th style={{ padding: '12px 16px' }}>Status</th>
+                <th style={{ padding: '12px 16px' }}>Companies Using</th>
+                <th style={{ padding: '12px 16px', textAlign: 'right' }}>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.map(integration => (
+                <tr key={integration.id} style={{ borderBottom: '1px solid #f9f9f9' }}>
+                  <td style={{ padding: '12px 16px', fontWeight: 500 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                      <div style={{ padding: '0.5rem', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--radius-md)', color: 'var(--primary)' }}>
+                        <Link size={16} />
+                      </div>
+                      {integration.name}
+                    </div>
+                  </td>
+                  <td style={{ padding: '12px 16px' }}>
+                    <span className={`badge ${integration.status === 'Active' ? 'badge-success' : 'badge-warning'}`}>
+                      {integration.status}
+                    </span>
+                  </td>
+                  <td style={{ padding: '12px 16px' }}>{integration.companiesUsing}</td>
+                  <td style={{ padding: '12px 16px', textAlign: 'right' }}>
+                    <button className="btn btn-ghost btn-sm">Configure</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

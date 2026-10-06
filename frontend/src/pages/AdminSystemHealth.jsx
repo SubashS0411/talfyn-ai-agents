@@ -49,14 +49,39 @@ export const AdminSystemHealth = () => {
         <div style={{ padding: '1rem', backgroundColor: '#fee2e2', color: '#991b1b', borderRadius: 'var(--radius-md)' }}>
           {error}
         </div>
-      ) : data.length === 0 ? (
+      ) : !data || Object.keys(data).length === 0 ? (
         <EmptyState 
           icon={HeartPulse}
           title="No Data Found"
-          description="There is currently no data to display for this section."
+          description="There is currently no system health data to display."
         />
       ) : (
-        <div>Data loaded</div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1.5rem' }}>
+          <div className="card" style={{ padding: '1.5rem', backgroundColor: '#fff', borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+            <h3 style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>Platform Status</h3>
+            <div style={{ fontSize: '1.5rem', fontWeight: 600, color: 'var(--success)' }}>{data.status}</div>
+          </div>
+          <div className="card" style={{ padding: '1.5rem', backgroundColor: '#fff', borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+            <h3 style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>Uptime</h3>
+            <div style={{ fontSize: '1.5rem', fontWeight: 600 }}>{data.uptime}</div>
+          </div>
+          <div className="card" style={{ padding: '1.5rem', backgroundColor: '#fff', borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+            <h3 style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>Server Load</h3>
+            <div style={{ fontSize: '1.5rem', fontWeight: 600 }}>{data.serverLoad}</div>
+          </div>
+          <div className="card" style={{ padding: '1.5rem', backgroundColor: '#fff', borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+            <h3 style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>Memory Usage</h3>
+            <div style={{ fontSize: '1.5rem', fontWeight: 600 }}>{data.memoryUsage}</div>
+          </div>
+          <div className="card" style={{ padding: '1.5rem', backgroundColor: '#fff', borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+            <h3 style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>DB Latency</h3>
+            <div style={{ fontSize: '1.5rem', fontWeight: 600 }}>{data.databaseLatency}</div>
+          </div>
+          <div className="card" style={{ padding: '1.5rem', backgroundColor: '#fff', borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+            <h3 style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>Active Connections</h3>
+            <div style={{ fontSize: '1.5rem', fontWeight: 600 }}>{data.activeConnections}</div>
+          </div>
+        </div>
       )}
     </div>
   );

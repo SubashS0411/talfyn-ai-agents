@@ -29,9 +29,9 @@ export const AdminDashboard = () => {
         if (res.status === 404) {
           // Default zero state when backend route is not implemented
           setStats({
-            totalCompanies: 0,
-            activeUsers: 0,
-            aiTasksProcessed: 0,
+            activeCompanies: 0,
+            totalUsers: 0,
+            documentsProcessed: 0,
             systemAlerts: 0
           });
           return;
@@ -44,9 +44,9 @@ export const AdminDashboard = () => {
       console.error(err);
       setError('Could not load admin stats. Backend service might be unavailable.');
       setStats({
-        totalCompanies: 0,
-        activeUsers: 0,
-        aiTasksProcessed: 0,
+        activeCompanies: 0,
+        totalUsers: 0,
+        documentsProcessed: 0,
         systemAlerts: 0
       });
     } finally {
@@ -76,25 +76,25 @@ export const AdminDashboard = () => {
       <section className="admin-stats-grid">
         <AdminStatCard 
           title="Total Companies" 
-          value={stats ? stats.totalCompanies : '-'} 
+          value={stats ? stats.activeCompanies : '-'} 
           icon={<Building2 size={20} color="var(--card-color)" />} 
           color="#3b82f6"
         />
         <AdminStatCard 
           title="Active Users" 
-          value={stats ? stats.activeUsers : '-'} 
+          value={stats ? stats.totalUsers : '-'} 
           icon={<Users size={20} color="var(--card-color)" />} 
           color="#8b5cf6"
         />
         <AdminStatCard 
           title="AI Tasks Processed" 
-          value={stats ? stats.aiTasksProcessed : '-'} 
+          value={stats ? stats.documentsProcessed : '-'} 
           icon={<FileText size={20} color="var(--card-color)" />} 
           color="#10b981"
         />
         <AdminStatCard 
           title="System Alerts" 
-          value={stats ? stats.systemAlerts : '-'} 
+          value={stats ? (stats.systemAlerts || 0) : '-'} 
           icon={<AlertCircle size={20} color="var(--card-color)" />} 
           color="#ef4444"
         />

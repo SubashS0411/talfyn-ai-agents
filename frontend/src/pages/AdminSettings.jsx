@@ -49,14 +49,43 @@ export const AdminSettings = () => {
         <div style={{ padding: '1rem', backgroundColor: '#fee2e2', color: '#991b1b', borderRadius: 'var(--radius-md)' }}>
           {error}
         </div>
-      ) : data.length === 0 ? (
+      ) : !data || Object.keys(data).length === 0 ? (
         <EmptyState 
           icon={Settings}
-          title="No Data Found"
-          description="There is currently no data to display for this section."
+          title="No Settings Found"
+          description="There are currently no settings configured."
         />
       ) : (
-        <div>Data loaded</div>
+        <div className="card" style={{ padding: '2rem', display: 'flex', flexDirection: 'column', gap: '1.5rem', backgroundColor: '#fff', borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+          <div>
+            <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '0.5rem' }}>Maintenance Mode</h3>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+              <span className={`badge ${data.maintenanceMode ? 'badge-danger' : 'badge-success'}`}>
+                {data.maintenanceMode ? 'Enabled' : 'Disabled'}
+              </span>
+              <button className="btn btn-ghost btn-sm">Toggle</button>
+            </div>
+          </div>
+          <hr style={{ border: 'none', borderTop: '1px solid #eee' }} />
+          <div>
+            <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '0.5rem' }}>Global Alert Message</h3>
+            <input type="text" className="input" defaultValue={data.globalAlert || ''} placeholder="e.g. Scheduled maintenance at 2 AM" style={{ width: '100%', maxWidth: '400px', padding: '0.75rem', border: '1px solid #ddd', borderRadius: '4px' }} />
+          </div>
+          <hr style={{ border: 'none', borderTop: '1px solid #eee' }} />
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.5rem' }}>
+            <div>
+              <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '0.5rem' }}>Max Upload Size (MB)</h3>
+              <input type="number" className="input" defaultValue={data.maxUploadSizeMB} style={{ width: '100%', padding: '0.75rem', border: '1px solid #ddd', borderRadius: '4px' }} />
+            </div>
+            <div>
+              <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '0.5rem' }}>AI Confidence Threshold</h3>
+              <input type="number" className="input" step="0.01" defaultValue={data.aiConfidenceThreshold} style={{ width: '100%', padding: '0.75rem', border: '1px solid #ddd', borderRadius: '4px' }} />
+            </div>
+          </div>
+          <div style={{ marginTop: '1rem' }}>
+            <button className="btn btn-primary">Save Changes</button>
+          </div>
+        </div>
       )}
     </div>
   );

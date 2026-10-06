@@ -52,11 +52,43 @@ export const AdminKnowledge = () => {
       ) : data.length === 0 ? (
         <EmptyState 
           icon={Database}
-          title="No Data Found"
-          description="There is currently no data to display for this section."
+          title="No Knowledge Base Found"
+          description="There is currently no global knowledge content."
         />
       ) : (
-        <div>Data loaded</div>
+        <div className="card" style={{ overflowX: 'auto', backgroundColor: '#fff', borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+          <table className="table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+            <thead>
+              <tr style={{ borderBottom: '1px solid #eee' }}>
+                <th style={{ padding: '12px 16px' }}>Topic</th>
+                <th style={{ padding: '12px 16px' }}>Articles Count</th>
+                <th style={{ padding: '12px 16px' }}>Last Updated</th>
+                <th style={{ padding: '12px 16px', textAlign: 'right' }}>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.map(topic => (
+                <tr key={topic.id} style={{ borderBottom: '1px solid #f9f9f9' }}>
+                  <td style={{ padding: '12px 16px', fontWeight: 500 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                      <div style={{ padding: '0.5rem', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--radius-md)', color: 'var(--primary)' }}>
+                        <Database size={16} />
+                      </div>
+                      {topic.topic}
+                    </div>
+                  </td>
+                  <td style={{ padding: '12px 16px' }}>{topic.articles}</td>
+                  <td style={{ padding: '12px 16px', color: 'var(--text-secondary)' }}>
+                    {new Date(topic.lastUpdated).toLocaleDateString()}
+                  </td>
+                  <td style={{ padding: '12px 16px', textAlign: 'right' }}>
+                    <button className="btn btn-ghost btn-sm">Manage</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

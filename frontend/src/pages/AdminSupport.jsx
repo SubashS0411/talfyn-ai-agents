@@ -52,11 +52,46 @@ export const AdminSupport = () => {
       ) : data.length === 0 ? (
         <EmptyState 
           icon={LifeBuoy}
-          title="No Data Found"
-          description="There is currently no data to display for this section."
+          title="No Tickets Found"
+          description="There are currently no support tickets."
         />
       ) : (
-        <div>Data loaded</div>
+        <div className="card" style={{ overflowX: 'auto', backgroundColor: '#fff', borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+          <table className="table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+            <thead>
+              <tr style={{ borderBottom: '1px solid #eee' }}>
+                <th style={{ padding: '12px 16px' }}>Ticket ID</th>
+                <th style={{ padding: '12px 16px' }}>Company</th>
+                <th style={{ padding: '12px 16px' }}>Subject</th>
+                <th style={{ padding: '12px 16px' }}>Priority</th>
+                <th style={{ padding: '12px 16px' }}>Status</th>
+                <th style={{ padding: '12px 16px', textAlign: 'right' }}>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.map(ticket => (
+                <tr key={ticket.id} style={{ borderBottom: '1px solid #f9f9f9' }}>
+                  <td style={{ padding: '12px 16px', fontWeight: 500, color: 'var(--text-secondary)' }}>{ticket.id}</td>
+                  <td style={{ padding: '12px 16px', fontWeight: 500 }}>{ticket.company}</td>
+                  <td style={{ padding: '12px 16px' }}>{ticket.subject}</td>
+                  <td style={{ padding: '12px 16px' }}>
+                    <span className={`badge ${ticket.priority === 'High' ? 'badge-danger' : 'badge-gray'}`}>
+                      {ticket.priority}
+                    </span>
+                  </td>
+                  <td style={{ padding: '12px 16px' }}>
+                    <span className={`badge ${ticket.status === 'Open' ? 'badge-primary' : 'badge-success'}`}>
+                      {ticket.status}
+                    </span>
+                  </td>
+                  <td style={{ padding: '12px 16px', textAlign: 'right' }}>
+                    <button className="btn btn-ghost btn-sm">View</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

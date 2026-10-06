@@ -53,10 +53,46 @@ export const AdminAgents = () => {
         <EmptyState 
           icon={Bot}
           title="No Data Found"
-          description="There is currently no data to display for this section."
+          description="There is currently no AI agent data to display."
         />
       ) : (
-        <div>Data loaded</div>
+        <div className="card" style={{ overflowX: 'auto', backgroundColor: '#fff', borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+          <table className="table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+            <thead>
+              <tr style={{ borderBottom: '1px solid #eee' }}>
+                <th style={{ padding: '12px 16px' }}>Agent Name</th>
+                <th style={{ padding: '12px 16px' }}>Version</th>
+                <th style={{ padding: '12px 16px' }}>Status</th>
+                <th style={{ padding: '12px 16px' }}>Tasks Processed</th>
+                <th style={{ padding: '12px 16px', textAlign: 'right' }}>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.map(agent => (
+                <tr key={agent.id} style={{ borderBottom: '1px solid #f9f9f9' }}>
+                  <td style={{ padding: '12px 16px', fontWeight: 500 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                      <div style={{ padding: '0.5rem', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--radius-md)', color: 'var(--primary)' }}>
+                        <Bot size={16} />
+                      </div>
+                      {agent.name}
+                    </div>
+                  </td>
+                  <td style={{ padding: '12px 16px' }}><span className="badge badge-gray">{agent.version}</span></td>
+                  <td style={{ padding: '12px 16px' }}>
+                    <span className={`badge ${agent.status === 'Healthy' ? 'badge-success' : 'badge-warning'}`}>
+                      {agent.status}
+                    </span>
+                  </td>
+                  <td style={{ padding: '12px 16px' }}>{agent.tasksProcessed.toLocaleString()}</td>
+                  <td style={{ padding: '12px 16px', textAlign: 'right' }}>
+                    <button className="btn btn-ghost btn-sm">Configure</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

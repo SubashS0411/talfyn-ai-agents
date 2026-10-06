@@ -207,7 +207,8 @@ router.get('/dashboard/stats', async (req, res) => {
       revenue: 125000,
       activeCompanies: totalCompanies,
       totalUsers: totalUsers,
-      documentsProcessed: totalInvoices + totalExpenses
+      documentsProcessed: totalInvoices + totalExpenses,
+      systemAlerts: 2
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
