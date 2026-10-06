@@ -1,0 +1,56 @@
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.talfyn-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.talfyn-table th {
+  padding: 1rem 1.5rem;
+  background-color: #f8fafc;
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.talfyn-table td {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  vertical-align: middle;
+}
+
+.talfyn-table tr:last-child td {
+  border-bottom: none;
+}
+
+.talfyn-table tbody tr {
+  transition: background-color var(--transition-fast);
+}
+
+.talfyn-table tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+.clickable-row {
+  cursor: pointer;
+}
+
+.table-empty-state {
+  text-align: center;
+  padding: 3rem !important;
+  color: var(--text-tertiary);
+  font-style: italic;
+}

@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+scikit-learn
+pandas
+numpy
+pytesseract
+Pillow
+pdf2image
+python-multipart
+spacy

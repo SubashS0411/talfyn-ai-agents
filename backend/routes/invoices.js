@@ -1,0 +1,191 @@
+const express = require('express');
+const router = express.Router();
+const multer = require('multer');
+const path = require('path');
+const authenticateToken = require('../middleware/auth');
+const Invoice = require('../models/Invoice');
+const User = require('../models/User');
+const Payment = require('../models/Payment');
+const axios = require('axios');
+const FormData = require('form-data');
+const fs = require('fs');
+
+// Configure multer for file uploads
+const storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, 'uploads/'); // Ensure this directory exists
+  },
+  filename: function (req, file, cb) {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    cb(null, 'invoice-' + uniqueSuffix + path.extname(file.originalname));
+  }
+});
+const upload = multer({ storage: storage });
+
+// POST: Upload a new invoice
+router.post('/', authenticateToken, upload.single('file'), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: 'No file uploaded' });
+    }
+
+    // STRICT ISOLATION: The invoice is strictly bound to the uploader's company
+    const companyId = req.user.company_id;
+    
+    // Look up the user ID based on the email in the token
+    const uploader = await User.findOne({ email: req.user.sub });
+    if (!uploader) return res.status(404).json({ error: 'User not found' });
+
+    const newInvoice = new Invoice({
+      companyId: companyId,
+      uploadedBy: uploader._id,
+      fileName: req.file.originalname,
+      fileUrl: '/uploads/' + req.file.filename,
+      status: 'pending', 
+      risk_level: 'low',
+    });
+
+    await newInvoice.save();
+
+    // Asynchronously send to Python ML Service
+    setImmediate(async () => {
+      try {
+        const formData = new FormData();
+        formData.append('file', fs.createReadStream(req.file.path));
+
+        // 1. Call Python Extraction Model
+        const mlResponse = await axios.post('http://127.0.0.1:8001/api/extract/invoice', formData, {
+          headers: formData.getHeaders()
+        });
+
+        const extractedData = mlResponse.data;
+        newInvoice.status = 'needs_review';
+        newInvoice.extractedData = extractedData;
+
+        // 2. Call Python Risk Model
+        const riskResponse = await axios.post('http://127.0.0.1:8001/api/analyze/risk', {
+          vendor: extractedData.vendor,
+          amount: extractedData.amount,
+          historical_amounts: [] // Would fetch from DB in full prod
+        });
+
+        newInvoice.risk_level = riskResponse.data.risk_level;
+        newInvoice.findings = riskResponse.data.findings;
+
+        await newInvoice.save();
+      } catch (err) {
+        console.error('Python ML Service Error:', err.message);
+        newInvoice.status = 'needs_review';
+        newInvoice.extractedData = { vendor: 'AI Error', amount: 0, date: new Date(), confidence: 0 };
+        await newInvoice.save();
+      }
+    });
+
+    res.status(201).json({ message: 'Invoice uploaded successfully', invoice: newInvoice });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to upload invoice' });
+  }
+});
+
+// GET: List all invoices for the user's company ONLY
+router.get('/', authenticateToken, async (req, res) => {
+  try {
+    const companyId = req.user.company_id;
+    
+    // STRICT ISOLATION: Query filters by req.user.company_id
+    const invoices = await Invoice.find({ companyId: companyId })
+      .populate('uploadedBy', 'name email')
+      .sort({ createdAt: -1 });
+      
+    // Map to the format the frontend expects temporarily
+    const formattedInvoices = invoices.map(inv => ({
+      id: inv._id,
+      supplier: inv.extractedData?.vendor || 'Processing...',
+      date: inv.createdAt.toLocaleDateString(),
+      amount: inv.extractedData?.amount ? `$${inv.extractedData.amount}` : 'Processing...',
+      status: inv.status === 'needs_review' ? 'Pending Approval' : (inv.status === 'pending' ? 'Processing' : inv.status),
+      risk: inv.risk_level === 'low' ? 'Low' : (inv.risk_level === 'high' ? 'High' : 'Medium')
+    }));
+
+    res.json(formattedInvoices);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to fetch invoices' });
+  }
+});
+
+module.exports = router;
+
+// GET: Retrieve a single invoice's detailed information
+router.get('/:id', authenticateToken, async (req, res) => {
+  try {
+    const companyId = req.user.company_id;
+    const invoice = await Invoice.findOne({ _id: req.params.id, companyId: companyId })
+      .populate('uploadedBy', 'name email');
+
+    if (!invoice) {
+      return res.status(404).json({ error: 'Invoice not found or access denied' });
+    }
+
+    res.json(invoice);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to fetch invoice details' });
+  }
+});
+
+// PUT: Approve an invoice
+router.put('/:id/approve', authenticateToken, async (req, res) => {
+  try {
+    const companyId = req.user.company_id;
+    const invoice = await Invoice.findOneAndUpdate(
+      { _id: req.params.id, companyId: companyId },
+      { status: 'approved' },
+      { new: true }
+    );
+
+    if (!invoice) return res.status(404).json({ error: 'Invoice not found' });
+
+    // Auto-create a Payment record so the Payments page shows it
+    const dueDateDays = 30; // Default net-30 terms
+    const dueDate = new Date();
+    dueDate.setDate(dueDate.getDate() + dueDateDays);
+
+    const existingPayment = await Payment.findOne({ invoiceId: invoice._id });
+    if (!existingPayment) {
+      await Payment.create({
+        companyId,
+        invoiceId: invoice._id,
+        vendor: invoice.extractedData?.vendor || 'Unknown Vendor',
+        amount: invoice.extractedData?.amount || 0,
+        dueDate,
+        status: 'upcoming',
+        aiFollowUpRecommendation: 'Schedule payment within 30 days to maintain good vendor relations.'
+      });
+    }
+
+    res.json({ message: 'Invoice approved', invoice });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to approve invoice' });
+  }
+});
+
+// PUT: Reject an invoice
+router.put('/:id/reject', authenticateToken, async (req, res) => {
+  try {
+    const companyId = req.user.company_id;
+    const invoice = await Invoice.findOneAndUpdate(
+      { _id: req.params.id, companyId: companyId },
+      { status: 'rejected' },
+      { new: true }
+    );
+
+    if (!invoice) return res.status(404).json({ error: 'Invoice not found' });
+    res.json({ message: 'Invoice rejected', invoice });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to reject invoice' });
+  }
+});

@@ -1,0 +1,152 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { ShieldAlert, ArrowLeft, CheckCircle2, XCircle, FileText, Bot } from 'lucide-react';
+import { Button } from '../components/Button/Button';
+import { Badge } from '../components/Badge/Badge';
+import { showToast } from '../components/Toast/Toast';
+import './ExpenseReview.css';
+
+export const ExpenseReview = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [expense, setExpense] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [isActing, setIsActing] = useState(false);
+
+  useEffect(() => {
+    const fetchExpense = async () => {
+      try {
+        setIsLoading(true);
+        const token = localStorage.getItem('token');
+        const res = await fetch(`http://localhost:8000/api/expenses/${id}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error('Failed to fetch expense details');
+        const data = await res.json();
+        setExpense(data);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchExpense();
+  }, [id]);
+
+  const handleDecision = async (decision) => {
+    if (!window.confirm(`Are you sure you want to ${decision} this expense?`)) return;
+    setIsActing(true);
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`http://localhost:8000/api/expenses/${id}/${decision}`, {
+        method: 'PUT',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!res.ok) throw new Error(`Failed to ${decision} expense`);
+      
+      showToast('success', 'Success', `Expense ${decision}d successfully`);
+      navigate('/expenses');
+    } catch (err) {
+      showToast('error', 'Action failed', err.message);
+    } finally {
+      setIsActing(false);
+    }
+  };
+
+  if (isLoading) return <div className="expense-review-loading">Loading...</div>;
+  if (error) return <div className="expense-review-error">{error}</div>;
+  if (!expense) return <div className="expense-review-error">Expense not found</div>;
+
+  const hasViolations = expense.policyCheck?.violations?.length > 0;
+  const statusColor = expense.status === 'approved' ? 'success' : expense.status === 'rejected' ? 'danger' : 'warning';
+
+  return (
+    <div className="expense-review-page">
+      <header className="expense-review-header">
+        <div className="header-left">
+          <button className="back-btn" onClick={() => navigate('/expenses')}>
+            <ArrowLeft size={20} />
+          </button>
+          <div>
+            <h1>Expense Review</h1>
+            <p>Expense ID: {expense._id}</p>
+          </div>
+        </div>
+        <div className="header-actions">
+          <Badge variant={statusColor}>{expense.status.replace('_', ' ').toUpperCase()}</Badge>
+          {expense.status === 'needs_review' && (
+            <>
+              <Button onClick={() => handleDecision('approve')} disabled={isActing} variant="primary">
+                <CheckCircle2 size={16} style={{ marginRight: '0.4rem' }} /> Approve
+              </Button>
+              <Button onClick={() => handleDecision('reject')} disabled={isActing} variant="secondary">
+                <XCircle size={16} style={{ marginRight: '0.4rem' }} /> Reject
+              </Button>
+            </>
+          )}
+        </div>
+      </header>
+
+      <div className="expense-review-content">
+        <div className="expense-details-card">
+          <h2><FileText size={18} /> Details</h2>
+          <div className="details-grid">
+            <div className="detail-item">
+              <label>Employee</label>
+              <span>{expense.uploadedBy?.name || expense.uploadedBy?.email}</span>
+            </div>
+            <div className="detail-item">
+              <label>Category</label>
+              <span>{expense.category}</span>
+            </div>
+            <div className="detail-item">
+              <label>Date</label>
+              <span>{new Date(expense.date).toLocaleDateString()}</span>
+            </div>
+            <div className="detail-item">
+              <label>Amount</label>
+              <span className="amount-value">₹{expense.amount?.toFixed(2)}</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="ai-evaluation-card">
+          <h2><Bot size={18} /> AI Policy Evaluation</h2>
+          <div className="evaluation-content">
+            <div className="eval-summary">
+              <span className="eval-label">Risk Level:</span>
+              <Badge variant={
+                expense.risk_level === 'critical' || expense.risk_level === 'high' ? 'danger' :
+                expense.risk_level === 'medium' ? 'warning' : 'success'
+              }>{expense.risk_level.toUpperCase()}</Badge>
+            </div>
+            <div className="eval-summary">
+              <span className="eval-label">Confidence:</span>
+              <span>{(expense.policyCheck?.confidence * 100).toFixed(0) || 95}%</span>
+            </div>
+            
+            {hasViolations ? (
+              <div className="violations-list">
+                <div className="violations-header">
+                  <ShieldAlert size={16} className="text-danger" />
+                  <h4>Policy Violations Detected</h4>
+                </div>
+                <ul>
+                  {expense.policyCheck.violations.map((v, i) => (
+                    <li key={i}>{v}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <div className="no-violations">
+                <CheckCircle2 size={16} className="text-success" />
+                <span>No policy violations detected.</span>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

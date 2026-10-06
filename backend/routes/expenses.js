@@ -1,0 +1,146 @@
+const express = require('express');
+const router = express.Router();
+const authenticateToken = require('../middleware/auth');
+const Expense = require('../models/Expense');
+const User = require('../models/User');
+
+// POST: Submit a new expense
+router.post('/', authenticateToken, async (req, res) => {
+  try {
+    const { category, amount, date, receiptUrl } = req.body;
+
+    // STRICT ISOLATION: The expense is strictly bound to the uploader's company
+    const companyId = req.user.company_id;
+    
+    const uploader = await User.findOne({ email: req.user.sub });
+    if (!uploader) return res.status(404).json({ error: 'User not found' });
+
+    // Fetch company policies
+    const Policy = require('../models/Policy');
+    const policies = await Policy.find({ companyId });
+    const policyStrings = policies.map(p => `${p.name}: ${p.content}`);
+
+    // Call Python ML Service
+    let aiResult = { violations: [], risk_level: 'low', confidence: 0.95, status: 'approved' };
+    
+    try {
+      const fetch = (await import('node-fetch')).default;
+      const aiRes = await fetch('http://localhost:8001/api/analyze/policy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          category,
+          amount: parseFloat(amount),
+          policies: policyStrings
+        })
+      });
+      
+      if (aiRes.ok) {
+        aiResult = await aiRes.json();
+      } else {
+        console.error("AI service error:", await aiRes.text());
+        // Fallback to basic rule
+        if (amount > 10000) aiResult.violations.push("Amount exceeds 10,000 limit (fallback)");
+      }
+    } catch (aiErr) {
+      console.error("Could not connect to AI Engine. Using fallback.", aiErr.message);
+      if (amount > 10000) aiResult.violations.push("Amount exceeds 10,000 limit (fallback)");
+    }
+
+    const newExpense = new Expense({
+      companyId: companyId,
+      uploadedBy: uploader._id,
+      category,
+      amount,
+      date,
+      receiptUrl,
+      status: aiResult.violations.length > 0 ? 'needs_review' : 'approved',
+      risk_level: aiResult.risk_level,
+      policyCheck: {
+        violations: aiResult.violations,
+        confidence: aiResult.confidence
+      }
+    });
+
+    await newExpense.save();
+    res.status(201).json({ message: 'Expense submitted successfully', expense: newExpense });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to submit expense' });
+  }
+});
+
+// GET: List all expenses for the user's company ONLY
+router.get('/', authenticateToken, async (req, res) => {
+  try {
+    const companyId = req.user.company_id;
+    
+    // STRICT ISOLATION: Query filters by req.user.company_id
+    const expenses = await Expense.find({ companyId: companyId })
+      .populate('uploadedBy', 'name')
+      .sort({ createdAt: -1 });
+      
+    // Map to the format the frontend expects temporarily
+    const formattedExpenses = expenses.map(exp => ({
+      id: exp._id,
+      employee: exp.uploadedBy ? exp.uploadedBy.name : 'Unknown',
+      category: exp.category,
+      amount: `₹${exp.amount.toFixed(2)}`,
+      date: new Date(exp.date).toLocaleDateString(),
+      status: exp.status.charAt(0).toUpperCase() + exp.status.slice(1).replace('_', ' ')
+    }));
+
+    res.json(formattedExpenses);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to fetch expenses' });
+  }
+});
+
+// GET: Fetch a single expense by ID
+router.get('/:id', authenticateToken, async (req, res) => {
+  try {
+    const expense = await Expense.findOne({ _id: req.params.id, companyId: req.user.company_id })
+      .populate('uploadedBy', 'name email');
+    
+    if (!expense) return res.status(404).json({ error: 'Expense not found' });
+    res.json(expense);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to fetch expense' });
+  }
+});
+
+// PUT: Approve an expense
+router.put('/:id/approve', authenticateToken, async (req, res) => {
+  try {
+    const expense = await Expense.findOneAndUpdate(
+      { _id: req.params.id, companyId: req.user.company_id },
+      { status: 'approved' },
+      { new: true }
+    );
+    if (!expense) return res.status(404).json({ error: 'Expense not found' });
+    res.json({ message: 'Expense approved', expense });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to approve expense' });
+  }
+});
+
+// PUT: Reject an expense
+router.put('/:id/reject', authenticateToken, async (req, res) => {
+  try {
+    const expense = await Expense.findOneAndUpdate(
+      { _id: req.params.id, companyId: req.user.company_id },
+      { status: 'rejected' },
+      { new: true }
+    );
+    if (!expense) return res.status(404).json({ error: 'Expense not found' });
+    res.json({ message: 'Expense rejected', expense });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to reject expense' });
+  }
+});
+
+module.exports = router;

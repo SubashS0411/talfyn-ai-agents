@@ -1,0 +1,50 @@
+const mongoose = require('mongoose');
+
+const invoiceSchema = new mongoose.Schema({
+  companyId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Company',
+    required: true
+  },
+  uploadedBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    required: true
+  },
+  fileName: {
+    type: String,
+    required: true
+  },
+  fileUrl: {
+    type: String,
+    required: true
+  },
+  status: {
+    type: String,
+    enum: ['pending', 'processing', 'needs_review', 'approved', 'rejected', 'escalated'],
+    default: 'processing'
+  },
+  risk_level: {
+    type: String,
+    enum: ['low', 'medium', 'high', 'critical'],
+    default: 'low'
+  },
+  extractedData: {
+    vendor: String,
+    amount: Number,
+    date: Date,
+    poNumber: String,
+    confidence: Number
+  },
+  findings: [{
+    title: String,
+    description: String,
+    severity: String
+  }],
+  aiRecommendation: {
+    action: String,
+    reason: String
+  }
+}, { timestamps: true });
+
+module.exports = mongoose.model('Invoice', invoiceSchema);
