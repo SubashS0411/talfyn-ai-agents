@@ -33,6 +33,9 @@ const bankTransactionSchema = new mongoose.Schema({
   },
   aiMatchConfidence: {
     type: Number
+  },
+  aiMatchExplanation: {
+    type: String
   }
 }, { timestamps: true });
 

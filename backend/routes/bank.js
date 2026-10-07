@@ -92,7 +92,7 @@ router.post('/upload', authenticateToken, async (req, res) => {
       }));
 
       try {
-        const mlResponse = await axios.post('http://127.0.0.1:8001/api/reconcile/bank', {
+        const mlResponse = await axios.post('http://127.0.0.1:8001/api/reconcile/explain', {
           transactions: pyTransactions,
           ledger: pyLedger
         });
@@ -102,7 +102,8 @@ router.post('/upload', authenticateToken, async (req, res) => {
           await BankTransaction.findByIdAndUpdate(match.transaction_id, {
             status: 'matched',
             matchedTo: { modelType: 'Invoice', entityId: match.matched_ledger_id },
-            aiMatchConfidence: match.confidence
+            aiMatchConfidence: match.confidence,
+            aiMatchExplanation: match.explanation
           });
         }
       } catch (mlErr) {

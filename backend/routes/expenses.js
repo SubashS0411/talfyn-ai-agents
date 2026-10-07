@@ -25,7 +25,7 @@ router.post('/', authenticateToken, async (req, res) => {
     
     try {
       const fetch = (await import('node-fetch')).default;
-      const aiRes = await fetch('http://localhost:8001/api/analyze/policy', {
+      const aiRes = await fetch('http://localhost:8001/api/analyze/policy/explain', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -58,7 +58,8 @@ router.post('/', authenticateToken, async (req, res) => {
       risk_level: aiResult.risk_level,
       policyCheck: {
         violations: aiResult.violations,
-        confidence: aiResult.confidence
+        confidence: aiResult.confidence,
+        explanation: aiResult.explanation
       }
     });
 

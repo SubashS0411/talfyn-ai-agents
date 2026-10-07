@@ -39,7 +39,8 @@ const expenseSchema = new mongoose.Schema({
   },
   policyCheck: {
     violations: [String],
-    confidence: Number
+    confidence: Number,
+    explanation: String
   }
 }, { timestamps: true });
 

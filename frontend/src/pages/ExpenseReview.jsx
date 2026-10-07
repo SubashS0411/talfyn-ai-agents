@@ -144,6 +144,13 @@ export const ExpenseReview = () => {
                 <span>No policy violations detected.</span>
               </div>
             )}
+            
+            {expense.policyCheck?.explanation && (
+              <div className="ai-explanation" style={{ marginTop: '1rem', padding: '1rem', backgroundColor: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                <h4 style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.875rem', fontWeight: 600, margin: 0 }}><Bot size={16} /> Qwen Analysis</h4>
+                <p style={{ fontSize: '0.875rem', marginTop: '0.5rem', color: '#475569', marginBottom: 0 }}>{expense.policyCheck.explanation}</p>
+              </div>
+            )}
           </div>
         </div>
       </div>

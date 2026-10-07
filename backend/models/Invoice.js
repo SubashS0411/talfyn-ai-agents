@@ -44,7 +44,8 @@ const invoiceSchema = new mongoose.Schema({
   aiRecommendation: {
     action: String,
     reason: String
-  }
+  },
+  explanation: String
 }, { timestamps: true });
 
 module.exports = mongoose.model('Invoice', invoiceSchema);

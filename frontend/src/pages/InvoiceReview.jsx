@@ -126,6 +126,16 @@ export const InvoiceReview = () => {
             </div>
           )}
 
+          {invoice.explanation && (
+            <div className="ai-explanation" style={{ marginBottom: '1.5rem', padding: '1rem', backgroundColor: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+              <h4 style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.875rem', fontWeight: 600, margin: 0 }}>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg>
+                Qwen Risk Analysis
+              </h4>
+              <p style={{ fontSize: '0.875rem', marginTop: '0.5rem', color: '#475569', marginBottom: 0 }}>{invoice.explanation}</p>
+            </div>
+          )}
+
           <div className="panel-section">
             <h3>Vendor Details</h3>
             <div className="form-grid">

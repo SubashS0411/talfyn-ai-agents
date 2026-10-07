@@ -54,16 +54,22 @@ router.post('/', authenticateToken, upload.single('file'), async (req, res) => {
         formData.append('file', fs.createReadStream(req.file.path));
 
         // 1. Call Python Extraction Model
-        const mlResponse = await axios.post('http://127.0.0.1:8001/api/extract/invoice', formData, {
+        const mlResponse = await axios.post('http://127.0.0.1:8001/api/extract/invoice/llm', formData, {
           headers: formData.getHeaders()
         });
 
-        const extractedData = mlResponse.data;
+        const resultData = mlResponse.data;
+        const extractedData = {
+          vendor: resultData.vendor_name,
+          amount: resultData.total_amount,
+          date: resultData.invoice_date,
+          confidence: resultData.ocr_confidence
+        };
         newInvoice.status = 'needs_review';
         newInvoice.extractedData = extractedData;
 
         // 2. Call Python Risk Model
-        const riskResponse = await axios.post('http://127.0.0.1:8001/api/analyze/risk', {
+        const riskResponse = await axios.post('http://127.0.0.1:8001/api/analyze/risk/explain', {
           vendor: extractedData.vendor,
           amount: extractedData.amount,
           historical_amounts: [] // Would fetch from DB in full prod
@@ -71,6 +77,7 @@ router.post('/', authenticateToken, upload.single('file'), async (req, res) => {
 
         newInvoice.risk_level = riskResponse.data.risk_level;
         newInvoice.findings = riskResponse.data.findings;
+        newInvoice.explanation = riskResponse.data.explanation;
 
         await newInvoice.save();
       } catch (err) {

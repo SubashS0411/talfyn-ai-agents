@@ -70,7 +70,12 @@ export const BankReconciliation = () => {
 
   const columns = [
     { header: 'Date', render: (row) => new Date(row.date).toLocaleDateString() },
-    { header: 'Description', accessor: 'description' },
+    { header: 'Description', render: (row) => (
+      <div>
+        <div>{row.description}</div>
+        {row.aiMatchExplanation && <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '4px' }}><strong>Qwen AI:</strong> {row.aiMatchExplanation}</div>}
+      </div>
+    ) },
     { header: 'Type', render: (row) => <Badge variant={row.type === 'credit' ? 'success' : 'default'}>{row.type.toUpperCase()}</Badge> },
     { header: 'Amount', render: (row) => `$${row.amount.toFixed(2)}` },
     { header: 'Status', render: (row) => getStatusBadge(row.status) },
