@@ -49,3 +49,58 @@ def match_transactions(bank_transactions: list, ledger_entries: list):
             })
             
     return matches
+
+
+# ---------------------------------------------------------------------------
+# Ollama Explanation Layer (does NOT modify match results)
+# ---------------------------------------------------------------------------
+
+def explain_reconciliation_result(txn_description: str, ledger_description: str, confidence: float, matched: bool) -> str:
+    """
+    Uses the local Ollama LLM to generate a human-readable explanation
+    of a bank reconciliation match/no-match result.
+
+    IMPORTANT: This function ONLY explains the result. It does NOT
+    alter the confidence score, match decision, or any financial record.
+
+    Args:
+        txn_description    : Bank transaction description
+        ledger_description : Matched ledger entry description
+        confidence         : Confidence score from TF-IDF cosine similarity
+        matched            : Whether a match was found
+
+    Returns:
+        A plain-English explanation string, or a fallback if Ollama is unavailable.
+    """
+    try:
+        from models.ollama_client import query_ollama
+    except ImportError:
+        return "Explanation service unavailable (ollama_client not found)."
+
+    system_prompt = (
+        "You are a bank reconciliation explainer for Talfyn AI. "
+        "Your job is to explain why a bank transaction was matched or not matched "
+        "to a ledger entry, based on TF-IDF cosine similarity results. "
+        "You must NOT modify any financial figures, scores, or decisions. "
+        "Keep your explanation concise (2-3 sentences)."
+    )
+
+    status = "matched" if matched else "not matched"
+    prompt = (
+        f"A bank transaction was analyzed for reconciliation:\n"
+        f"Bank Description: '{txn_description}'\n"
+        f"Ledger Entry: '{ledger_description}'\n"
+        f"Similarity Confidence: {confidence * 100:.1f}%\n"
+        f"Result: {status.upper()}\n\n"
+        "Please explain this reconciliation result to a finance team in plain English."
+    )
+
+    explanation = query_ollama(prompt, system_prompt)
+
+    if explanation.startswith("[Ollama Unavailable]"):
+        if matched:
+            return f"Transaction matched with {confidence * 100:.1f}% confidence based on description similarity and exact amount match."
+        return "No matching ledger entry found for this bank transaction."
+
+    return explanation
+

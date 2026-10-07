@@ -72,3 +72,66 @@ def extract_invoice_data(file_bytes: bytes, filename: str):
         "confidence": 0.92,
         "raw_text_snippet": extracted_text[:100]
     }
+
+
+# ---------------------------------------------------------------------------
+# Ollama-assisted Structured Extraction (AFTER OCR — OCR is authoritative)
+# ---------------------------------------------------------------------------
+
+def extract_invoice_data_with_llm(file_bytes: bytes, filename: str) -> dict:
+    """
+    Runs the existing deterministic OCR/PDF extraction pipeline first,
+    then optionally uses the local Ollama LLM to improve structured field
+    extraction from the raw OCR text.
+
+    The LLM result is ONLY used to supplement missing fields.
+    The deterministic OCR result is always returned as the primary source.
+
+    Args:
+        file_bytes : Raw bytes of the uploaded invoice file
+        filename   : Original filename (used to detect PDF vs image)
+
+    Returns:
+        Enriched extraction dict with an added 'llm_extracted' key
+        containing the LLM's structured extraction (or {} if unavailable).
+    """
+    # Step 1: Run existing deterministic OCR pipeline (unchanged)
+    ocr_result = extract_invoice_data(file_bytes, filename)
+
+    # Step 2: Optionally run LLM extraction on the raw text
+    try:
+        from models.ollama_client import query_ollama_json
+    except ImportError:
+        ocr_result["llm_extracted"] = {}
+        return ocr_result
+
+    raw_text = ocr_result.get("raw_text_snippet", "")
+    if not raw_text.strip() or raw_text.startswith("No text") or raw_text.startswith("Failed"):
+        ocr_result["llm_extracted"] = {}
+        return ocr_result
+
+    system_prompt = (
+        "You are a document data extractor for Talfyn AI. "
+        "Extract structured financial information from the given invoice text. "
+        "Respond ONLY with a valid JSON object. Do not include any other text. "
+        "If a field cannot be found, use an empty string."
+    )
+
+    prompt = (
+        f"Extract the following fields from this invoice text and return ONLY valid JSON:\n\n"
+        f"Text:\n{raw_text}\n\n"
+        "Required JSON schema:\n"
+        '{"vendor_name": "", "invoice_number": "", "invoice_date": "", "total_amount": "", "currency": ""}'
+    )
+
+    llm_data = query_ollama_json(prompt, system_prompt)
+
+    # Validate: never blindly trust LLM — only accept string values
+    safe_llm = {}
+    for key in ["vendor_name", "invoice_number", "invoice_date", "total_amount", "currency"]:
+        val = llm_data.get(key, "")
+        if isinstance(val, str):
+            safe_llm[key] = val.strip()
+
+    ocr_result["llm_extracted"] = safe_llm
+    return ocr_result

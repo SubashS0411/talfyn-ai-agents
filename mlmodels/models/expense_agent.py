@@ -114,3 +114,61 @@ def evaluate_expense_policy(category: str, amount: float, policies: List[str]) -
         "confidence": confidence,
         "status": "needs_review" if len(violations) > 0 else "approved"
     }
+
+
+# ---------------------------------------------------------------------------
+# Ollama Explanation Layer (does NOT modify SVM classification output)
+# ---------------------------------------------------------------------------
+
+def explain_expense_result(category: str, amount: float, policy_result: dict) -> str:
+    """
+    Uses the local Ollama LLM to generate a human-readable explanation
+    of the SVM expense policy evaluation result.
+
+    IMPORTANT: This function ONLY explains the result. It does NOT alter
+    the violations list, risk_level, confidence, or approval status.
+
+    Args:
+        category      : Expense category (e.g. 'lunch', 'travel')
+        amount        : Submitted expense amount
+        policy_result : Output dict from evaluate_expense_policy()
+
+    Returns:
+        A plain-English explanation string, or a fallback if Ollama is unavailable.
+    """
+    try:
+        from models.ollama_client import query_ollama
+    except ImportError:
+        return "Explanation service unavailable (ollama_client not found)."
+
+    status = policy_result.get("status", "unknown")
+    risk_level = policy_result.get("risk_level", "unknown")
+    violations = policy_result.get("violations", [])
+    confidence = policy_result.get("confidence", 0.0)
+    violation_text = " | ".join(violations) if violations else "None"
+
+    system_prompt = (
+        "You are a finance compliance explainer for Talfyn AI. "
+        "Your job is to explain expense policy evaluation results to employees in plain, professional English. "
+        "You must NOT modify any financial figures, policy thresholds, or approval decisions. "
+        "Keep your explanation concise (2-4 sentences)."
+    )
+
+    prompt = (
+        f"An employee submitted an expense for the category '{category}' with an amount of ₹{amount}.\n"
+        f"The SVM policy classifier evaluated the submission:\n"
+        f"Status: {status.upper()}\n"
+        f"Risk Level: {risk_level.upper()}\n"
+        f"Model Confidence: {confidence * 100:.1f}%\n"
+        f"Policy Violations: {violation_text}\n\n"
+        "Please explain this result to the employee in plain English."
+    )
+
+    explanation = query_ollama(prompt, system_prompt)
+
+    if explanation.startswith("[Ollama Unavailable]"):
+        if status == "approved":
+            return f"Your expense of ₹{amount} for '{category}' has been approved."
+        return f"Your expense of ₹{amount} for '{category}' requires review. Violations: {violation_text}"
+
+    return explanation

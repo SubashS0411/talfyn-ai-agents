@@ -50,3 +50,60 @@ def analyze_risk(vendor: str, amount: float, historical_amounts: list):
         "risk_level": risk_level,
         "findings": findings
     }
+
+
+# ---------------------------------------------------------------------------
+# Ollama Explanation Layer (does NOT modify the fraud score)
+# ---------------------------------------------------------------------------
+
+def explain_fraud_result(vendor: str, amount: float, risk_result: dict) -> str:
+    """
+    Uses the local Ollama LLM to generate a human-readable explanation
+    of the Isolation Forest fraud detection result.
+
+    IMPORTANT: This function ONLY explains the result. It does NOT alter
+    the risk_level, anomaly score, or any financial decision.
+
+    Args:
+        vendor      : Vendor/category name
+        amount      : Transaction amount
+        risk_result : Output dict from analyze_risk()
+
+    Returns:
+        A plain-English explanation string, or a fallback message if
+        Ollama is unavailable.
+    """
+    try:
+        from models.ollama_client import query_ollama
+    except ImportError:
+        return "Explanation service unavailable (ollama_client not found)."
+
+    risk_level = risk_result.get("risk_level", "unknown")
+    findings = risk_result.get("findings", [])
+    finding_texts = "; ".join([f.get("description", "") for f in findings]) or "No specific anomalies detected."
+
+    system_prompt = (
+        "You are a finance risk explainer for Talfyn AI. "
+        "Your job is to explain ML fraud detection results to finance teams in plain English. "
+        "You must NOT modify any financial figures, risk scores, or decisions. "
+        "Keep your explanation concise (2-4 sentences)."
+    )
+
+    prompt = (
+        f"A transaction from vendor '{vendor}' for the amount ₹{amount} was analyzed "
+        f"by an Isolation Forest anomaly detection model.\n"
+        f"Result: Risk Level = {risk_level.upper()}\n"
+        f"Findings: {finding_texts}\n\n"
+        "Please explain this result to a finance manager in plain English."
+    )
+
+    explanation = query_ollama(prompt, system_prompt)
+
+    if explanation.startswith("[Ollama Unavailable]"):
+        # Graceful fallback — core result is unaffected
+        if risk_level == "high":
+            return f"High risk flagged: {finding_texts}"
+        return "Transaction appears to be within normal spending patterns."
+
+    return explanation
+

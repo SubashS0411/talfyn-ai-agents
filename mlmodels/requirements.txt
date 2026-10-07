@@ -9,3 +9,5 @@ pdf2image
 python-multipart
 spacy
 PyPDF2
+requests
+python-dotenv
