@@ -8,25 +8,26 @@ const Expense = require('../models/Expense');
 router.get('/stats', authenticateToken, async (req, res) => {
   try {
     const companyId = req.user.company_id;
+    const filter = companyId ? { companyId } : {};
 
     // Strict isolation: only count documents belonging to the user's company
-    const pendingInvoices = await Invoice.countDocuments({ companyId: companyId, status: 'needs_review' });
-    const pendingExpenses = await Expense.countDocuments({ companyId: companyId, status: 'needs_review' });
+    const pendingInvoices = await Invoice.countDocuments({ ...filter, status: 'needs_review' });
+    const pendingExpenses = await Expense.countDocuments({ ...filter, status: 'needs_review' });
     const totalPending = pendingInvoices + pendingExpenses;
 
-    const invoicesProcessed = await Invoice.countDocuments({ companyId: companyId, status: 'approved' });
-    const expensesProcessed = await Expense.countDocuments({ companyId: companyId, status: 'approved' });
+    const invoicesProcessed = await Invoice.countDocuments({ ...filter, status: 'approved' });
+    const expensesProcessed = await Expense.countDocuments({ ...filter, status: 'approved' });
     const totalProcessed = invoicesProcessed + expensesProcessed;
 
-    const highRiskInvoices = await Invoice.countDocuments({ companyId: companyId, risk_level: 'high' });
-    const highRiskExpenses = await Expense.countDocuments({ companyId: companyId, risk_level: 'high' });
+    const highRiskInvoices = await Invoice.countDocuments({ ...filter, risk_level: 'high' });
+    const highRiskExpenses = await Expense.countDocuments({ ...filter, risk_level: 'high' });
     const totalRiskAlerts = highRiskInvoices + highRiskExpenses;
 
     res.json({
       pendingApprovals: totalPending,
       invoicesProcessed: totalProcessed,
       riskAlerts: totalRiskAlerts,
-      aiTasksRunning: await Invoice.countDocuments({ companyId: companyId, status: 'processing' })
+      aiTasksRunning: await Invoice.countDocuments({ ...filter, status: 'processing' })
     });
   } catch (err) {
     console.error(err);

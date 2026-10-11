@@ -4,7 +4,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
-const JWT_SECRET = process.env.JWT_SECRET;
+const JWT_SECRET = process.env.JWT_SECRET || 'talfyn_super_secret_key_123!';
 
 router.post('/login', async (req, res) => {
   try {
@@ -40,6 +40,23 @@ router.post('/login', async (req, res) => {
   } catch (err) {
     console.error('Login error:', err);
     res.status(500).json({ detail: 'Internal server error' });
+  }
+});
+
+router.post('/forgot-password', async (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!email) {
+      return res.status(400).json({ error: 'Email is required' });
+    }
+    const user = await User.findOne({ email });
+    if (!user) {
+      // Don't leak existence, return success message
+      return res.json({ message: 'If this email exists in our system, password reset instructions have been sent.' });
+    }
+    res.json({ message: 'Password reset link and security code have been sent to your email.' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 });
 

@@ -1,9 +1,20 @@
 import React from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, Navigate } from 'react-router-dom';
 import { Sidebar } from '../../components/Sidebar/Sidebar';
 import './DashboardLayout.css';
 
 export const DashboardLayout = () => {
+  const token = localStorage.getItem('token') || localStorage.getItem('talfyn_token');
+  const role = localStorage.getItem('talfyn_role');
+
+  if (!token) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (role === 'Super Admin') {
+    return <Navigate to="/admin/dashboard" replace />;
+  }
+
   return (
     <div className="dashboard-layout">
       <Sidebar />

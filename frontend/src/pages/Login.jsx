@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/Button/Button';
 import { Input } from '../components/Input/Input';
-import { Lock, Mail, Loader2 } from 'lucide-react';
+import { Modal } from '../components/Modal/Modal';
+import { Lock, Mail, Loader2, CheckCircle2 } from 'lucide-react';
 import { showToast } from '../components/Toast/Toast';
 import './Login.css';
 
@@ -11,7 +12,31 @@ export const Login = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [isForgotOpen, setIsForgotOpen] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState('');
+  const [forgotLoading, setForgotLoading] = useState(false);
+  const [forgotSuccess, setForgotSuccess] = useState(false);
   const navigate = useNavigate();
+
+  const handleForgotPassword = async (e) => {
+    e.preventDefault();
+    if (!forgotEmail) return;
+    setForgotLoading(true);
+    try {
+      const res = await fetch('http://localhost:8000/api/auth/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: forgotEmail })
+      });
+      const data = await res.json();
+      setForgotSuccess(true);
+      showToast('success', 'Reset Email Sent', data.message);
+    } catch (err) {
+      showToast('error', 'Error', err.message);
+    } finally {
+      setForgotLoading(false);
+    }
+  };
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -111,7 +136,14 @@ export const Login = () => {
               <input type="checkbox" disabled={loading} />
               <span>Remember me</span>
             </label>
-            <a href="#forgot" className="forgot-password">Forgot password?</a>
+            <button 
+              type="button" 
+              onClick={() => { setIsForgotOpen(true); setForgotSuccess(false); setForgotEmail(''); }} 
+              className="forgot-password"
+              style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+            >
+              Forgot password?
+            </button>
           </div>
 
           <Button type="submit" fullWidth className="login-submit-btn" disabled={loading}>
@@ -123,6 +155,41 @@ export const Login = () => {
           <p>Secure financial access portal</p>
         </div>
       </div>
+
+      <Modal isOpen={isForgotOpen} onClose={() => setIsForgotOpen(false)} title="Reset Password">
+        {forgotSuccess ? (
+          <div style={{ textAlign: 'center', padding: '1.5rem 0' }}>
+            <CheckCircle2 size={48} color="var(--brand-success)" style={{ margin: '0 auto 1rem' }} />
+            <h3 style={{ fontSize: '1.1rem', fontWeight: 600, marginBottom: '0.5rem' }}>Instructions Sent!</h3>
+            <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>
+              If your email is registered in Talfyn AI, you will receive password reset instructions shortly.
+            </p>
+            <Button onClick={() => setIsForgotOpen(false)} style={{ width: '100%' }}>
+              Back to Sign In
+            </Button>
+          </div>
+        ) : (
+          <form onSubmit={handleForgotPassword} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+              Enter your corporate email address to receive password reset instructions.
+            </p>
+            <Input 
+              label="Email Address" 
+              type="email" 
+              placeholder="name@company.com" 
+              value={forgotEmail} 
+              onChange={e => setForgotEmail(e.target.value)} 
+              required 
+            />
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '1rem' }}>
+              <Button variant="secondary" type="button" onClick={() => setIsForgotOpen(false)}>Cancel</Button>
+              <Button type="submit" disabled={forgotLoading}>
+                {forgotLoading ? 'Sending...' : 'Send Reset Link'}
+              </Button>
+            </div>
+          </form>
+        )}
+      </Modal>
     </div>
   );
 };

@@ -22,11 +22,26 @@ export const Dashboard = () => {
     try {
       setIsLoading(true);
       setError(null);
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('token') || localStorage.getItem('talfyn_token');
+      if (!token) {
+        window.location.href = '/login';
+        return;
+      }
       const res = await fetch('http://localhost:8000/api/dashboard/stats', {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (!res.ok) {
+        if (res.status === 401 || res.status === 403) {
+          const errData = await res.json().catch(() => ({}));
+          if (res.status === 401 || errData.error === 'Invalid token.' || errData.error === 'Invalid or expired token.') {
+            localStorage.removeItem('token');
+            localStorage.removeItem('talfyn_token');
+            localStorage.removeItem('talfyn_role');
+            window.location.href = '/login';
+            return;
+          }
+          throw new Error(errData.error || 'Access forbidden');
+        }
         if (res.status === 404) {
           // Default zero state when backend route is not implemented
           setStats({

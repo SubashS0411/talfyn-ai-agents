@@ -9,6 +9,12 @@ const authenticateToken = require('../middleware/auth');
 // Get current user's company info
 router.get('/me', authenticateToken, async (req, res) => {
   try {
+    if (!req.user.company_id) {
+      if (req.user.role === 'Super Admin') {
+        return res.json({ name: 'Talfyn AI Platform', max_employees: 999 });
+      }
+      return res.status(404).json({ error: 'Company not found' });
+    }
     const company = await Company.findById(req.user.company_id);
     if (!company) return res.status(404).json({ error: 'Company not found' });
     res.json(company);

@@ -147,6 +147,33 @@ router.put('/users/:id/role', async (req, res) => {
   }
 });
 
+// Invite / Create user
+router.post('/users', async (req, res) => {
+  try {
+    const { name, email, role, company_id, password } = req.body;
+    if (!name || !email) {
+      return res.status(400).json({ error: 'Name and email are required' });
+    }
+    const existing = await User.findOne({ email });
+    if (existing) {
+      return res.status(400).json({ error: 'User with this email already exists' });
+    }
+    const defaultPassword = password || 'WelcomeTalfyn2026!';
+    const hashedPassword = await bcrypt.hash(defaultPassword, 10);
+    const newUser = new User({
+      name,
+      email,
+      role: role || 'Employee',
+      company_id: company_id || null,
+      password_hash: hashedPassword
+    });
+    await newUser.save();
+    res.status(201).json({ message: 'User created successfully', user: newUser });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Get AI Activity Logs
 router.get('/ai-activity', async (req, res) => {
   try {
@@ -170,7 +197,11 @@ router.get('/ai-activity', async (req, res) => {
         date: inv.createdAt,
         status: inv.status,
         confidence: inv.extractedData?.confidence || 0,
-        details: `Vendor: ${inv.extractedData?.vendorName || 'Unknown'}, Amount: ₹${inv.extractedData?.totalAmount || 0}`
+        risk_level: inv.risk_level || 'low',
+        recommendation: inv.aiRecommendation?.action || 'Approved for Payment',
+        recommendationReason: inv.aiRecommendation?.reason || 'Document validation matched expected parameters.',
+        findings: inv.findings || [{ title: 'OCR Extraction', description: 'Extracted vendor, total amount, and line items.', severity: 'info' }],
+        details: `Vendor: ${inv.extractedData?.vendor || inv.extractedData?.vendorName || 'Unknown'}, Amount: ₹${inv.extractedData?.amount || inv.extractedData?.totalAmount || 0}`
       });
     });
 
@@ -181,8 +212,14 @@ router.get('/ai-activity', async (req, res) => {
         company: exp.companyId ? exp.companyId.name : 'Unknown',
         date: exp.createdAt,
         status: exp.status,
-        confidence: exp.policyCheck?.confidence || 0,
-        details: `Violations: ${exp.policyCheck?.violations?.length || 0}, Risk: ${exp.risk_level || 'low'}`
+        confidence: exp.policyCheck?.confidence || 0.95,
+        risk_level: exp.risk_level || 'low',
+        recommendation: exp.status === 'approved' ? 'Auto-Approve Expense' : 'Escalate to Manager',
+        recommendationReason: (exp.policyCheck?.violations && exp.policyCheck.violations.length > 0)
+          ? `Violations detected: ${exp.policyCheck.violations.join(', ')}`
+          : 'Expense within standard company policy limits.',
+        findings: (exp.policyCheck?.violations || []).map(v => ({ title: 'Policy Violation', description: v, severity: 'warning' })),
+        details: `Category: ${exp.category || 'General'}, Amount: ₹${exp.amount || 0}`
       });
     });
 
@@ -225,13 +262,34 @@ router.get('/agents', (req, res) => {
   ]);
 });
 
-// Admin Knowledge
+// Admin Knowledge Base Data
+let adminKnowledgeItems = [
+  { id: '1', topic: 'Global Expense Policies', articles: 12, lastUpdated: new Date().toISOString(), description: 'Baseline corporate spending limits across all customer companies.' },
+  { id: '2', topic: 'Tax Compliance & VAT Rules', articles: 8, lastUpdated: new Date().toISOString(), description: 'GST/VAT threshold verification rules for invoice checking.' },
+  { id: '3', topic: 'Fraud Detection Patterns', articles: 24, lastUpdated: new Date().toISOString(), description: 'Known duplicate invoice attack fingerprints and shell vendor models.' }
+];
+
 router.get('/knowledge', (req, res) => {
-  res.json([
-    { id: '1', topic: 'Global Expense Policies', articles: 12, lastUpdated: new Date().toISOString() },
-    { id: '2', topic: 'Tax Compliance Rules', articles: 8, lastUpdated: new Date().toISOString() },
-    { id: '3', topic: 'Fraud Detection Patterns', articles: 24, lastUpdated: new Date().toISOString() }
-  ]);
+  res.json(adminKnowledgeItems);
+});
+
+router.post('/knowledge', (req, res) => {
+  const { topic, description, articles } = req.body;
+  if (!topic) return res.status(400).json({ error: 'Topic is required' });
+  const newItem = {
+    id: (adminKnowledgeItems.length + 1).toString(),
+    topic,
+    description: description || 'Platform-level compliance document',
+    articles: parseInt(articles, 10) || 1,
+    lastUpdated: new Date().toISOString()
+  };
+  adminKnowledgeItems.unshift(newItem);
+  res.status(201).json({ message: 'Knowledge rule uploaded successfully', item: newItem });
+});
+
+router.delete('/knowledge/:id', (req, res) => {
+  adminKnowledgeItems = adminKnowledgeItems.filter(k => k.id !== req.params.id);
+  res.json({ message: 'Knowledge topic removed successfully' });
 });
 
 // Admin Integrations
