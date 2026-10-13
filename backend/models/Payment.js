@@ -20,9 +20,13 @@ const paymentSchema = new mongoose.Schema({
   },
   // AI Payment Follow-up Agent fields
   aiFollowUpRecommendation: { type: String },
+  followUpCount: { type: Number, default: 0 },
+  lastFollowUpDate: { type: Date },
+  lastDraftMessage: { type: String },
   followUpHistory: [{
     action: String,      // 'reminder_sent', 'contacted', 'disputed', 'escalated'
     note: String,
+    draftMessage: String,
     performedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     performedAt: { type: Date, default: Date.now }
   }]

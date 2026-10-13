@@ -22,6 +22,8 @@ const documentsRoutes = require('./routes/documents');
 const invoiceAgentRoutes  = require('./routes/invoiceAgentRoutes');
 const expenseAgentRoutes  = require('./routes/expenseAgentRoutes');
 const bankReconAgentRoutes = require('./routes/bankReconAgentRoutes');
+const paymentAgentRoutes   = require('./routes/paymentAgentRoutes');
+const { initPaymentScheduler } = require('./agents/paymentAgent/followUpScheduler');
 
 // Ensure new models are registered with Mongoose at startup
 require('./models/AuditLog');
@@ -63,6 +65,7 @@ app.use('/api/documents', documentsRoutes);
 app.use('/api/agent/invoice',    invoiceAgentRoutes);
 app.use('/api/agent/expense',    expenseAgentRoutes);
 app.use('/api/agent/bank-recon', bankReconAgentRoutes);
+app.use('/api/agent/payment',    paymentAgentRoutes);
 
 app.get('/', (req, res) => {
   res.json({ status: 'ok', message: 'Talfyn AI Node.js Backend is running' });
@@ -71,4 +74,5 @@ app.get('/', (req, res) => {
 const PORT = process.env.PORT || 8000;
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
+  initPaymentScheduler().catch(err => console.warn('[server] Scheduler init note:', err.message));
 });
