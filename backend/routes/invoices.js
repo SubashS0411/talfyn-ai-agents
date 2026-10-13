@@ -53,7 +53,7 @@ router.post('/', authenticateToken, upload.single('file'), async (req, res) => {
 
     await newInvoice.save();
 
-    // Asynchronously send to Python ML Service
+    // Asynchronously send to Python ML Service, then trigger the Invoice Agent
     setImmediate(async () => {
       try {
         const formData = new FormData();
@@ -86,6 +86,15 @@ router.post('/', authenticateToken, upload.single('file'), async (req, res) => {
         newInvoice.explanation = riskResponse.data.explanation;
 
         await newInvoice.save();
+
+        // 3. Hand off to the Invoice Processing Agent for LLM validation & escalation
+        try {
+          const { runInvoiceAgent } = require('../agents/invoiceAgent/index');
+          await runInvoiceAgent(newInvoice._id.toString(), { triggeredBy: null });
+        } catch (agentErr) {
+          console.error('Invoice Agent error (non-fatal):', agentErr.message);
+        }
+
       } catch (err) {
         console.error('Python ML Service Error:', err.message);
         newInvoice.status = 'needs_review';

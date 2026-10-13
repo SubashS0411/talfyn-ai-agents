@@ -19,18 +19,26 @@ const knowledgeRoutes = require('./routes/knowledge');
 const auditRoutes = require('./routes/audit');
 const integrationsRoutes = require('./routes/integrations');
 const documentsRoutes = require('./routes/documents');
+const invoiceAgentRoutes  = require('./routes/invoiceAgentRoutes');
+const expenseAgentRoutes  = require('./routes/expenseAgentRoutes');
+const bankReconAgentRoutes = require('./routes/bankReconAgentRoutes');
+
+// Ensure new models are registered with Mongoose at startup
+require('./models/AuditLog');
+require('./models/FraudAlert');
 
 const app = express();
 
 app.use(cors({
-  origin: ['http://localhost:5173', 'http://127.0.0.1:5173']
+  origin: ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:3000', 'http://127.0.0.1:3000']
 }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static('uploads'));
 
 // Connect to MongoDB
-mongoose.connect(process.env.MONGODB_URL)
+const mongoUri = process.env.MONGO_URI || process.env.MONGODB_URL;
+mongoose.connect(mongoUri)
   .then(() => console.log('Connected to MongoDB'))
   .catch(err => console.error('MongoDB connection error:', err));
 
@@ -51,11 +59,16 @@ app.use('/api/audit', auditRoutes);
 app.use('/api/integrations', integrationsRoutes);
 app.use('/api/documents', documentsRoutes);
 
+// ── Agent routes ─────────────────────────────────────────────────────────────
+app.use('/api/agent/invoice',    invoiceAgentRoutes);
+app.use('/api/agent/expense',    expenseAgentRoutes);
+app.use('/api/agent/bank-recon', bankReconAgentRoutes);
+
 app.get('/', (req, res) => {
   res.json({ status: 'ok', message: 'Talfyn AI Node.js Backend is running' });
 });
 
-const PORT = 8000;
+const PORT = process.env.PORT || 8000;
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });

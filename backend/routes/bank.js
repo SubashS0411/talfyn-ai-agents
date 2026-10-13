@@ -4,6 +4,7 @@ const authenticateToken = require('../middleware/auth');
 const BankTransaction = require('../models/BankTransaction');
 const Invoice = require('../models/Invoice');
 const axios = require('axios');
+const { runBankReconAgent } = require('../agents/bankReconAgent/index');
 
 // GET: List bank transactions
 router.get('/transactions', authenticateToken, async (req, res) => {
@@ -67,49 +68,18 @@ router.post('/upload', authenticateToken, async (req, res) => {
       status: 'unmatched'
     });
 
-    await BankTransaction.insertMany(generatedTransactions);
+    const insertedDocs = await BankTransaction.insertMany(generatedTransactions);
 
-    // AI RECONCILIATION: Use the Python ML Matcher
-    const inserted = await BankTransaction.find({ companyId, status: 'unmatched', type: 'debit' });
-    const approvedInvoices = await Invoice.find({ companyId, status: 'approved' });
-
-    if (inserted.length > 0 && approvedInvoices.length > 0) {
-      // Map to Python format
-      const pyTransactions = inserted.map(txn => ({
-        id: txn._id.toString(),
-        date: txn.date.toISOString().split('T')[0],
-        description: txn.description,
-        amount: txn.amount,
-        type: txn.type
-      }));
-
-      const pyLedger = approvedInvoices.map(inv => ({
-        id: inv._id.toString(),
-        type: 'Invoice',
-        vendor_or_category: inv.extractedData?.vendor || 'Unknown',
-        amount: inv.extractedData?.amount || 0,
-        date: inv.createdAt.toISOString().split('T')[0]
-      }));
-
-      try {
-        const mlResponse = await axios.post('http://127.0.0.1:8001/api/reconcile/explain', {
-          transactions: pyTransactions,
-          ledger: pyLedger
-        });
-
-        const matches = mlResponse.data.matches;
-        for (let match of matches) {
-          await BankTransaction.findByIdAndUpdate(match.transaction_id, {
-            status: 'matched',
-            matchedTo: { modelType: 'Invoice', entityId: match.matched_ledger_id },
-            aiMatchConfidence: match.confidence,
-            aiMatchExplanation: match.explanation
-          });
+    // AI RECONCILIATION: Trigger the Bank Reconciliation Agent asynchronously
+    setImmediate(async () => {
+      for (const txn of insertedDocs) {
+        try {
+          await runBankReconAgent(txn._id.toString(), { triggeredBy: req.user.sub || req.user.id });
+        } catch (agentErr) {
+          console.error(`[bankUpload] BankReconAgent failed for txn ${txn._id}:`, agentErr.message);
         }
-      } catch (mlErr) {
-        console.error('Python ML Bank Matcher Error:', mlErr.message);
       }
-    }
+    });
 
     res.status(201).json({ message: 'Bank feed processed successfully' });
   } catch (err) {

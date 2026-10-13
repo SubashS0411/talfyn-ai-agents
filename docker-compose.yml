@@ -1,0 +1,156 @@
+version: '3.8'
+
+services:
+  # ─────────────────────────────────────────────
+  # Your app containers (built from your own code)
+  # ─────────────────────────────────────────────
+  backend:
+    build: ./backend
+    container_name: talfyn-backend
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    environment:
+      - PORT=5000
+      - MONGO_URI=${MONGO_URI}
+      - REDIS_URL=redis://redis:6379
+      - NEO4J_URI=bolt://neo4j:7687
+      - NEO4J_USER=neo4j
+      - NEO4J_PASSWORD=${NEO4J_PASSWORD}
+      - OLLAMA_URL=http://ollama:11434
+      - MINIO_ENDPOINT=minio
+      - MINIO_PORT=9000
+    depends_on:
+      - redis
+      - neo4j
+      - ollama
+      - minio
+    networks:
+      - talfyn-net
+
+  frontend:
+    build: ./frontend
+    container_name: talfyn-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - talfyn-net
+
+  # ─────────────────────────────────────────────
+  # Core infrastructure — all prebuilt official images
+  # ─────────────────────────────────────────────
+
+  # LLM serving — swap for your existing Qwen container
+  # if you've already built one, as long as it exposes an HTTP API.
+  ollama:
+    image: ollama/ollama:latest
+    container_name: talfyn-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    networks:
+      - talfyn-net
+    # Uncomment below if you have an NVIDIA GPU + nvidia-container-toolkit:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+  # Task queue for BullMQ (async agent task execution, retries, SLA tracking)
+  redis:
+    image: redis:7-alpine
+    container_name: talfyn-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - talfyn-net
+
+  # Web UI to inspect Redis / BullMQ job queues — handy for your Monitor Agent demo
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: talfyn-redis-ui
+    environment:
+      - REDIS_HOSTS=local:redis:6379
+    ports:
+      - "8081:8081"
+    depends_on:
+      - redis
+    networks:
+      - talfyn-net
+
+  # Graph DB — scoped to Fraud Investigation + Bank Reconciliation agents
+  neo4j:
+    image: neo4j:5-community
+    container_name: talfyn-neo4j
+    ports:
+      - "7474:7474"   # browser UI — http://localhost:7474
+      - "7687:7687"   # bolt protocol (used by your backend)
+    environment:
+      - NEO4J_AUTH=neo4j/${NEO4J_PASSWORD}
+    volumes:
+      - neo4j-data:/data
+    networks:
+      - talfyn-net
+
+  # Self-hosted S3-compatible storage for invoice/receipt files
+  minio:
+    image: minio/minio:latest
+    container_name: talfyn-minio
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"   # API
+      - "9001:9001"   # Web console — http://localhost:9001
+    environment:
+      - MINIO_ROOT_USER=${MINIO_ROOT_USER}
+      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD}
+    volumes:
+      - minio-data:/data
+    networks:
+      - talfyn-net
+
+  # ─────────────────────────────────────────────
+  # OPTIONAL: local MongoDB fallback for offline testing
+  # (your real DB is Atlas — uncomment this only if you
+  # want a no-internet-needed stand-in during dev/testing)
+  # ─────────────────────────────────────────────
+  # mongo-local:
+  #   image: mongo:7
+  #   container_name: talfyn-mongo-local
+  #   ports:
+  #     - "27017:27017"
+  #   volumes:
+  #     - mongo-data:/data/db
+  #   networks:
+  #     - talfyn-net
+  #
+  # mongo-express:
+  #   image: mongo-express:latest
+  #   container_name: talfyn-mongo-ui
+  #   environment:
+  #     - ME_CONFIG_MONGODB_SERVER=mongo-local
+  #   ports:
+  #     - "8082:8081"
+  #   depends_on:
+  #     - mongo-local
+  #   networks:
+  #     - talfyn-net
+
+networks:
+  talfyn-net:
+    driver: bridge
+
+volumes:
+  ollama-data:
+  redis-data:
+  neo4j-data:
+  minio-data:
+  # mongo-data:

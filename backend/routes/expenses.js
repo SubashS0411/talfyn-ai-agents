@@ -64,6 +64,18 @@ router.post('/', authenticateToken, async (req, res) => {
     });
 
     await newExpense.save();
+
+    // Kick off the Expense Management Agent asynchronously after saving
+    // (does not block the HTTP response — agent will update status in background)
+    setImmediate(async () => {
+      try {
+        const { runExpenseAgent } = require('../agents/expenseAgent/index');
+        await runExpenseAgent(newExpense._id.toString(), { triggeredBy: null });
+      } catch (agentErr) {
+        console.error('[expenses] Expense Agent error (non-fatal):', agentErr.message);
+      }
+    });
+
     res.status(201).json({ message: 'Expense submitted successfully', expense: newExpense });
   } catch (err) {
     console.error(err);

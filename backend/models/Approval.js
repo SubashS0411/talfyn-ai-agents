@@ -18,7 +18,7 @@ const approvalSchema = new mongoose.Schema({
   // What this approval is for
   entityType: {
     type: String,
-    enum: ['Invoice', 'Expense', 'Payment', 'Other'],
+    enum: ['Invoice', 'Expense', 'Payment', 'BankTransaction', 'Other'],
     required: true
   },
   entityId: {

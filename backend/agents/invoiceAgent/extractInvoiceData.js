@@ -1,0 +1,122 @@
+const fs = require('fs');
+const path = require('path');
+const llmService = require('../../services/llmService');
+
+/**
+ * extractInvoiceData
+ *
+ * Given an Invoice Mongoose document, read its attached file and call the
+ * local Qwen LLM (via llmService) to extract structured fields.
+ *
+ * Returns an extraction result object:
+ * {
+ *   vendor:      string | null,
+ *   amount:      number | null,
+ *   date:        string | null,   // ISO date string or raw text
+ *   poNumber:    string | null,
+ *   lineItems:   Array<{ description, quantity, unitPrice, total }>,
+ *   confidence:  number,          // 0–1, LLM self-reported
+ *   rawText:     string,          // full text passed to LLM (for audit)
+ *   llmRawOutput: string          // raw LLM response (for audit)
+ * }
+ *
+ * If the file cannot be read or LLM call fails, throws an Error so the caller
+ * (invoiceAgent/index.js) can catch and escalate.
+ */
+async function extractInvoiceData(invoice) {
+  // ── 1. Build raw text from the file path ──────────────────────────────────
+  const absolutePath = path.join(__dirname, '..', '..', invoice.fileUrl);
+  let rawText = '';
+
+  if (fs.existsSync(absolutePath)) {
+    const ext = path.extname(invoice.fileUrl).toLowerCase();
+
+    if (['.txt', '.csv', '.json'].includes(ext)) {
+      // Plain-text formats: read directly
+      rawText = fs.readFileSync(absolutePath, 'utf8');
+    } else {
+      // PDF / image: we cannot parse binary here without an external lib.
+      // The Python ML service is responsible for OCR; the Node agent uses
+      // whatever text Mongoose has already stored in invoice.extractedData,
+      // or falls back to a metadata-only prompt.
+      rawText = `[Binary file: ${invoice.fileName}]
+Existing extracted fields from OCR pipeline:
+Vendor: ${invoice.extractedData?.vendor || 'unknown'}
+Amount: ${invoice.extractedData?.amount || 'unknown'}
+Date:   ${invoice.extractedData?.date   || 'unknown'}
+PO:     ${invoice.extractedData?.poNumber || 'unknown'}
+OCR confidence: ${invoice.extractedData?.confidence ?? 'unknown'}`;
+    }
+  } else {
+    // File not found on disk — use only what Mongoose already has
+    rawText = `[File not on disk: ${invoice.fileName}]
+Pre-stored data:
+Vendor: ${invoice.extractedData?.vendor || 'unknown'}
+Amount: ${invoice.extractedData?.amount || 'unknown'}`;
+  }
+
+  // ── 2. Build the extraction prompt ────────────────────────────────────────
+  const prompt = `You are a financial document extraction AI for Talfyn AI.
+Analyze the following invoice text and extract structured data.
+Return ONLY a valid JSON object with no extra text, no markdown fences.
+
+Invoice text:
+"""
+${rawText.slice(0, 3000)}
+"""
+
+Required JSON structure:
+{
+  "vendor":     "<vendor name or null>",
+  "amount":     <total amount as number or null>,
+  "date":       "<invoice date as YYYY-MM-DD or null>",
+  "poNumber":   "<PO number or null>",
+  "lineItems":  [
+    { "description": "<item>", "quantity": <n>, "unitPrice": <n>, "total": <n> }
+  ],
+  "confidence": <0.0 to 1.0 — your confidence in this extraction>,
+  "notes":      "<any caveats or issues with extraction>"
+}`;
+
+  // ── 3. Call LLM ───────────────────────────────────────────────────────────
+  const llmRawOutput = await llmService.generate(prompt, { temperature: 0.1 });
+
+  // ── 4. Parse JSON ─────────────────────────────────────────────────────────
+  let parsed = null;
+  try {
+    const cleaned = llmRawOutput
+      .replace(/^```json\s*/i, '')
+      .replace(/^```\s*/, '')
+      .replace(/\s*```$/, '')
+      .trim();
+    parsed = JSON.parse(cleaned);
+  } catch {
+    // LLM returned non-JSON; do a best-effort merge with what OCR already gave us
+    console.warn('[extractInvoiceData] LLM did not return valid JSON — falling back to OCR data');
+    parsed = {
+      vendor:     invoice.extractedData?.vendor   || null,
+      amount:     invoice.extractedData?.amount   || null,
+      date:       invoice.extractedData?.date      || null,
+      poNumber:   invoice.extractedData?.poNumber  || null,
+      lineItems:  [],
+      confidence: invoice.extractedData?.confidence ?? 0.3,
+      notes:      'LLM parse failure; using OCR fallback data'
+    };
+  }
+
+  return {
+    vendor:       parsed.vendor      ?? null,
+    amount:       typeof parsed.amount === 'number' ? parsed.amount : null,
+    date:         parsed.date        ?? null,
+    poNumber:     parsed.poNumber    ?? null,
+    lineItems:    Array.isArray(parsed.lineItems) ? parsed.lineItems : [],
+    confidence:   typeof parsed.confidence === 'number'
+                    ? Math.min(1, Math.max(0, parsed.confidence))
+                    : 0.5,
+    notes:        parsed.notes || '',
+    rawText,
+    llmRawOutput
+  };
+}
+
+module.exports = { extractInvoiceData };

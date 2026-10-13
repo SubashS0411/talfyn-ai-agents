@@ -28,7 +28,7 @@ const bankTransactionSchema = new mongoose.Schema({
     default: 'unmatched'
   },
   matchedTo: {
-    modelType: { type: String, enum: ['Invoice', 'Expense'] },
+    modelType: { type: String, enum: ['Invoice', 'Expense', 'Payment'] },
     entityId: { type: mongoose.Schema.Types.ObjectId }
   },
   aiMatchConfidence: {
