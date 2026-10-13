@@ -24,11 +24,13 @@ const expenseAgentRoutes  = require('./routes/expenseAgentRoutes');
 const bankReconAgentRoutes = require('./routes/bankReconAgentRoutes');
 const paymentAgentRoutes   = require('./routes/paymentAgentRoutes');
 const fraudAgentRoutes     = require('./routes/fraudAgentRoutes');
+const reportingAgentRoutes = require('./routes/reportingAgentRoutes');
 const { initPaymentScheduler } = require('./agents/paymentAgent/followUpScheduler');
 
 // Ensure new models are registered with Mongoose at startup
 require('./models/AuditLog');
 require('./models/FraudAlert');
+require('./models/Report');
 
 const app = express();
 
@@ -68,6 +70,7 @@ app.use('/api/agent/expense',    expenseAgentRoutes);
 app.use('/api/agent/bank-recon', bankReconAgentRoutes);
 app.use('/api/agent/payment',    paymentAgentRoutes);
 app.use('/api/agent/fraud',      fraudAgentRoutes);
+app.use('/api/agent/reporting',  reportingAgentRoutes);
 
 app.get('/', (req, res) => {
   res.json({ status: 'ok', message: 'Talfyn AI Node.js Backend is running' });
