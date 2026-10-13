@@ -3,16 +3,32 @@ const router = express.Router();
 const authenticateToken = require('../middleware/auth');
 const Invoice = require('../models/Invoice');
 const Expense = require('../models/Expense');
+const FraudAlert = require('../models/FraudAlert');
 
 // GET: Fetch all high-risk items and their findings
 router.get('/', authenticateToken, async (req, res) => {
   try {
     const companyId = req.user.company_id;
     
-    const highRiskInvoices = await Invoice.find({ companyId, risk_level: 'high' }).sort({ createdAt: -1 });
-    const highRiskExpenses = await Expense.find({ companyId, risk_level: 'high' }).sort({ createdAt: -1 });
+    const [highRiskInvoices, highRiskExpenses, fraudAlerts] = await Promise.all([
+      Invoice.find({ companyId, risk_level: 'high' }).sort({ createdAt: -1 }),
+      Expense.find({ companyId, risk_level: 'high' }).sort({ createdAt: -1 }),
+      FraudAlert.find({ companyId, status: { $ne: 'dismissed' } }).sort({ createdAt: -1 })
+    ]);
 
     const alerts = [];
+
+    // Include alerts raised by Fraud Investigation Agent
+    fraudAlerts.forEach(fa => {
+      alerts.push({
+        id: fa._id,
+        source: 'Fraud Investigation Agent',
+        title: fa.title,
+        description: `${fa.description} Recommendation: ${fa.recommendation}`,
+        severity: fa.severity,
+        date: fa.createdAt
+      });
+    });
 
     highRiskInvoices.forEach(inv => {
       if (inv.findings && inv.findings.length > 0) {
