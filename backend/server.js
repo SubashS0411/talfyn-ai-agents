@@ -25,7 +25,9 @@ const bankReconAgentRoutes = require('./routes/bankReconAgentRoutes');
 const paymentAgentRoutes   = require('./routes/paymentAgentRoutes');
 const fraudAgentRoutes     = require('./routes/fraudAgentRoutes');
 const reportingAgentRoutes = require('./routes/reportingAgentRoutes');
+const orchestratorRoutes   = require('./routes/orchestratorRoutes');
 const { initPaymentScheduler } = require('./agents/paymentAgent/followUpScheduler');
+const { startOrchestratorWorker } = require('./services/queueService');
 
 // Ensure new models are registered with Mongoose at startup
 require('./models/AuditLog');
@@ -64,7 +66,8 @@ app.use('/api/audit', auditRoutes);
 app.use('/api/integrations', integrationsRoutes);
 app.use('/api/documents', documentsRoutes);
 
-// ── Agent routes ─────────────────────────────────────────────────────────────
+// ── Central Orchestrator & Agent routes ───────────────────────────────────────
+app.use('/api/orchestrator',     orchestratorRoutes);
 app.use('/api/agent/invoice',    invoiceAgentRoutes);
 app.use('/api/agent/expense',    expenseAgentRoutes);
 app.use('/api/agent/bank-recon', bankReconAgentRoutes);
@@ -80,4 +83,9 @@ const PORT = process.env.PORT || 8000;
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
   initPaymentScheduler().catch(err => console.warn('[server] Scheduler init note:', err.message));
+  try {
+    startOrchestratorWorker();
+  } catch (err) {
+    console.warn('[server] Orchestrator worker init note:', err.message);
+  }
 });

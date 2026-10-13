@@ -17,8 +17,8 @@ const express            = require('express');
 const router             = express.Router();
 const authenticateToken  = require('../middleware/auth');
 const Invoice            = require('../models/Invoice');
-const { runInvoiceAgent }= require('../agents/invoiceAgent/index');
-const { logStep }        = require('../services/auditService');
+const { handleBusinessEvent } = require('../orchestrator');
+const { logStep }             = require('../services/auditService');
 
 /**
  * POST /api/agent/invoice/:id/process
@@ -41,41 +41,31 @@ router.post('/:id/process', authenticateToken, async (req, res) => {
       return res.status(404).json({ error: 'Invoice not found or access denied' });
     }
 
-    const runOptions = { triggeredBy: req.user.sub };
+    const payload = {
+      invoiceId,
+      companyId,
+      triggeredBy: req.user.sub || req.user.id
+    };
 
     if (req.body?.sync === true) {
       // ── Synchronous mode (for testing / demo) ──────────────────────────────
-      const result = await runInvoiceAgent(invoiceId, runOptions);
+      const orchResult = await handleBusinessEvent('invoice', payload, { sync: true });
+      const step = orchResult.steps?.[0]?.result || {};
       return res.json({
-        message:  `Invoice agent completed: ${result.decision}`,
-        decision: result.decision,
-        reason:   result.reason,
-        invoice:  result.invoice
+        message:  `Invoice agent completed: ${step.decision || 'completed'}`,
+        decision: step.decision,
+        reason:   step.reason,
+        invoice:  step.invoice,
+        orchestration: orchResult
       });
     }
 
     // ── Asynchronous mode (default — returns 202 immediately) ─────────────────
-    res.status(202).json({
+    const queueResult = await handleBusinessEvent('invoice', payload, { sync: false });
+    return res.status(202).json({
       message:   'Invoice Processing Agent triggered. Check invoice status for updates.',
-      invoiceId
-    });
-
-    // Run agent outside the HTTP response cycle
-    setImmediate(async () => {
-      try {
-        await runInvoiceAgent(invoiceId, runOptions);
-      } catch (err) {
-        console.error(`[invoiceAgentRoutes] Agent run failed for invoice ${invoiceId}:`, err.message);
-        await logStep({
-          agent:      'invoiceAgent',
-          action:     'RUN_ERROR',
-          companyId,
-          entityType: 'Invoice',
-          entityId:   invoiceId,
-          reasoning:  err.message,
-          decision:   'error'
-        });
-      }
+      invoiceId,
+      jobId:     queueResult.jobId
     });
 
   } catch (err) {

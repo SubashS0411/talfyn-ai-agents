@@ -15,7 +15,7 @@ const router               = express.Router();
 const authenticateToken    = require('../middleware/auth');
 const FraudAlert           = require('../models/FraudAlert');
 const BankTransaction      = require('../models/BankTransaction');
-const { runFraudAgent }    = require('../agents/fraudAgent/index');
+const { handleBusinessEvent } = require('../orchestrator');
 
 /**
  * POST /api/agent/fraud/:id/investigate
@@ -26,27 +26,30 @@ const { runFraudAgent }    = require('../agents/fraudAgent/index');
 router.post('/:id/investigate', authenticateToken, async (req, res) => {
   try {
     const txnId = req.params.id;
+    const companyId = req.user.company_id;
     const triggeredBy = req.user.sub || req.user.id;
 
+    const payload = {
+      transactionId: txnId,
+      companyId,
+      triggeredBy
+    };
+
     if (req.body?.sync === true) {
-      const result = await runFraudAgent(txnId, { triggeredBy });
+      const orchResult = await handleBusinessEvent('fraudCheck', payload, { sync: true });
+      const step = orchResult.steps?.[0]?.result || {};
       return res.json({
-        message: result.flagged ? 'Fraud investigation completed: ANOMALY FLAGGED.' : 'Fraud investigation completed: CLEARED.',
-        result
+        message: step.flagged ? 'Fraud investigation completed: ANOMALY FLAGGED.' : 'Fraud investigation completed: CLEARED.',
+        result: step,
+        orchestration: orchResult
       });
     }
 
-    setImmediate(async () => {
-      try {
-        await runFraudAgent(txnId, { triggeredBy });
-      } catch (err) {
-        console.error(`[fraudAgentRoutes] Background run failed for txn ${txnId}:`, err.message);
-      }
-    });
-
+    const queueResult = await handleBusinessEvent('fraudCheck', payload, { sync: false });
     return res.status(202).json({
       message: 'Fraud investigation initiated in background.',
-      transactionId: txnId
+      transactionId: txnId,
+      jobId: queueResult.jobId
     });
 
   } catch (err) {

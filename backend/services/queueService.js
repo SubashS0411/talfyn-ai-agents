@@ -23,6 +23,9 @@ const REDIS_URL = process.env.REDIS_URL || 'redis://localhost:6379';
 let _redisConnection = null;
 let _queue = null;
 let _worker = null;
+let _orchestratorQueue = null;
+let _orchestratorWorker = null;
+let _orchestratorProcessor = null;
 let _redisAvailable = false;
 
 // ─── Connection Management ───────────────────────────────────────────────────
@@ -88,6 +91,33 @@ function getFollowUpQueue() {
     }
   }
   return _queue;
+}
+
+function getOrchestratorQueue() {
+  if (!_orchestratorQueue) {
+    try {
+      const connection = getRedisConnection();
+      _orchestratorQueue = new Queue('orchestrator-events', {
+        connection,
+        defaultJobOptions: {
+          attempts: 3,
+          backoff: {
+            type: 'exponential',
+            delay: 3000
+          },
+          removeOnComplete: true,
+          removeOnFail: 100
+        }
+      });
+
+      _orchestratorQueue.on('error', () => {
+        _redisAvailable = false;
+      });
+    } catch (err) {
+      console.warn('[queueService] Failed to initialize BullMQ orchestrator queue:', err.message);
+    }
+  }
+  return _orchestratorQueue;
 }
 
 // ─── Public API ───────────────────────────────────────────────────────────────
@@ -239,6 +269,86 @@ async function registerRepeatablePaymentJob(cronExpression = '0 9 * * *') {
 }
 
 /**
+ * Add a business event job to the orchestrator queue.
+ * Falls back to asynchronous in-process dispatch if Redis is offline.
+ *
+ * @param {Object} jobData - { eventType, payload, options }
+ * @param {Object} [opts]
+ * @returns {Promise<Object>}
+ */
+async function addOrchestratorJob(jobData, opts = {}) {
+  const healthy = await isHealthy();
+  if (healthy) {
+    const queue = getOrchestratorQueue();
+    if (queue) {
+      try {
+        const job = await queue.add(jobData.eventType || 'event', jobData, opts);
+        return { queued: true, jobId: job.id, mode: 'bullmq' };
+      } catch (err) {
+        console.warn('[queueService] BullMQ add orchestrator job failed, using fallback:', err.message);
+      }
+    }
+  }
+
+  // Graceful in-memory fallback when Redis is offline
+  setImmediate(async () => {
+    try {
+      if (_orchestratorProcessor) {
+        await _orchestratorProcessor({ data: jobData });
+      } else {
+        const { executePipeline } = require('../orchestrator');
+        await executePipeline(jobData.eventType, jobData.payload, jobData.options);
+      }
+    } catch (err) {
+      console.error('[queueService] Orchestrator fallback dispatch failed:', err.message);
+    }
+  });
+
+  return { queued: true, jobId: `fallback-${Date.now()}`, mode: 'fallback' };
+}
+
+/**
+ * Start the BullMQ Worker to process queued orchestrator events.
+ *
+ * @param {Function} [customProcessor]
+ */
+function startOrchestratorWorker(customProcessor) {
+  if (customProcessor) {
+    _orchestratorProcessor = customProcessor;
+  } else if (!_orchestratorProcessor) {
+    _orchestratorProcessor = async (job) => {
+      const { executePipeline } = require('../orchestrator');
+      return await executePipeline(job.data.eventType, job.data.payload, job.data.options);
+    };
+  }
+
+  if (_orchestratorWorker) return _orchestratorWorker;
+
+  try {
+    const connection = getRedisConnection();
+    _orchestratorWorker = new Worker('orchestrator-events', async (job) => {
+      return await _orchestratorProcessor(job);
+    }, {
+      connection,
+      concurrency: 5
+    });
+
+    _orchestratorWorker.on('failed', (job, err) => {
+      console.error(`[queueService] Orchestrator Job ${job?.id} failed:`, err.message);
+    });
+
+    _orchestratorWorker.on('error', () => {
+      // Suppress noisy logs when Redis is offline
+    });
+
+    return _orchestratorWorker;
+  } catch (err) {
+    console.warn('[queueService] Could not start BullMQ orchestrator worker:', err.message);
+    return null;
+  }
+}
+
+/**
  * Graceful shutdown.
  */
 async function closeQueue() {
@@ -246,9 +356,17 @@ async function closeQueue() {
     await _worker.close().catch(() => null);
     _worker = null;
   }
+  if (_orchestratorWorker) {
+    await _orchestratorWorker.close().catch(() => null);
+    _orchestratorWorker = null;
+  }
   if (_queue) {
     await _queue.close().catch(() => null);
     _queue = null;
+  }
+  if (_orchestratorQueue) {
+    await _orchestratorQueue.close().catch(() => null);
+    _orchestratorQueue = null;
   }
   if (_redisConnection) {
     await _redisConnection.quit().catch(() => null);
@@ -256,14 +374,18 @@ async function closeQueue() {
   }
 }
 
-// Initialize queue instance on module load
+// Initialize queue instances on module load
 getFollowUpQueue();
+getOrchestratorQueue();
 
 module.exports = {
   getFollowUpQueue,
   addFollowUpJob,
   startFollowUpWorker,
   registerRepeatablePaymentJob,
+  getOrchestratorQueue,
+  addOrchestratorJob,
+  startOrchestratorWorker,
   isHealthy,
   closeQueue
 };

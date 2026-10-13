@@ -14,8 +14,8 @@ const express               = require('express');
 const router                = express.Router();
 const authenticateToken     = require('../middleware/auth');
 const Payment               = require('../models/Payment');
-const { runPaymentAgent }   = require('../agents/paymentAgent/index');
-const { triggerPaymentAgentJob, getSchedulerStatus } = require('../agents/paymentAgent/followUpScheduler');
+const { handleBusinessEvent } = require('../orchestrator');
+const { getSchedulerStatus }  = require('../agents/paymentAgent/followUpScheduler');
 
 /**
  * POST /api/agent/payment/trigger
@@ -28,20 +28,23 @@ router.post('/trigger', authenticateToken, async (req, res) => {
   try {
     const companyId = req.user.company_id;
     const triggeredBy = req.user.sub || req.user.id;
+    const payload = { companyId, triggeredBy };
 
     if (req.body?.sync === true) {
-      const summary = await runPaymentAgent({ companyId, triggeredBy });
+      const orchResult = await handleBusinessEvent('payment', payload, { sync: true });
+      const summary = orchResult.steps?.[0]?.result || {};
       return res.json({
         message: 'Payment Follow-up Agent completed.',
-        summary
+        summary,
+        orchestration: orchResult
       });
     }
 
-    const job = await triggerPaymentAgentJob({ companyId, triggeredBy });
+    const queueResult = await handleBusinessEvent('payment', payload, { sync: false });
     return res.status(202).json({
       message: 'Payment follow-up scan scheduled.',
-      jobId: job.jobId,
-      mode: job.mode
+      jobId: queueResult.jobId,
+      mode: queueResult.mode
     });
 
   } catch (err) {
@@ -65,10 +68,17 @@ router.post('/:id/follow-up', authenticateToken, async (req, res) => {
       return res.status(404).json({ error: 'Payment not found or access denied' });
     }
 
-    const result = await runPaymentAgent({ paymentId, companyId, triggeredBy: req.user.sub });
+    const orchResult = await handleBusinessEvent('payment', {
+      paymentId,
+      companyId,
+      triggeredBy: req.user.sub || req.user.id
+    }, { sync: true });
+
+    const step = orchResult.steps?.[0]?.result || {};
     return res.json({
       message: 'Follow-up processed for payment.',
-      result: result.results?.[0] || result
+      result: step.results?.[0] || step,
+      orchestration: orchResult
     });
 
   } catch (err) {

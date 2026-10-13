@@ -14,7 +14,7 @@ const express                = require('express');
 const router                 = express.Router();
 const authenticateToken      = require('../middleware/auth');
 const Report                 = require('../models/Report');
-const { runReportingAgent }  = require('../agents/reportingAgent/index');
+const { handleBusinessEvent } = require('../orchestrator');
 
 /**
  * POST /api/agent/reporting/generate
@@ -28,31 +28,31 @@ router.post('/generate', authenticateToken, async (req, res) => {
     const triggeredBy = req.user.sub || req.user.id;
     const { startDate, endDate, label, sync } = req.body || {};
 
-    const dateRange = { startDate, endDate, label };
+    const payload = {
+      dateRange: { startDate, endDate, label },
+      companyId,
+      triggeredBy
+    };
 
     if (sync === true) {
-      const result = await runReportingAgent(dateRange, { companyId, triggeredBy });
+      const orchResult = await handleBusinessEvent('report', payload, { sync: true });
+      const step = orchResult.steps?.[0]?.result || {};
       return res.json({
-        message: result.isReliable ? 'Report generated and published.' : 'Report generated with inconsistencies: FLAGGED.',
-        report: result.report,
-        isReliable: result.isReliable,
-        status: result.status,
-        summary: result.summary,
-        inconsistencies: result.inconsistencies
+        message: step.isReliable ? 'Report generated and published.' : 'Report generated with inconsistencies: FLAGGED.',
+        report: step.report,
+        isReliable: step.isReliable,
+        status: step.status,
+        summary: step.summary,
+        inconsistencies: step.inconsistencies,
+        orchestration: orchResult
       });
     }
 
-    setImmediate(async () => {
-      try {
-        await runReportingAgent(dateRange, { companyId, triggeredBy });
-      } catch (err) {
-        console.error('[reportingAgentRoutes] Background report generation failed:', err.message);
-      }
-    });
-
+    const queueResult = await handleBusinessEvent('report', payload, { sync: false });
     return res.status(202).json({
       message: 'Financial report generation initiated in background.',
-      status: 'processing'
+      status: 'processing',
+      jobId: queueResult.jobId
     });
 
   } catch (err) {

@@ -17,8 +17,8 @@ const express                = require('express');
 const router                 = express.Router();
 const authenticateToken      = require('../middleware/auth');
 const BankTransaction        = require('../models/BankTransaction');
-const { runBankReconAgent }  = require('../agents/bankReconAgent/index');
-const { logStep }            = require('../services/auditService');
+const { handleBusinessEvent } = require('../orchestrator');
+const { logStep }             = require('../services/auditService');
 
 /**
  * POST /api/agent/bank-recon/:id/process
@@ -48,33 +48,33 @@ router.post('/:id/process', authenticateToken, async (req, res) => {
       });
     }
 
-    const runOptions = { triggeredBy: req.user.sub || req.user.id };
+    const payload = {
+      transactionId: txnId,
+      companyId,
+      triggeredBy: req.user.sub || req.user.id
+    };
 
     if (req.body?.sync === true) {
       // ── Synchronous mode ───────────────────────────────────────────────────
-      const result = await runBankReconAgent(txnId, runOptions);
+      const orchResult = await handleBusinessEvent('bankTransaction', payload, { sync: true });
+      const step = orchResult.steps?.[0]?.result || {};
       return res.json({
-        message:     `Bank recon agent completed: ${result.decision}`,
-        decision:    result.decision,
-        explanation: result.explanation,
-        confidence:  result.confidence,
-        transaction: result.transaction
+        message:     `Bank recon agent completed: ${step.decision || 'completed'}`,
+        decision:    step.decision,
+        explanation: step.explanation,
+        confidence:  step.confidence,
+        transaction: step.transaction,
+        orchestration: orchResult
       });
     }
 
     // ── Asynchronous mode (default) ──────────────────────────────────────────
-    setImmediate(async () => {
-      try {
-        await runBankReconAgent(txnId, runOptions);
-      } catch (err) {
-        console.error(`[bankReconAgentRoutes] Background run failed for txn ${txnId}:`, err.message);
-      }
-    });
-
+    const queueResult = await handleBusinessEvent('bankTransaction', payload, { sync: false });
     return res.status(202).json({
-      message:     'Bank reconciliation initiated. Polling status available.',
-      status:      'processing',
-      transactionId: txnId
+      message:       'Bank reconciliation initiated. Polling status available.',
+      status:        'processing',
+      transactionId: txnId,
+      jobId:         queueResult.jobId
     });
 
   } catch (err) {

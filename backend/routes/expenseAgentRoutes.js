@@ -17,8 +17,8 @@ const express            = require('express');
 const router             = express.Router();
 const authenticateToken  = require('../middleware/auth');
 const Expense            = require('../models/Expense');
-const { runExpenseAgent }= require('../agents/expenseAgent/index');
-const { logStep }        = require('../services/auditService');
+const { handleBusinessEvent } = require('../orchestrator');
+const { logStep }             = require('../services/auditService');
 
 /**
  * POST /api/agent/expense/:id/process
@@ -46,41 +46,32 @@ router.post('/:id/process', authenticateToken, async (req, res) => {
       });
     }
 
-    const runOptions = { triggeredBy: req.user.sub };
+    const payload = {
+      expenseId,
+      companyId,
+      triggeredBy: req.user.sub || req.user.id
+    };
 
     if (req.body?.sync === true) {
       // ── Synchronous mode ───────────────────────────────────────────────────
-      const result = await runExpenseAgent(expenseId, runOptions);
+      const orchResult = await handleBusinessEvent('expense', payload, { sync: true });
+      const step = orchResult.steps?.[0]?.result || {};
       return res.json({
-        message:    `Expense agent completed: ${result.decision}`,
-        decision:   result.decision,
-        reason:     result.reason,
-        violations: result.violations || [],
-        expense:    result.expense
+        message:    `Expense agent completed: ${step.decision || 'completed'}`,
+        decision:   step.decision,
+        reason:     step.reason,
+        violations: step.violations || [],
+        expense:    step.expense,
+        orchestration: orchResult
       });
     }
 
     // ── Asynchronous mode (default) ─────────────────────────────────────────
-    res.status(202).json({
+    const queueResult = await handleBusinessEvent('expense', payload, { sync: false });
+    return res.status(202).json({
       message:   'Expense Management Agent triggered. Check expense status for updates.',
-      expenseId
-    });
-
-    setImmediate(async () => {
-      try {
-        await runExpenseAgent(expenseId, runOptions);
-      } catch (err) {
-        console.error(`[expenseAgentRoutes] Agent run failed for expense ${expenseId}:`, err.message);
-        await logStep({
-          agent:      'expenseAgent',
-          action:     'RUN_ERROR',
-          companyId,
-          entityType: 'Expense',
-          entityId:   expenseId,
-          reasoning:  err.message,
-          decision:   'error'
-        });
-      }
+      expenseId,
+      jobId:     queueResult.jobId
     });
 
   } catch (err) {
