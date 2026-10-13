@@ -128,8 +128,6 @@ router.get('/', authenticateToken, async (req, res) => {
   }
 });
 
-module.exports = router;
-
 // GET: Retrieve a single invoice's detailed information
 router.get('/:id', authenticateToken, async (req, res) => {
   try {
@@ -202,3 +200,5 @@ router.put('/:id/reject', authenticateToken, async (req, res) => {
     res.status(500).json({ error: 'Failed to reject invoice' });
   }
 });
+
+module.exports = router;
