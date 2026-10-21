@@ -182,9 +182,25 @@ async function testRunBankReconAgent() {
   const Approval        = require('./models/Approval');
   const User            = require('./models/User');
   const AuditLog        = require('./models/AuditLog');
+  const Invoice         = require('./models/Invoice');
+  const Payment         = require('./models/Payment');
+  const llmService      = require('./services/llmService');
   const { runBankReconAgent } = require('./agents/bankReconAgent/index');
 
   const companyId = '507f1f77bcf86cd799439011';
+
+  // Ensure no lingering candidates bleed in from earlier steps
+  Invoice.find = () => ({ lean: async () => [] });
+  Payment.find = () => ({ lean: async () => [] });
+
+  // Mock LLM to return unexplained for materiality tests
+  llmService.generateJSON = async () => ({
+    explained: false,
+    explanationType: 'none',
+    explanation: 'No matching records found in knowledge graph or ledger.',
+    contradiction: false,
+    confidence: 0.3
+  });
 
   // Mock User
   User.findOne = async () => ({ _id: 'user1', name: 'Finance Lead', role: 'Finance Manager' });
