@@ -176,7 +176,7 @@ export const Payments = () => {
                   </div>
                 </div>
                 <div className="payment-card-right">
-                  <span className="payment-amount">${payment.amount?.toFixed(2)}</span>
+                  <span className="payment-amount">₹{payment.amount?.toFixed(2)}</span>
                   <Badge variant={payment.status === 'overdue' ? 'danger' : payment.status === 'completed' ? 'success' : payment.status === 'disputed' ? 'warning' : 'default'}>
                     {cfg.label}
                   </Badge>
@@ -208,7 +208,7 @@ export const Payments = () => {
             <div style={{ background: 'var(--bg-subtle)', padding: '1rem', borderRadius: 'var(--radius-md)' }}>
               <p style={{ fontWeight: 600, marginBottom: '0.25rem' }}>{selectedPayment.vendor}</p>
               <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
-                Amount: <strong>${selectedPayment.amount?.toFixed(2)}</strong> &nbsp;·&nbsp;
+                Amount: <strong>₹{selectedPayment.amount?.toFixed(2)}</strong> &nbsp;·&nbsp;
                 Due: <strong>{new Date(selectedPayment.dueDate).toLocaleDateString()}</strong>
               </p>
               {selectedPayment.aiFollowUpRecommendation && (

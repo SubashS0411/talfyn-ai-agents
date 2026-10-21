@@ -160,7 +160,7 @@ export const InvoiceReview = () => {
             </div>
             <div className="grand-total">
               <span>Total Amount</span>
-              <span className="amount">${extractedData.amount ? extractedData.amount.toFixed(2) : '0.00'}</span>
+              <span className="amount">₹{extractedData.amount ? extractedData.amount.toFixed(2) : '0.00'}</span>
             </div>
           </div>
 

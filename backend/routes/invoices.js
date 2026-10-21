@@ -125,7 +125,7 @@ router.get('/', authenticateToken, async (req, res) => {
       id: inv._id,
       supplier: inv.extractedData?.vendor || 'Processing...',
       date: inv.createdAt.toLocaleDateString(),
-      amount: inv.extractedData?.amount ? `$${inv.extractedData.amount}` : 'Processing...',
+      amount: inv.extractedData?.amount ? `₹${inv.extractedData.amount}` : 'Processing...',
       status: inv.status === 'needs_review' ? 'Pending Approval' : (inv.status === 'pending' ? 'Processing' : inv.status),
       risk: inv.risk_level === 'low' ? 'Low' : (inv.risk_level === 'high' ? 'High' : 'Medium')
     }));

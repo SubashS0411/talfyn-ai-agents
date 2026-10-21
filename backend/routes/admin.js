@@ -7,6 +7,17 @@ const Invoice = require('../models/Invoice');
 const Expense = require('../models/Expense');
 const authenticateToken = require('../middleware/auth');
 
+// Require Super Admin role for all admin routes
+const requireSuperAdmin = (req, res, next) => {
+  if (req.user.role !== 'Super Admin') {
+    return res.status(403).json({ error: 'Access denied. Super Admin role required.' });
+  }
+  next();
+};
+
+// Apply authentication + role check to all routes in this file
+router.use(authenticateToken, requireSuperAdmin);
+
 // Create a new company + admin user
 router.post('/companies', async (req, res) => {
   try {

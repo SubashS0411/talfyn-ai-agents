@@ -77,7 +77,7 @@ export const BankReconciliation = () => {
       </div>
     ) },
     { header: 'Type', render: (row) => <Badge variant={row.type === 'credit' ? 'success' : 'default'}>{row.type.toUpperCase()}</Badge> },
-    { header: 'Amount', render: (row) => `$${row.amount.toFixed(2)}` },
+    { header: 'Amount', render: (row) => `₹${row.amount.toFixed(2)}` },
     { header: 'Status', render: (row) => getStatusBadge(row.status) },
     { header: 'AI Match Confidence', render: (row) => row.aiMatchConfidence ? `${(row.aiMatchConfidence * 100).toFixed(0)}%` : '-' },
   ];

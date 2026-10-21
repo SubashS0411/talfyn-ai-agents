@@ -166,7 +166,7 @@ export const Approvals = () => {
                 <div className="approval-footer">
                   <div className="approval-meta">
                     {approval.amount && (
-                      <span className="approval-amount">${approval.amount.toFixed(2)}</span>
+                      <span className="approval-amount">₹{approval.amount.toFixed(2)}</span>
                     )}
                     <span className="approval-by">
                       <User size={13} />
@@ -219,7 +219,7 @@ export const Approvals = () => {
               <p style={{ fontWeight: 600 }}>{selectedApproval.title}</p>
               {selectedApproval.amount && (
                 <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginTop: '0.25rem' }}>
-                  Amount: <strong>${selectedApproval.amount.toFixed(2)}</strong>
+                  Amount: <strong>₹{selectedApproval.amount.toFixed(2)}</strong>
                 </p>
               )}
               {selectedApproval.aiRecommendation && (
