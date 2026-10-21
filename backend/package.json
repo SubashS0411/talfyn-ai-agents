@@ -4,7 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node test_all.js",
+    "test:agents": "node test_all_agents.js",
+    "test:api": "node test_api_endpoints.js"
   },
   "keywords": [],
   "type": "commonjs",
