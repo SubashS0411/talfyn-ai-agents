@@ -33,6 +33,12 @@ const { startOrchestratorWorker } = require('./services/queueService');
 require('./models/AuditLog');
 require('./models/FraudAlert');
 require('./models/Report');
+require('./models/Integration');
+require('./models/AdminIntegration');
+require('./models/Plan');
+require('./models/SupportTicket');
+require('./models/AdminKnowledge');
+require('./models/PlatformSetting');
 
 const app = express();
 

@@ -46,26 +46,28 @@ export const Integrations = () => {
     fetchData();
   }, []);
 
-  const handleToggleConnect = (integration) => {
+  const handleToggleConnect = async (integration) => {
     setConnectingId(integration.id);
-    // Simulate connection toggle
-    setTimeout(() => {
-      setData(prev => prev.map(item => {
-        if (item.id === integration.id) {
-          const newStatus = item.status === 'connected' ? 'disconnected' : 'connected';
-          return { 
-            ...item, 
-            status: newStatus, 
-            lastSync: newStatus === 'connected' ? new Date().toISOString() : null 
-          };
-        }
-        return item;
-      }));
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`http://localhost:8000/api/integrations/${integration.id}/toggle`, {
+        method: 'PUT',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!res.ok) throw new Error('Failed to toggle integration');
+      const updated = await res.json();
+      setData(prev => prev.map(item =>
+        item.id === updated.id ? updated : item
+      ));
       const action = integration.status === 'connected' ? 'disconnected from' : 'connected to';
       showToast('success', 'Integration Updated', `Successfully ${action} ${integration.name}.`);
+    } catch (err) {
+      showToast('error', 'Error', err.message);
+    } finally {
       setConnectingId(null);
-    }, 1200);
+    }
   };
+
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>

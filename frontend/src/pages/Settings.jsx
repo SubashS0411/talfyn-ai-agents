@@ -16,8 +16,16 @@ export const Settings = () => {
   });
 
   useEffect(() => {
-    // Mock fetch profile data
-    setProfile({ name: 'Finance Manager', email: 'finance@company.com' });
+    // Fetch real user profile from JWT token
+    try {
+      const token = localStorage.getItem('token') || localStorage.getItem('talfyn_token');
+      if (token) {
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        setProfile({ name: payload.name || '', email: payload.email || '' });
+      }
+    } catch (err) {
+      console.error('Failed to decode token for profile:', err);
+    }
   }, []);
 
   const handleSave = () => {

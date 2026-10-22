@@ -1,10 +1,18 @@
 const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
+const os = require('os');
+const mongoose = require('mongoose');
 const Company = require('../models/Company');
 const User = require('../models/User');
 const Invoice = require('../models/Invoice');
 const Expense = require('../models/Expense');
+const AuditLog = require('../models/AuditLog');
+const AdminKnowledge = require('../models/AdminKnowledge');
+const AdminIntegration = require('../models/AdminIntegration');
+const Plan = require('../models/Plan');
+const SupportTicket = require('../models/SupportTicket');
+const PlatformSetting = require('../models/PlatformSetting');
 const authenticateToken = require('../middleware/auth');
 
 // Require Super Admin role for all admin routes
@@ -243,122 +251,292 @@ router.get('/ai-activity', async (req, res) => {
   }
 });
 
-// Admin Dashboard Stats
+// Admin Dashboard Stats — all live data from database
 router.get('/dashboard/stats', async (req, res) => {
   try {
     const totalCompanies = await Company.countDocuments();
     const totalUsers = await User.countDocuments();
     const totalInvoices = await Invoice.countDocuments();
     const totalExpenses = await Expense.countDocuments();
-    
+
+    // Calculate real revenue from approved invoices across all companies
+    const approvedInvoices = await Invoice.find({ status: 'approved' });
+    const totalRevenue = approvedInvoices.reduce((sum, inv) => sum + (inv.extractedData?.amount || 0), 0);
+
+    // Count real system alerts: high-risk items + processing errors
+    const highRiskInvoices = await Invoice.countDocuments({ risk_level: 'high' });
+    const highRiskExpenses = await Expense.countDocuments({ risk_level: 'high' });
+    const systemAlerts = highRiskInvoices + highRiskExpenses;
+
     res.json({
-      revenue: 125000,
+      revenue: Math.round(totalRevenue),
       activeCompanies: totalCompanies,
       totalUsers: totalUsers,
       documentsProcessed: totalInvoices + totalExpenses,
-      systemAlerts: 2
+      systemAlerts
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-// Admin Agents
-router.get('/agents', (req, res) => {
-  res.json([
-    { id: '1', name: 'Invoice OCR Agent', status: 'Healthy', version: 'v2.1', tasksProcessed: 1405 },
-    { id: '2', name: 'Policy NLP Classifier', status: 'Healthy', version: 'v1.4', tasksProcessed: 890 },
-    { id: '3', name: 'Fraud Anomaly Detector', status: 'Warning', version: 'v1.1', tasksProcessed: 204 },
-    { id: '4', name: 'Bank Reconciliation Matcher', status: 'Healthy', version: 'v3.0', tasksProcessed: 560 }
-  ]);
+// Admin Agents — live agent health from AuditLog
+router.get('/agents', async (req, res) => {
+  try {
+    const agentDefinitions = [
+      { key: 'invoiceAgent', name: 'Invoice OCR Agent' },
+      { key: 'expenseAgent', name: 'Policy NLP Classifier' },
+      { key: 'fraudAgent', name: 'Fraud Anomaly Detector' },
+      { key: 'bankReconAgent', name: 'Bank Reconciliation Matcher' },
+      { key: 'paymentAgent', name: 'Payment Follow-up Agent' },
+      { key: 'reportingAgent', name: 'Financial Reporting Agent' }
+    ];
+
+    const agents = [];
+    for (const def of agentDefinitions) {
+      const tasksProcessed = await AuditLog.countDocuments({ agent: def.key });
+      const latestError = await AuditLog.findOne({ agent: def.key, decision: 'error' }).sort({ createdAt: -1 });
+      const lastActivity = await AuditLog.findOne({ agent: def.key }).sort({ createdAt: -1 });
+
+      // An agent is "Warning" if its most recent entry was an error, or "Idle" if never ran
+      let status = 'Healthy';
+      if (!lastActivity) {
+        status = 'Idle';
+      } else if (latestError && lastActivity && latestError._id.equals(lastActivity._id)) {
+        status = 'Warning';
+      }
+
+      agents.push({
+        id: def.key,
+        name: def.name,
+        status,
+        version: 'v1.0',
+        tasksProcessed
+      });
+    }
+
+    res.json(agents);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
-// Admin Knowledge Base Data
-let adminKnowledgeItems = [
-  { id: '1', topic: 'Global Expense Policies', articles: 12, lastUpdated: new Date().toISOString(), description: 'Baseline corporate spending limits across all customer companies.' },
-  { id: '2', topic: 'Tax Compliance & VAT Rules', articles: 8, lastUpdated: new Date().toISOString(), description: 'GST/VAT threshold verification rules for invoice checking.' },
-  { id: '3', topic: 'Fraud Detection Patterns', articles: 24, lastUpdated: new Date().toISOString(), description: 'Known duplicate invoice attack fingerprints and shell vendor models.' }
-];
-
-router.get('/knowledge', (req, res) => {
-  res.json(adminKnowledgeItems);
+// Admin Knowledge Base Data — persisted in MongoDB
+router.get('/knowledge', async (req, res) => {
+  try {
+    const items = await AdminKnowledge.find().sort({ updatedAt: -1 });
+    const formatted = items.map(item => ({
+      id: item._id,
+      topic: item.topic,
+      articles: item.articles,
+      lastUpdated: item.updatedAt.toISOString(),
+      description: item.description
+    }));
+    res.json(formatted);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
-router.post('/knowledge', (req, res) => {
-  const { topic, description, articles } = req.body;
-  if (!topic) return res.status(400).json({ error: 'Topic is required' });
-  const newItem = {
-    id: (adminKnowledgeItems.length + 1).toString(),
-    topic,
-    description: description || 'Platform-level compliance document',
-    articles: parseInt(articles, 10) || 1,
-    lastUpdated: new Date().toISOString()
-  };
-  adminKnowledgeItems.unshift(newItem);
-  res.status(201).json({ message: 'Knowledge rule uploaded successfully', item: newItem });
+router.post('/knowledge', async (req, res) => {
+  try {
+    const { topic, description, articles } = req.body;
+    if (!topic) return res.status(400).json({ error: 'Topic is required' });
+    const newItem = new AdminKnowledge({
+      topic,
+      description: description || 'Platform-level compliance document',
+      articles: parseInt(articles, 10) || 1
+    });
+    await newItem.save();
+    res.status(201).json({
+      message: 'Knowledge rule uploaded successfully',
+      item: {
+        id: newItem._id,
+        topic: newItem.topic,
+        articles: newItem.articles,
+        lastUpdated: newItem.updatedAt.toISOString(),
+        description: newItem.description
+      }
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
-router.delete('/knowledge/:id', (req, res) => {
-  adminKnowledgeItems = adminKnowledgeItems.filter(k => k.id !== req.params.id);
-  res.json({ message: 'Knowledge topic removed successfully' });
+router.delete('/knowledge/:id', async (req, res) => {
+  try {
+    await AdminKnowledge.findByIdAndDelete(req.params.id);
+    res.json({ message: 'Knowledge topic removed successfully' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
-// Admin Integrations
-router.get('/integrations', (req, res) => {
-  res.json([
-    { id: '1', name: 'QuickBooks Online', status: 'Active', companiesUsing: 45 },
-    { id: '2', name: 'Xero Accounting', status: 'Active', companiesUsing: 32 },
-    { id: '3', name: 'Slack Notifications', status: 'Active', companiesUsing: 120 },
-    { id: '4', name: 'SAP ERP', status: 'Beta', companiesUsing: 5 }
-  ]);
+// Admin Integrations — from database
+router.get('/integrations', async (req, res) => {
+  try {
+    const integrations = await AdminIntegration.find().sort({ createdAt: 1 });
+    const formatted = integrations.map(i => ({
+      id: i._id,
+      name: i.name,
+      status: i.status,
+      companiesUsing: i.companiesUsing
+    }));
+    res.json(formatted);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
-// Admin Plans
-router.get('/plans', (req, res) => {
-  res.json([
-    { id: '1', name: 'Starter', price: 49, subscribers: 120, features: ['100 Invoices', 'Basic AI'] },
-    { id: '2', name: 'Professional', price: 199, subscribers: 85, features: ['Unlimited Invoices', 'Advanced NLP', 'Fraud Detection'] },
-    { id: '3', name: 'Enterprise', price: 999, subscribers: 12, features: ['Custom Models', 'Dedicated Support', 'On-Premise'] }
-  ]);
+// Admin Plans — from database
+router.get('/plans', async (req, res) => {
+  try {
+    const plans = await Plan.find().sort({ price: 1 });
+    const formatted = plans.map(p => ({
+      id: p._id,
+      name: p.name,
+      price: p.price,
+      subscribers: p.subscribers,
+      features: p.features
+    }));
+    res.json(formatted);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
-// Admin System Health
-router.get('/system-health', (req, res) => {
-  res.json({
-    status: 'Operational',
-    uptime: '99.98%',
-    serverLoad: '42%',
-    memoryUsage: '3.2 GB / 8.0 GB',
-    databaseLatency: '14ms',
-    activeConnections: 342
-  });
+// Admin System Health — live system metrics
+router.get('/system-health', async (req, res) => {
+  try {
+    // Calculate real system metrics
+    const totalMem = os.totalmem();
+    const freeMem = os.freemem();
+    const usedMem = totalMem - freeMem;
+    const memUsageStr = `${(usedMem / 1024 / 1024 / 1024).toFixed(1)} GB / ${(totalMem / 1024 / 1024 / 1024).toFixed(1)} GB`;
+
+    // CPU load as percentage (average of all cores)
+    const cpus = os.cpus();
+    let totalIdle = 0, totalTick = 0;
+    cpus.forEach(cpu => {
+      for (const type in cpu.times) {
+        totalTick += cpu.times[type];
+      }
+      totalIdle += cpu.times.idle;
+    });
+    const cpuUsage = Math.round(100 - (100 * totalIdle / totalTick));
+
+    // Uptime
+    const uptimeSeconds = os.uptime();
+    const uptimeDays = (uptimeSeconds / 86400).toFixed(1);
+
+    // Database latency (measure a simple query)
+    const dbStart = Date.now();
+    await mongoose.connection.db.admin().ping();
+    const dbLatency = Date.now() - dbStart;
+
+    // Active connections from mongoose
+    const serverStatus = await mongoose.connection.db.admin().serverStatus();
+    const activeConnections = serverStatus.connections?.current || 0;
+
+    res.json({
+      status: 'Operational',
+      uptime: `${uptimeDays} days`,
+      serverLoad: `${cpuUsage}%`,
+      memoryUsage: memUsageStr,
+      databaseLatency: `${dbLatency}ms`,
+      activeConnections
+    });
+  } catch (err) {
+    console.error(err);
+    // Fallback to OS-only metrics if DB ping fails
+    const totalMem = os.totalmem();
+    const freeMem = os.freemem();
+    const usedMem = totalMem - freeMem;
+    res.json({
+      status: 'Degraded',
+      uptime: `${(os.uptime() / 86400).toFixed(1)} days`,
+      serverLoad: 'N/A',
+      memoryUsage: `${(usedMem / 1024 / 1024 / 1024).toFixed(1)} GB / ${(totalMem / 1024 / 1024 / 1024).toFixed(1)} GB`,
+      databaseLatency: 'N/A',
+      activeConnections: 0
+    });
+  }
 });
 
-// Admin Audit Logs
-router.get('/audit-logs', (req, res) => {
-  res.json([
-    { id: '1', admin: 'Super Admin', action: 'Created Company Acme Corp', date: new Date().toISOString() },
-    { id: '2', admin: 'System', action: 'Deployed new SVM Policy Model', date: new Date(Date.now() - 3600000).toISOString() },
-    { id: '3', admin: 'Super Admin', action: 'Suspended user xyz@test.com', date: new Date(Date.now() - 86400000).toISOString() }
-  ]);
+// Admin Audit Logs — live from AuditLog collection
+router.get('/audit-logs', async (req, res) => {
+  try {
+    const logs = await AuditLog.find()
+      .sort({ createdAt: -1 })
+      .limit(100);
+
+    const formatted = logs.map(log => ({
+      id: log._id,
+      admin: log.agent || 'System',
+      action: `${log.action}${log.entityType ? ` (${log.entityType})` : ''}`,
+      date: log.createdAt.toISOString()
+    }));
+
+    res.json(formatted);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
-// Admin Support Tickets
-router.get('/support', (req, res) => {
-  res.json([
-    { id: 'TKT-101', company: 'Acme Corp', subject: 'Invoice extraction failing on blurry PDF', status: 'Open', priority: 'High' },
-    { id: 'TKT-102', company: 'TechStart', subject: 'How to add custom ML rules?', status: 'Resolved', priority: 'Medium' }
-  ]);
+// Admin Support Tickets — from database
+router.get('/support', async (req, res) => {
+  try {
+    const tickets = await SupportTicket.find().sort({ createdAt: -1 });
+    const formatted = tickets.map(t => ({
+      id: t.ticketId,
+      company: t.company,
+      subject: t.subject,
+      status: t.status,
+      priority: t.priority
+    }));
+    res.json(formatted);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
-// Admin Settings
-router.get('/settings', (req, res) => {
-  res.json({
-    maintenanceMode: false,
-    globalAlert: '',
-    maxUploadSizeMB: 10,
-    aiConfidenceThreshold: 0.85
-  });
+// Admin Settings — from database (singleton pattern)
+router.get('/settings', async (req, res) => {
+  try {
+    // Find or create the singleton settings document
+    let settings = await PlatformSetting.findOne();
+    if (!settings) {
+      settings = await PlatformSetting.create({});
+    }
+    res.json({
+      maintenanceMode: settings.maintenanceMode,
+      globalAlert: settings.globalAlert,
+      maxUploadSizeMB: settings.maxUploadSizeMB,
+      aiConfidenceThreshold: settings.aiConfidenceThreshold
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// PUT: Update Admin Settings
+router.put('/settings', async (req, res) => {
+  try {
+    const { maintenanceMode, globalAlert, maxUploadSizeMB, aiConfidenceThreshold } = req.body;
+    let settings = await PlatformSetting.findOne();
+    if (!settings) {
+      settings = new PlatformSetting();
+    }
+    if (maintenanceMode !== undefined) settings.maintenanceMode = maintenanceMode;
+    if (globalAlert !== undefined) settings.globalAlert = globalAlert;
+    if (maxUploadSizeMB !== undefined) settings.maxUploadSizeMB = maxUploadSizeMB;
+    if (aiConfidenceThreshold !== undefined) settings.aiConfidenceThreshold = aiConfidenceThreshold;
+    await settings.save();
+
+    res.json({ message: 'Settings updated successfully', settings });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 module.exports = router;
