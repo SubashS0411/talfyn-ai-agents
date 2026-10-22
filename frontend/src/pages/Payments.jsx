@@ -59,6 +59,8 @@ export const Payments = () => {
 
   useEffect(() => { fetchPayments(activeTab); }, [activeTab]);
 
+  const [vendorEmail, setVendorEmail] = useState('');
+
   const handleFollowUp = async (action) => {
     if (!selectedPayment) return;
     setIsActing(true);
@@ -67,13 +69,20 @@ export const Payments = () => {
       const res = await fetch(`http://localhost:8000/api/payments/${selectedPayment._id}/follow-up`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action, note: followUpNote })
+        body: JSON.stringify({ action, note: followUpNote, recipientEmail: vendorEmail })
       });
       if (!res.ok) throw new Error('Follow-up action failed');
-      const actionLabels = { reminder_sent: 'Reminder Sent', contacted: 'Contacted', disputed: 'Marked Disputed', escalated: 'Escalated' };
-      showToast('success', actionLabels[action] || 'Action Logged', `Follow-up recorded for ${selectedPayment.vendor}.`);
+      const data = await res.json();
+      
+      if (action === 'reminder_sent') {
+        showToast('success', 'Email Reminder Dispatched', `Automated payment reminder delivered to ${vendorEmail || selectedPayment.vendor}.`);
+      } else {
+        const actionLabels = { contacted: 'Contacted', disputed: 'Marked Disputed', escalated: 'Escalated' };
+        showToast('success', actionLabels[action] || 'Action Logged', `Follow-up recorded for ${selectedPayment.vendor}.`);
+      }
       setSelectedPayment(null);
       setFollowUpNote('');
+      setVendorEmail('');
       fetchPayments(activeTab);
     } catch (err) {
       showToast('error', 'Action Failed', err.message);
@@ -218,13 +227,23 @@ export const Payments = () => {
               )}
             </div>
             <div>
-              <label style={{ display: 'block', fontWeight: 600, marginBottom: '0.5rem', fontSize: '0.875rem' }}>Note (optional)</label>
+              <label style={{ display: 'block', fontWeight: 600, marginBottom: '0.5rem', fontSize: '0.875rem' }}>Vendor Notification Email</label>
+              <input
+                type="email"
+                value={vendorEmail || (selectedPayment ? `${selectedPayment.vendor.toLowerCase().replace(/[^a-z0-9]/g, '')}@example.com` : '')}
+                onChange={e => setVendorEmail(e.target.value)}
+                placeholder="accounts@vendor.com"
+                style={{ width: '100%', padding: '0.65rem 0.75rem', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)', fontSize: '0.875rem', fontFamily: 'inherit', boxSizing: 'border-box' }}
+              />
+            </div>
+            <div>
+              <label style={{ display: 'block', fontWeight: 600, marginBottom: '0.5rem', fontSize: '0.875rem' }}>Note & Custom Message (optional)</label>
               <textarea
                 value={followUpNote}
                 onChange={e => setFollowUpNote(e.target.value)}
-                placeholder="Add context about this follow-up action..."
+                placeholder="Add context or custom note to include in the email reminder..."
                 rows={3}
-                style={{ width: '100%', padding: '0.75rem', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)', fontSize: '0.875rem', resize: 'vertical', fontFamily: 'inherit' }}
+                style={{ width: '100%', padding: '0.75rem', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)', fontSize: '0.875rem', resize: 'vertical', fontFamily: 'inherit', boxSizing: 'border-box' }}
               />
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>

@@ -51,7 +51,7 @@ router.post('/', authenticateToken, async (req, res) => {
 router.post('/:id/follow-up', authenticateToken, async (req, res) => {
   try {
     const companyId = req.user.company_id;
-    const { action, note } = req.body; // action: 'reminder_sent' | 'contacted' | 'disputed' | 'escalated'
+    const { action, note, recipientEmail } = req.body; // action: 'reminder_sent' | 'contacted' | 'disputed' | 'escalated'
 
     const user = await User.findOne({ email: req.user.sub });
     if (!user) return res.status(404).json({ error: 'User not found' });
@@ -59,10 +59,44 @@ router.post('/:id/follow-up', authenticateToken, async (req, res) => {
     const payment = await Payment.findOne({ _id: req.params.id, companyId });
     if (!payment) return res.status(404).json({ error: 'Payment not found' });
 
+    let emailDelivery = null;
+
+    // If sending a reminder, deliver real automated email
+    if (action === 'reminder_sent') {
+      const emailService = require('../services/emailService');
+      const Company = require('../models/Company');
+      const company = companyId ? await Company.findById(companyId) : null;
+      const companyName = company?.name || 'Talfyn AI';
+
+      const diff = Date.now() - new Date(payment.dueDate).getTime();
+      const daysOverdue = Math.max(0, Math.floor(diff / (1000 * 60 * 60 * 24)));
+      const targetEmail = recipientEmail || `${payment.vendor.toLowerCase().replace(/[^a-z0-9]/g, '')}@example.com`;
+
+      const attempt = (payment.followUpCount || 0) + 1;
+      payment.followUpCount = attempt;
+      payment.lastFollowUpDate = new Date();
+      payment.status = 'follow_up';
+
+      emailDelivery = await emailService.sendPaymentReminderEmail({
+        to: targetEmail,
+        vendorName: payment.vendor,
+        amount: payment.amount,
+        dueDate: payment.dueDate,
+        daysOverdue,
+        draftMessage: note || payment.lastDraftMessage,
+        attemptNumber: attempt,
+        companyName
+      });
+    }
+
     // Log the follow-up
+    const recordedNote = emailDelivery?.success
+      ? (note ? `${note} (Emailed to ${recipientEmail || 'vendor'})` : `Automated reminder emailed to vendor`)
+      : (note || `Follow-up action: ${action}`);
+
     payment.followUpHistory.push({
       action,
-      note,
+      note: recordedNote,
       performedBy: user._id,
       performedAt: new Date()
     });
@@ -72,7 +106,7 @@ router.post('/:id/follow-up', authenticateToken, async (req, res) => {
     else if (action === 'escalated') payment.status = 'follow_up';
 
     await payment.save();
-    res.json({ message: 'Follow-up logged', payment });
+    res.json({ message: 'Follow-up logged and email processed', payment, emailDelivery });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to log follow-up' });

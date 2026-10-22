@@ -4,7 +4,7 @@
   gap: 1.5rem;
 }
 
-.page-header {
+.invoices-page .page-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;

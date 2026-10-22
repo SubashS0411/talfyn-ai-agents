@@ -185,6 +185,30 @@ router.put('/:id/approve', authenticateToken, async (req, res) => {
       });
     }
 
+    // Asynchronously notify uploader via automated email
+    setImmediate(async () => {
+      try {
+        const emailService = require('../services/emailService');
+        const Company = require('../models/Company');
+        const company = companyId ? await Company.findById(companyId) : null;
+        const uploader = invoice.uploadedBy ? await User.findById(invoice.uploadedBy) : null;
+
+        if (uploader && uploader.email) {
+          await emailService.sendInvoiceDecisionEmail({
+            to: uploader.email,
+            recipientName: uploader.name || 'Team Member',
+            invoiceId: invoice._id,
+            vendor: invoice.extractedData?.vendor || invoice.fileName,
+            status: 'Approved',
+            note: 'Invoice verified and approved for scheduled payment pipeline.',
+            companyName: company?.name || 'Talfyn AI'
+          });
+        }
+      } catch (mailErr) {
+        console.warn('[invoices] Decision email delivery note:', mailErr.message);
+      }
+    });
+
     res.json({ message: 'Invoice approved', invoice });
   } catch (err) {
     console.error(err);
@@ -196,6 +220,7 @@ router.put('/:id/approve', authenticateToken, async (req, res) => {
 router.put('/:id/reject', authenticateToken, async (req, res) => {
   try {
     const companyId = req.user.company_id;
+    const { reason } = req.body;
     const invoice = await Invoice.findOneAndUpdate(
       { _id: req.params.id, companyId: companyId },
       { status: 'rejected' },
@@ -203,6 +228,31 @@ router.put('/:id/reject', authenticateToken, async (req, res) => {
     );
 
     if (!invoice) return res.status(404).json({ error: 'Invoice not found' });
+
+    // Asynchronously notify uploader via automated email
+    setImmediate(async () => {
+      try {
+        const emailService = require('../services/emailService');
+        const Company = require('../models/Company');
+        const company = companyId ? await Company.findById(companyId) : null;
+        const uploader = invoice.uploadedBy ? await User.findById(invoice.uploadedBy) : null;
+
+        if (uploader && uploader.email) {
+          await emailService.sendInvoiceDecisionEmail({
+            to: uploader.email,
+            recipientName: uploader.name || 'Team Member',
+            invoiceId: invoice._id,
+            vendor: invoice.extractedData?.vendor || invoice.fileName,
+            status: 'Rejected',
+            note: reason || 'Invoice was rejected during manager verification review.',
+            companyName: company?.name || 'Talfyn AI'
+          });
+        }
+      } catch (mailErr) {
+        console.warn('[invoices] Rejection email delivery note:', mailErr.message);
+      }
+    });
+
     res.json({ message: 'Invoice rejected', invoice });
   } catch (err) {
     console.error(err);

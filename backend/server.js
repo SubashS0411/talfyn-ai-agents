@@ -19,6 +19,7 @@ const knowledgeRoutes = require('./routes/knowledge');
 const auditRoutes = require('./routes/audit');
 const integrationsRoutes = require('./routes/integrations');
 const documentsRoutes = require('./routes/documents');
+const emailRoutes = require('./routes/email');
 const invoiceAgentRoutes  = require('./routes/invoiceAgentRoutes');
 const expenseAgentRoutes  = require('./routes/expenseAgentRoutes');
 const bankReconAgentRoutes = require('./routes/bankReconAgentRoutes');
@@ -49,11 +50,31 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static('uploads'));
 
-// Connect to MongoDB
-const mongoUri = process.env.MONGO_URI || process.env.MONGODB_URL;
-mongoose.connect(mongoUri)
-  .then(() => console.log('Connected to MongoDB'))
-  .catch(err => console.error('MongoDB connection error:', err));
+// Connect to MongoDB with automatic local fallback
+const primaryMongoUri = process.env.MONGO_URI || process.env.MONGODB_URL;
+const localMongoUri = process.env.LOCAL_MONGO_URI || 'mongodb://127.0.0.1:27017/talfynai';
+
+async function connectDatabase() {
+  if (primaryMongoUri) {
+    try {
+      console.log('Connecting to Primary MongoDB (Atlas)...');
+      await mongoose.connect(primaryMongoUri, { serverSelectionTimeoutMS: 3500 });
+      console.log('Connected to Primary MongoDB (Atlas)');
+      return;
+    } catch (atlasErr) {
+      console.warn('MongoDB Atlas connection failed (' + atlasErr.message + '). Falling back to Local MongoDB...');
+    }
+  }
+
+  try {
+    await mongoose.connect(localMongoUri, { serverSelectionTimeoutMS: 3500 });
+    console.log('Connected to Local MongoDB (127.0.0.1:27017/talfynai)');
+  } catch (localErr) {
+    console.error('All MongoDB connection attempts failed:', localErr);
+  }
+}
+
+connectDatabase();
 
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
@@ -71,6 +92,7 @@ app.use('/api/knowledge', knowledgeRoutes);
 app.use('/api/audit', auditRoutes);
 app.use('/api/integrations', integrationsRoutes);
 app.use('/api/documents', documentsRoutes);
+app.use('/api/email', emailRoutes);
 
 // ── Central Orchestrator & Agent routes ───────────────────────────────────────
 app.use('/api/orchestrator',     orchestratorRoutes);

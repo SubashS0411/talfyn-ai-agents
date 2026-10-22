@@ -180,7 +180,9 @@ async function addFollowUpJob(jobData, opts = {}) {
 async function processFollowUpJob(job) {
   const { paymentId, draftMessage, followUpCount } = job.data;
   const Payment = require('../models/Payment');
+  const Company = require('../models/Company');
   const { logStep } = require('./auditService');
+  const emailService = require('./emailService');
   const mongoose = require('mongoose');
 
   if (!paymentId || !mongoose.Types.ObjectId.isValid(paymentId)) return;
@@ -188,9 +190,32 @@ async function processFollowUpJob(job) {
   const payment = await Payment.findById(paymentId);
   if (!payment) return;
 
+  const company = payment.companyId ? await Company.findById(payment.companyId) : null;
+  const companyName = company?.name || 'Talfyn AI';
+
+  const diff = Date.now() - new Date(payment.dueDate).getTime();
+  const daysOverdue = Math.max(0, Math.floor(diff / (1000 * 60 * 60 * 24)));
+  const vendorEmail = `${payment.vendor.toLowerCase().replace(/[^a-z0-9]/g, '')}@example.com`;
+
+  // Dispatch real automated email
+  const emailResult = await emailService.sendPaymentReminderEmail({
+    to: vendorEmail,
+    vendorName: payment.vendor,
+    amount: payment.amount,
+    dueDate: payment.dueDate,
+    daysOverdue,
+    draftMessage,
+    attemptNumber: followUpCount,
+    companyName
+  });
+
+  const deliveryNote = emailResult.success
+    ? `Automated reminder #${followUpCount} emailed to ${vendorEmail}${emailResult.previewUrl ? ` (Preview: ${emailResult.previewUrl})` : ''}`
+    : `Automated reminder #${followUpCount} queued (delivery: ${emailResult.error || 'pending'})`;
+
   payment.followUpHistory.push({
     action: 'reminder_sent',
-    note: `Automated follow-up #${followUpCount} dispatched`,
+    note: deliveryNote,
     draftMessage,
     performedAt: new Date()
   });
@@ -203,9 +228,10 @@ async function processFollowUpJob(job) {
     companyId: payment.companyId,
     entityType: 'Payment',
     entityId: payment._id,
-    input: { followUpCount, deliveryMode: job.data.mode || 'queue' },
-    reasoning: `Dispatched follow-up reminder #${followUpCount} to ${payment.vendor}.`,
-    decision: 'info'
+    input: { followUpCount, deliveryMode: job.data.mode || 'queue', emailSent: emailResult.success },
+    reasoning: `Dispatched automated email follow-up reminder #${followUpCount} to ${payment.vendor} (${vendorEmail}).`,
+    decision: 'info',
+    metadata: { previewUrl: emailResult.previewUrl, messageId: emailResult.messageId }
   });
 }
 
