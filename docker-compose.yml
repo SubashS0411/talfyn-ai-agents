@@ -89,7 +89,7 @@ services:
 
   # Graph DB — scoped to Fraud Investigation + Bank Reconciliation agents
   neo4j:
-    image: neo4j:5-community
+    image: neo4j:latest
     container_name: talfyn-neo4j
     ports:
       - "7474:7474"   # browser UI — http://localhost:7474

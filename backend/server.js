@@ -4,6 +4,7 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 
 const authRoutes = require('./routes/auth');
+const healthRoute = require('./routes/health');
 const adminRoutes = require('./routes/admin');
 const companyRoutes = require('./routes/company');
 const invoiceRoutes = require('./routes/invoices');
@@ -77,6 +78,7 @@ async function connectDatabase() {
 connectDatabase();
 
 app.use('/api/auth', authRoutes);
+app.use('/api/health', healthRoute);
 app.use('/api/admin', adminRoutes);
 app.use('/api/company', companyRoutes);
 app.use('/api/invoices', invoiceRoutes);

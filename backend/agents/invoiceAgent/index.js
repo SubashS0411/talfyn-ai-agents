@@ -151,6 +151,8 @@ async function runInvoiceAgent(invoiceId, options = {}) {
     metadata:  {
       vendor:    extracted.vendor,
       amount:    extracted.amount,
+      taxAmount: extracted.taxAmount,
+      grandTotal: extracted.grandTotal,
       date:      extracted.date,
       poNumber:  extracted.poNumber,
       lineItems: extracted.lineItems.length
@@ -162,6 +164,8 @@ async function runInvoiceAgent(invoiceId, options = {}) {
   invoice.extractedData = {
     vendor:    extracted.vendor    || invoice.extractedData?.vendor,
     amount:    extracted.amount    ?? invoice.extractedData?.amount,
+    taxAmount: extracted.taxAmount ?? invoice.extractedData?.taxAmount,
+    grandTotal: extracted.grandTotal ?? invoice.extractedData?.grandTotal,
     date:      extracted.date      ? new Date(extracted.date) : invoice.extractedData?.date,
     poNumber:  extracted.poNumber  || invoice.extractedData?.poNumber,
     confidence: extracted.confidence

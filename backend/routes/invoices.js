@@ -220,7 +220,8 @@ router.put('/:id/approve', authenticateToken, async (req, res) => {
 router.put('/:id/reject', authenticateToken, async (req, res) => {
   try {
     const companyId = req.user.company_id;
-    const { reason } = req.body;
+    // Safely extract rejection reason; default if missing
+    const reason = req.body && typeof req.body.reason === 'string' ? req.body.reason : 'No reason provided';
     const invoice = await Invoice.findOneAndUpdate(
       { _id: req.params.id, companyId: companyId },
       { status: 'rejected' },

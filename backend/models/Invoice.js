@@ -32,6 +32,8 @@ const invoiceSchema = new mongoose.Schema({
   extractedData: {
     vendor: String,
     amount: Number,
+    taxAmount: Number,
+    grandTotal: Number,
     date: Date,
     poNumber: String,
     confidence: Number

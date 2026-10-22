@@ -79,9 +79,15 @@ Required JSON structure:
 }`;
 
   // ── 3. Call LLM ───────────────────────────────────────────────────────────
-  const llmRawOutput = await llmService.generate(prompt, { temperature: 0.1 });
+let llmRawOutput = '';
+try {
+  llmRawOutput = await llmService.generate(prompt, { temperature: 0.1 });
+} catch (err) {
+  console.warn('[extractInvoiceData] LLM service unavailable:', err.message);
+  // Continue with rawText fallback parsing; llmRawOutput remains empty string
+}
 
-  // ── 4. Parse JSON ─────────────────────────────────────────────────────────
+// ── 4. Parse JSON ─────────────────────────────────────────────────────────
   let parsed = null;
   try {
     const cleaned = llmRawOutput
@@ -104,11 +110,50 @@ Required JSON structure:
     };
   }
 
+  // ── 5. Post‑LLM fallback for amount detection (Amazon‑style invoices) ─────────────
+  // ── 5. Post‑LLM fallback for amount, tax, and grand total detection (Amazon‑style invoices) ────────
+  // Amount fallback (already added previously)
+  let amount = typeof parsed.amount === 'number' ? parsed.amount : null;
+  if (amount === null) {
+    const amountRegex = /(Total|Amount|Grand Total)[^\d$]*([\d,]+\.?\d*)/i;
+    const match = rawText.match(amountRegex);
+    if (match) {
+      amount = parseFloat(match[2].replace(/,/g, ''));
+    }
+  }
+
+  // Tax amount fallback
+  let taxAmount = parsed.taxAmount ?? null;
+  if (taxAmount === null) {
+    const taxRegex = /(Tax|GST)[^\d]*([\d,]+\.?\d*)/i;
+    const taxMatch = rawText.match(taxRegex);
+    if (taxMatch) {
+      taxAmount = parseFloat(taxMatch[2].replace(/,/g, ''));
+    }
+  }
+
+  // Grand total fallback
+  let grandTotal = parsed.grandTotal ?? null;
+  if (grandTotal === null) {
+    const totalRegex = /(Grand Total|Total Amount|Total)[^\d]*([\d,]+\.?\d*)/i;
+    const totalMatch = rawText.match(totalRegex);
+    if (totalMatch) {
+      grandTotal = parseFloat(totalMatch[2].replace(/,/g, ''));
+    }
+  }
+
+  // Compute grand total if missing but amount & tax are present
+  if (grandTotal === null && amount !== null && taxAmount !== null) {
+    grandTotal = amount + taxAmount;
+  }
+
   return {
-    vendor:       parsed.vendor      ?? null,
-    amount:       typeof parsed.amount === 'number' ? parsed.amount : null,
-    date:         parsed.date        ?? null,
-    poNumber:     parsed.poNumber    ?? null,
+    vendor:       parsed.vendor ?? null,
+    amount,
+    taxAmount,
+    grandTotal,
+    date:         parsed.date ?? null,
+    poNumber:     parsed.poNumber ?? null,
     lineItems:    Array.isArray(parsed.lineItems) ? parsed.lineItems : [],
     confidence:   typeof parsed.confidence === 'number'
                     ? Math.min(1, Math.max(0, parsed.confidence))

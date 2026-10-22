@@ -1,6 +1,7 @@
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { Login } from './pages/Login';
+import { Landing } from './pages/Landing';
 import { DashboardLayout } from './layouts/DashboardLayout/DashboardLayout';
 import { Dashboard } from './pages/Dashboard';
 import { Invoices } from './pages/Invoices';
@@ -41,7 +42,7 @@ function App() {
     <>
       <ToastContainer />
       <Routes>
-      <Route path="/" element={<Navigate to="/login" replace />} />
+      <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/admin/login" element={<Login />} />
       

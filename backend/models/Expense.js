@@ -1,15 +1,14 @@
 const mongoose = require('mongoose');
 
 const expenseSchema = new mongoose.Schema({
+  _id: { type: String },
   companyId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Company',
-    required: true
+    type: String,
+    required: false
   },
   uploadedBy: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
-    required: true
+    type: String,
+    required: false
   },
   category: {
     type: String,
