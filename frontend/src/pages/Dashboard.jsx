@@ -543,29 +543,6 @@ export const Dashboard = () => {
             </div>
           </section>
 
-          {/* Efficiency & Audit Score Card */}
-          <section className="dashboard-panel side-panel metrics-highlight-panel">
-            <div className="metrics-highlight-top">
-              <span className="highlight-tag">Autonomous Reliability</span>
-              <div className="highlight-score-wrap">
-                <span className="highlight-big-number">99.4%</span>
-                <span className="highlight-sub">Accuracy Rate</span>
-              </div>
-            </div>
-            <div className="highlight-progress-bar-wrap">
-              <div className="highlight-progress-bar" style={{ width: '99.4%' }}></div>
-            </div>
-            <div className="highlight-footer-metrics">
-              <div className="highlight-sub-metric">
-                <span className="m-val">&lt; 3.2s</span>
-                <span className="m-lbl">Avg. Extraction</span>
-              </div>
-              <div className="highlight-sub-metric">
-                <span className="m-val">100%</span>
-                <span className="m-lbl">Audit Coverage</span>
-              </div>
-            </div>
-          </section>
         </div>
       </div>
     </div>
