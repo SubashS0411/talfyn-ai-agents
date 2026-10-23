@@ -145,7 +145,7 @@ router.post('/alerts/:id/resolve', authenticateToken, async (req, res) => {
         resolvedBy: req.user.sub || req.user.id,
         resolvedAt: new Date()
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (!alert) return res.status(404).json({ error: 'Fraud alert not found' });

@@ -72,7 +72,7 @@ const processDecision = async (req, res, newStatus) => {
         decisionBy: decisionByUser._id,
         decisionAt: new Date()
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (!approval) return res.status(404).json({ error: 'Approval not found or already decided' });
@@ -106,7 +106,7 @@ router.put('/:id/delegate', authenticateToken, async (req, res) => {
         decisionNote,
         decisionAt: new Date()
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (!approval) return res.status(404).json({ error: 'Approval not found or already decided' });

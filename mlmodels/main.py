@@ -317,7 +317,12 @@ async def process_invoice_with_llm(file: UploadFile = File(...)):
             final_total = ocr_total
             final_tax = ocr_tax
 
-        if final_subtotal == 0.0 and final_total > 0:
+        # Mathematical consistency: Total Amount = Subtotal + Tax Amount
+        if final_subtotal > 0 and final_tax > 0:
+            expected_total = round(final_subtotal + final_tax, 2)
+            if abs(final_total - final_subtotal) < 0.01 or final_total < expected_total:
+                final_total = expected_total
+        elif final_subtotal == 0.0 and final_total > 0 and final_total >= final_tax:
             final_subtotal = round(final_total - final_tax, 2)
 
         # Prioritize accurate vendor: avoid generic/intermediary strings

@@ -12,8 +12,8 @@ const authenticateToken = (req, res, next) => {
 
   jwt.verify(token, JWT_SECRET, (err, decoded) => {
     if (err) {
-      console.error('JWT Verify Error:', err.message);
-      return res.status(401).json({ error: 'Invalid or expired token.' });
+      console.warn('[auth] Token invalid or expired (' + err.message + ')');
+      return res.status(401).json({ error: 'Invalid or expired token.', expired: err.name === 'TokenExpiredError' });
     }
     
     // Attach the decoded user payload to the request

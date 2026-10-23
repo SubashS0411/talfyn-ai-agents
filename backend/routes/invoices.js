@@ -67,9 +67,20 @@ router.post('/', authenticateToken, upload.single('file'), async (req, res) => {
         });
 
         const resultData = mlResponse.data;
-        const totalAmount = Number(resultData.total_amount || resultData.grand_total || resultData.ocr_amount || 0);
+        let totalAmount = Number(resultData.total_amount || resultData.grand_total || resultData.ocr_amount || 0);
         const taxAmount = Number(resultData.tax_amount || resultData.ocr_tax_amount || 0);
-        const subtotal = Number(resultData.subtotal || resultData.ocr_subtotal || (totalAmount > taxAmount ? (totalAmount - taxAmount) : totalAmount));
+        let subtotal = Number(resultData.subtotal || resultData.ocr_subtotal || 0);
+
+        if (subtotal === 0 && totalAmount > 0 && totalAmount >= taxAmount) {
+          subtotal = totalAmount - taxAmount;
+        }
+
+        if (subtotal > 0 && taxAmount > 0) {
+          const expectedTotal = Number((subtotal + taxAmount).toFixed(2));
+          if (Math.abs(totalAmount - subtotal) < 0.01 || totalAmount < expectedTotal) {
+            totalAmount = expectedTotal;
+          }
+        }
 
         const extractedData = {
           vendor: resultData.vendor_name || resultData.ocr_vendor || 'Unknown Vendor',
@@ -133,14 +144,22 @@ router.get('/', authenticateToken, async (req, res) => {
       .sort({ createdAt: -1 });
       
     // Map to the format the frontend expects temporarily
-    const formattedInvoices = invoices.map(inv => ({
-      id: inv._id,
-      supplier: inv.extractedData?.vendor || 'Processing...',
-      date: inv.createdAt.toLocaleDateString(),
-      amount: inv.extractedData?.amount ? `₹${inv.extractedData.amount}` : 'Processing...',
-      status: inv.status === 'needs_review' ? 'Pending Approval' : (inv.status === 'pending' ? 'Processing' : inv.status),
-      risk: inv.risk_level === 'low' ? 'Low' : (inv.risk_level === 'high' ? 'High' : 'Medium')
-    }));
+    const formattedInvoices = invoices.map(inv => {
+      let displayAmount = Number(inv.extractedData?.grandTotal || inv.extractedData?.amount || 0);
+      const sub = Number(inv.extractedData?.subtotal || 0);
+      const tax = Number(inv.extractedData?.taxAmount || 0);
+      if (sub > 0 && tax > 0 && (Math.abs(displayAmount - sub) < 0.01 || displayAmount < sub + tax)) {
+        displayAmount = Number((sub + tax).toFixed(2));
+      }
+      return {
+        id: inv._id,
+        supplier: inv.extractedData?.vendor || 'Processing...',
+        date: inv.createdAt.toLocaleDateString(),
+        amount: displayAmount ? `₹${displayAmount.toFixed(2)}` : 'Processing...',
+        status: inv.status === 'needs_review' ? 'Pending Approval' : (inv.status === 'pending' ? 'Processing' : inv.status),
+        risk: inv.risk_level === 'low' ? 'Low' : (inv.risk_level === 'high' ? 'High' : 'Medium')
+      };
+    });
 
     res.json(formattedInvoices);
   } catch (err) {
@@ -160,6 +179,17 @@ router.get('/:id', authenticateToken, async (req, res) => {
       return res.status(404).json({ error: 'Invoice not found or access denied' });
     }
 
+    if (invoice.extractedData) {
+      const sub = Number(invoice.extractedData.subtotal || 0);
+      const tax = Number(invoice.extractedData.taxAmount || 0);
+      let tot = Number(invoice.extractedData.grandTotal || invoice.extractedData.amount || 0);
+      if (sub > 0 && tax > 0 && (Math.abs(tot - sub) < 0.01 || tot < sub + tax)) {
+        tot = Number((sub + tax).toFixed(2));
+        invoice.extractedData.grandTotal = tot;
+        invoice.extractedData.amount = tot;
+      }
+    }
+
     res.json(invoice);
   } catch (err) {
     console.error(err);
@@ -174,7 +204,7 @@ router.put('/:id/approve', authenticateToken, async (req, res) => {
     const invoice = await Invoice.findOneAndUpdate(
       { _id: req.params.id, companyId: companyId },
       { status: 'approved' },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (!invoice) return res.status(404).json({ error: 'Invoice not found' });
@@ -239,7 +269,7 @@ router.put('/:id/reject', authenticateToken, async (req, res) => {
     const invoice = await Invoice.findOneAndUpdate(
       { _id: req.params.id, companyId: companyId },
       { status: 'rejected' },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (!invoice) return res.status(404).json({ error: 'Invoice not found' });

@@ -132,7 +132,7 @@ router.put('/:id/approve', authenticateToken, async (req, res) => {
     const expense = await Expense.findOneAndUpdate(
       { _id: req.params.id, companyId: req.user.company_id },
       { status: 'approved' },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!expense) return res.status(404).json({ error: 'Expense not found' });
     syncExpense(expense).catch(e => console.warn('[neo4j] sync expense note:', e.message));
@@ -149,7 +149,7 @@ router.put('/:id/reject', authenticateToken, async (req, res) => {
     const expense = await Expense.findOneAndUpdate(
       { _id: req.params.id, companyId: req.user.company_id },
       { status: 'rejected' },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!expense) return res.status(404).json({ error: 'Expense not found' });
     syncExpense(expense).catch(e => console.warn('[neo4j] sync expense note:', e.message));

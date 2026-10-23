@@ -123,7 +123,7 @@ router.put('/:id/complete', authenticateToken, async (req, res) => {
     const payment = await Payment.findOneAndUpdate(
       { _id: req.params.id, companyId },
       { status: 'completed' },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!payment) return res.status(404).json({ error: 'Payment not found' });
     syncPayment(payment).catch(e => console.warn('[neo4j] sync payment note:', e.message));

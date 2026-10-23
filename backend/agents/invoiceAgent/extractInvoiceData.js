@@ -179,6 +179,15 @@ Required JSON structure:
     subtotal = taxAmount !== null && amount >= taxAmount ? Number((amount - taxAmount).toFixed(2)) : amount;
   }
 
+  // Guard: Mathematical reconciliation — Total Amount = Subtotal + Tax Amount
+  if (subtotal !== null && taxAmount !== null && subtotal > 0 && taxAmount > 0) {
+    const expectedTotal = Number((subtotal + taxAmount).toFixed(2));
+    if (amount === null || Math.abs(amount - subtotal) < 0.01 || amount < expectedTotal) {
+      amount = expectedTotal;
+      grandTotal = expectedTotal;
+    }
+  }
+
   return {
     vendor:       parsed.vendor ?? null,
     amount,

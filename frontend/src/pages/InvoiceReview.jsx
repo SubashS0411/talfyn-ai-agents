@@ -153,30 +153,43 @@ export const InvoiceReview = () => {
             </div>
           </div>
 
-          <div className="panel-section totals-section">
-            <div className="form-grid">
-              <Input 
-                label="Subtotal" 
-                defaultValue={(
-                  extractedData.subtotal !== undefined && extractedData.subtotal !== null
-                    ? extractedData.subtotal
-                    : ((extractedData.grandTotal || extractedData.amount || 0) - (extractedData.taxAmount || 0))
-                ).toFixed(2)} 
-                type="number" 
-                readOnly 
-              />
-              <Input 
-                label="Tax Amount" 
-                defaultValue={(extractedData.taxAmount !== undefined && extractedData.taxAmount !== null ? extractedData.taxAmount : 0).toFixed(2)} 
-                type="number" 
-                readOnly 
-              />
-            </div>
-            <div className="grand-total">
-              <span>Total Amount</span>
-              <span className="amount">₹{(extractedData.grandTotal || extractedData.amount || 0).toFixed(2)}</span>
-            </div>
-          </div>
+          {(() => {
+            const subVal = extractedData.subtotal !== undefined && extractedData.subtotal !== null
+              ? Number(extractedData.subtotal)
+              : Number((extractedData.grandTotal || extractedData.amount || 0) - (extractedData.taxAmount || 0));
+            const taxVal = extractedData.taxAmount !== undefined && extractedData.taxAmount !== null
+              ? Number(extractedData.taxAmount)
+              : 0;
+            let totalVal = Number(extractedData.grandTotal || extractedData.amount || 0);
+
+            // Mathematical consistency guard: Total Amount = Subtotal + Tax Amount
+            if (subVal > 0 && taxVal > 0 && (Math.abs(totalVal - subVal) < 0.01 || totalVal < subVal + taxVal)) {
+              totalVal = Number((subVal + taxVal).toFixed(2));
+            }
+
+            return (
+              <div className="panel-section totals-section">
+                <div className="form-grid">
+                  <Input 
+                    label="Subtotal" 
+                    defaultValue={subVal.toFixed(2)} 
+                    type="number" 
+                    readOnly 
+                  />
+                  <Input 
+                    label="Tax Amount" 
+                    defaultValue={taxVal.toFixed(2)} 
+                    type="number" 
+                    readOnly 
+                  />
+                </div>
+                <div className="grand-total">
+                  <span>Total Amount</span>
+                  <span className="amount">₹{totalVal.toFixed(2)}</span>
+                </div>
+              </div>
+            );
+          })()}
 
         </div>
       </div>

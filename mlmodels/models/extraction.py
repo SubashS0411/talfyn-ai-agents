@@ -161,8 +161,8 @@ def extract_invoice_data(file_bytes: bytes, filename: str):
     # Priority 3: Check standard Total / Grand Total patterns
     if total_amount == 0.0:
         total_patterns = [
-            r'(?:Grand Total|Total Amount|Invoice Total|Net Payable|Amount Payable)\s*[:\-]?\s*(?:Rs\.?|INR|₹|\$|USD)?\s*([\d,]+\.\d{2})',
-            r'(?:Total)\s*[:\-]?\s*(?:Rs\.?|INR|₹|\$|USD)?\s*([\d,]+\.\d{2})',
+            r'(?:Grand Total|Total Amount After Tax|Total Amount|Invoice Total|Net Payable|Amount Payable|Total Invoice Value|Total Payable|Total Value)\s*[:\-]?\s*(?:Rs\.?|INR|₹|\$|USD)?\s*([\d,]+(?:\.\d{2})?)',
+            r'(?:Total)\s*[:\-]?\s*(?:Rs\.?|INR|₹|\$|USD)?\s*([\d,]+(?:\.\d{2})?)',
         ]
         for pat in total_patterns:
             matches = re.findall(pat, extracted_text, re.IGNORECASE)
@@ -175,7 +175,7 @@ def extract_invoice_data(file_bytes: bytes, filename: str):
 
     # Priority 4: Search all currency amounts and pick largest
     if total_amount == 0.0:
-        all_currency = re.findall(r'(?:₹|\$|Rs\.?|INR)\s*([\d,]+\.\d{2})', extracted_text)
+        all_currency = re.findall(r'(?:₹|\$|Rs\.?|INR)\s*([\d,]+(?:\.\d{2})?)', extracted_text)
         if all_currency:
             candidates = [float(m.replace(',', '')) for m in all_currency]
             total_amount = max(candidates)
@@ -184,13 +184,23 @@ def extract_invoice_data(file_bytes: bytes, filename: str):
     # 6. Subtotal (Net Amount before tax)
     # ---------------------------------------------------------------------------
     subtotal = 0.0
-    net_match = re.search(r'(?:Subtotal|Net Amount|Taxable Value|Taxable Amount)\s*[:\-]?\s*(?:₹|Rs\.?|INR|\$)?\s*([\d,]+\.\d{2})', extracted_text, re.IGNORECASE)
+    net_match = re.search(r'(?:Subtotal|Net Amount|Taxable Value|Taxable Amount|Total Taxable Value)\s*[:\-]?\s*(?:₹|Rs\.?|INR|\$)?\s*([\d,]+(?:\.\d{2})?)', extracted_text, re.IGNORECASE)
     if net_match:
         subtotal = float(net_match.group(1).replace(',', ''))
-    elif total_amount > 0 and tax_amount > 0 and total_amount >= tax_amount:
+    elif total_amount > 0 and tax_amount > 0 and total_amount > tax_amount:
         subtotal = round(total_amount - tax_amount, 2)
     else:
         subtotal = total_amount
+
+    # ---------------------------------------------------------------------------
+    # 7. Mathematical Reconciliation (Total Amount = Subtotal + Tax Amount)
+    # ---------------------------------------------------------------------------
+    if subtotal > 0 and tax_amount > 0:
+        expected_total = round(subtotal + tax_amount, 2)
+        # If total_amount was extracted as equal to subtotal or less than expected total,
+        # it mistakenly captured the pre-tax subtotal. Reconcile to Subtotal + Tax Amount.
+        if abs(total_amount - subtotal) < 0.01 or total_amount < expected_total:
+            total_amount = expected_total
 
     return {
         "vendor": vendor,

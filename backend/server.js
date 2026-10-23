@@ -55,29 +55,42 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static('uploads'));
 
-// Connect to MongoDB with automatic local fallback
-const primaryMongoUri = process.env.MONGO_URI || process.env.MONGODB_URL;
+// Connect to MongoDB with multi-target resilience and auto-reconnect
+const primaryMongoUri = process.env.MONGO_URI || process.env.MONGODB_URL || 'mongodb://127.0.0.1:27017/talfynai';
 const localMongoUri = process.env.LOCAL_MONGO_URI || 'mongodb://127.0.0.1:27017/talfynai';
+const atlasMongoUri = process.env.ATLAS_MONGO_URI;
 
 async function connectDatabase() {
-  if (primaryMongoUri) {
+  const targets = [];
+  if (primaryMongoUri) targets.push(primaryMongoUri);
+  if (!targets.includes(localMongoUri)) targets.push(localMongoUri);
+  if (atlasMongoUri && !targets.includes(atlasMongoUri)) targets.push(atlasMongoUri);
+
+  for (const uri of targets) {
     try {
-      console.log('Connecting to Primary MongoDB (Atlas)...');
-      await mongoose.connect(primaryMongoUri, { serverSelectionTimeoutMS: 3500 });
-      console.log('Connected to Primary MongoDB (Atlas)');
+        const isAtlas = uri.includes('mongodb.net');
+      const targetLabel = isAtlas ? 'Atlas Cloud' : 'Local 127.0.0.1:27017';
+      console.log('Connecting to MongoDB (' + targetLabel + ')...');
+      await mongoose.connect(uri, { serverSelectionTimeoutMS: 3000 });
+      console.log('Connected to MongoDB (' + targetLabel + ')');
       return;
-    } catch (atlasErr) {
-      console.warn('MongoDB Atlas connection failed (' + atlasErr.message + '). Falling back to Local MongoDB...');
+    } catch (err) {
+      console.warn('[db] Connection to ' + uri.substring(0, 30) + '... failed (' + err.message + '). Trying next target...');
     }
   }
-
-  try {
-    await mongoose.connect(localMongoUri, { serverSelectionTimeoutMS: 3500 });
-    console.log('Connected to Local MongoDB (127.0.0.1:27017/talfynai)');
-  } catch (localErr) {
-    console.error('All MongoDB connection attempts failed:', localErr);
-  }
+  console.error('[db] All MongoDB connection attempts failed.');
 }
+
+// Auto-reconnect handler if connection drops during runtime
+mongoose.connection.on('disconnected', async () => {
+  console.warn('[db] MongoDB disconnected. Attempting to restore connection to local MongoDB...');
+  try {
+    await mongoose.connect(localMongoUri, { serverSelectionTimeoutMS: 3000 });
+    console.log('[db] Successfully reconnected to local MongoDB.');
+  } catch (reconnectErr) {
+    console.warn('[db] Reconnect attempt failed:', reconnectErr.message);
+  }
+});
 
 connectDatabase().then(() => {
   initNeo4j().then(() => {
