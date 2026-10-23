@@ -201,6 +201,7 @@ async function runTests() {
   console.log('=====================================================');
   console.log('ALL 6 REPORTING AGENT TESTS PASSED SUCCESSFULLY! (6/6)');
   console.log('=====================================================');
+  process.exit(0);
 }
 
 runTests().catch(err => {

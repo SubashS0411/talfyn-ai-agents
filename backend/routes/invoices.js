@@ -6,6 +6,7 @@ const authenticateToken = require('../middleware/auth');
 const Invoice = require('../models/Invoice');
 const User = require('../models/User');
 const Payment = require('../models/Payment');
+const { syncInvoice, syncPayment } = require('../services/neo4jSync');
 const axios = require('axios');
 const FormData = require('form-data');
 const fs = require('fs');
@@ -52,6 +53,7 @@ router.post('/', authenticateToken, upload.single('file'), async (req, res) => {
     });
 
     await newInvoice.save();
+    syncInvoice(newInvoice).catch(e => console.warn('[neo4j] sync invoice note:', e.message));
 
     // Asynchronously send to Python ML Service, then trigger the Invoice Agent
     setImmediate(async () => {
@@ -86,6 +88,7 @@ router.post('/', authenticateToken, upload.single('file'), async (req, res) => {
         newInvoice.explanation = riskResponse.data.explanation;
 
         await newInvoice.save();
+    syncInvoice(newInvoice).catch(e => console.warn('[neo4j] sync invoice note:', e.message));
 
         // 3. Hand off to the Invoice Processing Agent for LLM validation & escalation
         try {
@@ -100,6 +103,7 @@ router.post('/', authenticateToken, upload.single('file'), async (req, res) => {
         newInvoice.status = 'needs_review';
         newInvoice.extractedData = { vendor: 'AI Error', amount: 0, date: new Date(), confidence: 0 };
         await newInvoice.save();
+    syncInvoice(newInvoice).catch(e => console.warn('[neo4j] sync invoice note:', e.message));
       }
     });
 
@@ -166,6 +170,7 @@ router.put('/:id/approve', authenticateToken, async (req, res) => {
     );
 
     if (!invoice) return res.status(404).json({ error: 'Invoice not found' });
+    syncInvoice(invoice).catch(e => console.warn('[neo4j] sync invoice note:', e.message));
 
     // Auto-create a Payment record so the Payments page shows it
     const dueDateDays = 30; // Default net-30 terms
@@ -174,7 +179,7 @@ router.put('/:id/approve', authenticateToken, async (req, res) => {
 
     const existingPayment = await Payment.findOne({ invoiceId: invoice._id });
     if (!existingPayment) {
-      await Payment.create({
+      const createdPayment = await Payment.create({
         companyId,
         invoiceId: invoice._id,
         vendor: invoice.extractedData?.vendor || 'Unknown Vendor',
@@ -183,6 +188,7 @@ router.put('/:id/approve', authenticateToken, async (req, res) => {
         status: 'upcoming',
         aiFollowUpRecommendation: 'Schedule payment within 30 days to maintain good vendor relations.'
       });
+      syncPayment(createdPayment).catch(e => console.warn("[neo4j] sync payment note:", e.message));
     }
 
     // Asynchronously notify uploader via automated email
@@ -229,6 +235,7 @@ router.put('/:id/reject', authenticateToken, async (req, res) => {
     );
 
     if (!invoice) return res.status(404).json({ error: 'Invoice not found' });
+    syncInvoice(invoice).catch(e => console.warn('[neo4j] sync invoice note:', e.message));
 
     // Asynchronously notify uploader via automated email
     setImmediate(async () => {

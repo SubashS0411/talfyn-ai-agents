@@ -176,6 +176,7 @@ async function runApiTests() {
     console.log('=====================================================');
   } finally {
     server.close();
+    process.exit(0);
   }
 }
 

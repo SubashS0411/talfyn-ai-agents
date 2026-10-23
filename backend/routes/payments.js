@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const authenticateToken = require('../middleware/auth');
 const Payment = require('../models/Payment');
+const { syncPayment } = require('../services/neo4jSync');
 const User = require('../models/User');
 
 // GET: List payments with optional status tab filter
@@ -39,6 +40,7 @@ router.post('/', authenticateToken, async (req, res) => {
 
     const payment = new Payment({ companyId, invoiceId, vendor, amount, dueDate });
     await payment.save();
+    syncPayment(payment).catch(e => console.warn('[neo4j] sync payment note:', e.message));
 
     res.status(201).json({ message: 'Payment scheduled', payment });
   } catch (err) {
@@ -106,6 +108,7 @@ router.post('/:id/follow-up', authenticateToken, async (req, res) => {
     else if (action === 'escalated') payment.status = 'follow_up';
 
     await payment.save();
+    syncPayment(payment).catch(e => console.warn('[neo4j] sync payment note:', e.message));
     res.json({ message: 'Follow-up logged and email processed', payment, emailDelivery });
   } catch (err) {
     console.error(err);
@@ -123,6 +126,7 @@ router.put('/:id/complete', authenticateToken, async (req, res) => {
       { new: true }
     );
     if (!payment) return res.status(404).json({ error: 'Payment not found' });
+    syncPayment(payment).catch(e => console.warn('[neo4j] sync payment note:', e.message));
     res.json({ message: 'Payment marked as completed', payment });
   } catch (err) {
     console.error(err);

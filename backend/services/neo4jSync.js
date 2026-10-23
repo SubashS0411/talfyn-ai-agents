@@ -4,28 +4,20 @@
  * services/neo4jSync.js
  *
  * One-way sync from MongoDB → Neo4j.
- * Upserts entity nodes and creates typed relationships after each record is
- * written to MongoDB, so the graph is always a near-real-time mirror of the
- * ledger — ready for agent traversal.
- *
- * Usage (call at the end of any create/update route):
- *
- *   const { syncInvoice, syncPayment, syncBankTransaction } = require('../services/neo4jSync');
- *   await syncInvoice(invoice);
- *   await syncPayment(payment);
- *   await syncBankTransaction(txn);
- *
- * All functions are fire-and-forget safe — they catch their own errors so a
- * Neo4j outage never breaks the main API flow.
+ * Upserts entity nodes and creates typed relationships after records are
+ * written to MongoDB, keeping the graph a real-time mirror of the financial ledger.
  *
  * Relationship types used:
- *   SAME_VENDOR       — Invoice/Payment/BankTransaction nodes sharing the same vendor name
+ *   SAME_VENDOR       — Nodes sharing the same vendor name within a company
  *   REFERENCES        — Payment → Invoice (invoiceId FK)
- *   SIMILAR_AMOUNT    — BankTransaction → Invoice/Payment with amount within 5%
- *   BANK_MATCHES      — BankTransaction → Invoice/Payment when matched by the recon agent
+ *   SIMILAR_AMOUNT    — Nodes with amount within ±5% of each other
+ *   BANK_MATCHES      — BankTransaction → Invoice/Payment confirmed by Recon Agent
+ *
+ * All functions are non-blocking and safe: failures are caught and logged
+ * without interrupting the HTTP transaction lifecycle.
  */
 
-const { runWrite, runRead } = require('./neo4jService');
+const { runWrite, initSchema, isHealthy } = require('./neo4jService');
 
 // Amount similarity tolerance (±5%)
 const AMOUNT_SIMILARITY_PCT = 0.05;
@@ -39,69 +31,89 @@ function safe(fn, label) {
 }
 
 /**
- * Create SAME_VENDOR edges between a newly upserted node and existing nodes
- * that share the same vendor name within the same company.
+ * Create SAME_VENDOR directed edges between a newly upserted node and existing
+ * nodes that share the same vendor name within the same company.
  */
-async function linkSameVendor(mongoId, vendor, companyId) {
-  if (!vendor) return;
+async function linkSameVendor(mongoId, vendor, companyId, sourceLabel = 'Invoice') {
+  if (!vendor || !companyId) return;
+  const cleanVendor = String(vendor).trim();
+  if (cleanVendor.length < 2) return;
+
   const cypher = `
-    MATCH (a { mongoId: $mongoId })
+    MATCH (a:${sourceLabel} { mongoId: $mongoId })
     MATCH (b)
-    WHERE b.mongoId <> $mongoId
+    WHERE (b:Invoice OR b:Payment OR b:BankTransaction OR b:Expense)
+      AND b.mongoId <> $mongoId
       AND b.companyId = $companyId
-      AND toLower(b.vendor) = toLower($vendor)
-    MERGE (a)-[:SAME_VENDOR]-(b)
+      AND toLower(coalesce(b.vendor, '')) = toLower($vendor)
+    WITH a, b LIMIT 25
+    MERGE (a)-[:SAME_VENDOR]->(b)
   `;
-  await runWrite(cypher, { mongoId, vendor, companyId });
+  await runWrite(cypher, { mongoId, vendor: cleanVendor, companyId });
 }
 
 /**
  * Create SIMILAR_AMOUNT edges between a newly upserted node and existing
- * nodes whose amount falls within ±AMOUNT_SIMILARITY_PCT of this node's amount.
+ * nodes whose amount falls within ±AMOUNT_SIMILARITY_PCT.
  */
-async function linkSimilarAmount(mongoId, amount, companyId) {
-  if (!amount || amount <= 0) return;
-  const low  = amount * (1 - AMOUNT_SIMILARITY_PCT);
-  const high = amount * (1 + AMOUNT_SIMILARITY_PCT);
+async function linkSimilarAmount(mongoId, amount, companyId, sourceLabel = 'Invoice') {
+  const numAmount = Number(amount);
+  if (!numAmount || numAmount <= 0 || !companyId) return;
+
+  const low  = numAmount * (1 - AMOUNT_SIMILARITY_PCT);
+  const high = numAmount * (1 + AMOUNT_SIMILARITY_PCT);
+
   const cypher = `
-    MATCH (a { mongoId: $mongoId })
+    MATCH (a:${sourceLabel} { mongoId: $mongoId })
     MATCH (b)
-    WHERE b.mongoId <> $mongoId
+    WHERE (b:Invoice OR b:Payment OR b:BankTransaction OR b:Expense)
+      AND b.mongoId <> $mongoId
       AND b.companyId = $companyId
-      AND toFloat(b.amount) >= $low
-      AND toFloat(b.amount) <= $high
-    MERGE (a)-[:SIMILAR_AMOUNT]-(b)
+      AND b.amount >= $low
+      AND b.amount <= $high
+    WITH a, b LIMIT 25
+    MERGE (a)-[:SIMILAR_AMOUNT]->(b)
   `;
-  await runWrite(cypher, { mongoId, amount, companyId, low, high });
+  await runWrite(cypher, { mongoId, companyId, low, high });
 }
 
-// ─── Public sync functions ────────────────────────────────────────────────────
+// ─── Public Sync Functions ────────────────────────────────────────────────────
 
 /**
- * Upsert an Invoice node and link it to related nodes.
+ * Upsert an Invoice node and link it to related graph nodes.
  * @param {Object} invoice - Mongoose Invoice document
  */
 async function syncInvoice(invoice) {
+  if (!invoice || !invoice._id) return;
   const mongoId   = invoice._id.toString();
-  const companyId = invoice.companyId?.toString();
+  const companyId = invoice.companyId ? invoice.companyId.toString() : '';
   const vendor    = invoice.extractedData?.vendor || null;
-  const amount    = invoice.extractedData?.amount || null;
+  const amount    = Number(invoice.extractedData?.amount) || 0;
 
   await safe(async () => {
-    // Upsert node
     await runWrite(`
       MERGE (n:Invoice { mongoId: $mongoId })
       SET n.companyId  = $companyId,
           n.vendor     = $vendor,
-          n.amount     = $amount,
+          n.amount     = toFloat($amount),
           n.status     = $status,
           n.fileName   = $fileName,
           n.updatedAt  = timestamp()
-    `, { mongoId, companyId, vendor, amount: amount || 0, status: invoice.status, fileName: invoice.fileName });
+    `, {
+      mongoId,
+      companyId,
+      vendor,
+      amount,
+      status: invoice.status || 'pending',
+      fileName: invoice.fileName || ''
+    });
 
-    // Link relationships
-    await linkSameVendor(mongoId, vendor, companyId);
-    await linkSimilarAmount(mongoId, amount, companyId);
+    if (vendor) {
+      await linkSameVendor(mongoId, vendor, companyId, 'Invoice');
+    }
+    if (amount > 0) {
+      await linkSimilarAmount(mongoId, amount, companyId, 'Invoice');
+    }
   }, `syncInvoice(${mongoId})`);
 }
 
@@ -110,34 +122,44 @@ async function syncInvoice(invoice) {
  * @param {Object} payment - Mongoose Payment document
  */
 async function syncPayment(payment) {
+  if (!payment || !payment._id) return;
   const mongoId   = payment._id.toString();
-  const companyId = payment.companyId?.toString();
+  const companyId = payment.companyId ? payment.companyId.toString() : '';
   const vendor    = payment.vendor || null;
-  const amount    = payment.amount || null;
+  const amount    = Number(payment.amount) || 0;
 
   await safe(async () => {
-    // Upsert node
     await runWrite(`
       MERGE (n:Payment { mongoId: $mongoId })
       SET n.companyId  = $companyId,
           n.vendor     = $vendor,
-          n.amount     = $amount,
+          n.amount     = toFloat($amount),
           n.status     = $status,
           n.updatedAt  = timestamp()
-    `, { mongoId, companyId, vendor, amount: amount || 0, status: payment.status });
+    `, {
+      mongoId,
+      companyId,
+      vendor,
+      amount,
+      status: payment.status || 'upcoming'
+    });
 
-    // REFERENCES → Invoice
+    // Link REFERENCES -> Invoice
     if (payment.invoiceId) {
       const invId = payment.invoiceId.toString();
       await runWrite(`
-        MATCH (p:Payment  { mongoId: $payId })
-        MATCH (i:Invoice  { mongoId: $invId })
+        MATCH (p:Payment { mongoId: $payId })
+        MATCH (i:Invoice { mongoId: $invId })
         MERGE (p)-[:REFERENCES]->(i)
       `, { payId: mongoId, invId });
     }
 
-    await linkSameVendor(mongoId, vendor, companyId);
-    await linkSimilarAmount(mongoId, amount, companyId);
+    if (vendor) {
+      await linkSameVendor(mongoId, vendor, companyId, 'Payment');
+    }
+    if (amount > 0) {
+      await linkSimilarAmount(mongoId, amount, companyId, 'Payment');
+    }
   }, `syncPayment(${mongoId})`);
 }
 
@@ -146,25 +168,33 @@ async function syncPayment(payment) {
  * @param {Object} txn - Mongoose BankTransaction document
  */
 async function syncBankTransaction(txn) {
+  if (!txn || !txn._id) return;
   const mongoId   = txn._id.toString();
-  const companyId = txn.companyId?.toString();
-  const amount    = txn.amount || null;
+  const companyId = txn.companyId ? txn.companyId.toString() : '';
+  const amount    = Number(txn.amount) || 0;
 
-  // Extract a vendor-like string from description (first segment before dash/number)
+  // Extract a vendor-like string from description
   const vendorHint = (txn.description || '').split(/[-–\d]/)[0].trim().toLowerCase() || null;
 
   await safe(async () => {
-    // Upsert node
     await runWrite(`
       MERGE (n:BankTransaction { mongoId: $mongoId })
       SET n.companyId   = $companyId,
-          n.amount      = $amount,
+          n.amount      = toFloat($amount),
           n.type        = $type,
           n.status      = $status,
           n.description = $description,
           n.vendor      = $vendorHint,
           n.updatedAt   = timestamp()
-    `, { mongoId, companyId, amount: amount || 0, type: txn.type, status: txn.status, description: txn.description, vendorHint });
+    `, {
+      mongoId,
+      companyId,
+      amount,
+      type: txn.type || 'debit',
+      status: txn.status || 'unmatched',
+      description: txn.description || '',
+      vendorHint
+    });
 
     // If already matched in Mongo, create BANK_MATCHES edge
     if (txn.matchedTo?.entityId) {
@@ -177,26 +207,152 @@ async function syncBankTransaction(txn) {
       `, { txnId: mongoId, targetId });
     }
 
-    await linkSameVendor(mongoId, vendorHint, companyId);
-    await linkSimilarAmount(mongoId, amount, companyId);
+    if (vendorHint) {
+      await linkSameVendor(mongoId, vendorHint, companyId, 'BankTransaction');
+    }
+    if (amount > 0) {
+      await linkSimilarAmount(mongoId, amount, companyId, 'BankTransaction');
+    }
   }, `syncBankTransaction(${mongoId})`);
 }
 
 /**
+ * Upsert an Expense node.
+ * @param {Object} expense - Mongoose Expense document
+ */
+async function syncExpense(expense) {
+  if (!expense || !expense._id) return;
+  const mongoId   = expense._id.toString();
+  const companyId = expense.companyId ? expense.companyId.toString() : '';
+  const amount    = Number(expense.amount) || 0;
+
+  await safe(async () => {
+    await runWrite(`
+      MERGE (n:Expense { mongoId: $mongoId })
+      SET n.companyId  = $companyId,
+          n.category   = $category,
+          n.amount     = toFloat($amount),
+          n.status     = $status,
+          n.risk_level = $riskLevel,
+          n.updatedAt  = timestamp()
+    `, {
+      mongoId,
+      companyId,
+      category: expense.category || 'General',
+      amount,
+      status: expense.status || 'pending',
+      riskLevel: expense.risk_level || 'low'
+    });
+
+    if (amount > 0) {
+      await linkSimilarAmount(mongoId, amount, companyId, 'Expense');
+    }
+  }, `syncExpense(${mongoId})`);
+}
+
+/**
  * Write a BANK_MATCHES edge after the recon agent confirms a match.
- *
- * @param {string} txnMongoId     - BankTransaction._id string
- * @param {string} targetMongoId  - Invoice/Payment._id string
- * @param {string} targetLabel    - 'Invoice' | 'Payment'
  */
 async function markBankMatch(txnMongoId, targetMongoId, targetLabel = 'Invoice') {
+  if (!txnMongoId || !targetMongoId) return;
+  const safeLabel = ['Invoice', 'Payment'].includes(targetLabel) ? targetLabel : 'Invoice';
   await safe(async () => {
     await runWrite(`
       MATCH (t:BankTransaction { mongoId: $txnId })
-      MATCH (e:${targetLabel}  { mongoId: $targetId })
+      MATCH (e:${safeLabel}    { mongoId: $targetId })
       MERGE (t)-[:BANK_MATCHES]->(e)
-    `, { txnId: txnMongoId, targetId: targetMongoId });
+    `, { txnId: String(txnMongoId), targetId: String(targetMongoId) });
   }, `markBankMatch(${txnMongoId} → ${targetMongoId})`);
 }
 
-module.exports = { syncInvoice, syncPayment, syncBankTransaction, markBankMatch };
+/**
+ * Delete a node from Neo4j when deleted in MongoDB.
+ */
+async function deleteNode(mongoId) {
+  if (!mongoId) return;
+  await safe(async () => {
+    await runWrite(`
+      MATCH (n { mongoId: $mongoId })
+      DETACH DELETE n
+    `, { mongoId: String(mongoId) });
+  }, `deleteNode(${mongoId})`);
+}
+
+/**
+ * Backfill all existing MongoDB records to Neo4j.
+ * Automatically runs schema constraints first.
+ * @returns {Promise<Object>} Counts of synced documents
+ */
+async function syncAllToNeo4j() {
+  const healthy = await isHealthy();
+  if (!healthy) {
+    console.warn('[neo4jSync] Cannot sync: Neo4j is offline.');
+    return { success: false, reason: 'offline' };
+  }
+
+  // Ensure indexes & constraints exist
+  await initSchema();
+
+  const Invoice         = require('../models/Invoice');
+  const Payment         = require('../models/Payment');
+  const BankTransaction = require('../models/BankTransaction');
+  const Expense         = require('../models/Expense');
+
+  const [invoices, payments, bankTxns, expenses] = await Promise.all([
+    Invoice.find({}).lean(),
+    Payment.find({}).lean(),
+    BankTransaction.find({}).lean(),
+    Expense.find({}).lean()
+  ]);
+
+  let countInvoices = 0;
+  let countPayments = 0;
+  let countBankTxns = 0;
+  let countExpenses = 0;
+
+  for (const inv of invoices) {
+    await syncInvoice(inv);
+    countInvoices++;
+  }
+
+  for (const pay of payments) {
+    await syncPayment(pay);
+    countPayments++;
+  }
+
+  for (const txn of bankTxns) {
+    await syncBankTransaction(txn);
+    countBankTxns++;
+  }
+
+  for (const exp of expenses) {
+    await syncExpense(exp);
+    countExpenses++;
+  }
+
+  return {
+    success: true,
+    synced: {
+      invoices: countInvoices,
+      payments: countPayments,
+      bankTransactions: countBankTxns,
+      expenses: countExpenses,
+      total: countInvoices + countPayments + countBankTxns + countExpenses
+    }
+  };
+}
+
+module.exports = {
+  syncInvoice,
+  syncPayment,
+  syncBankTransaction,
+  syncExpense,
+  markBankMatch,
+  deleteNode,
+  syncAllToNeo4j,
+  initNeo4j: async () => {
+    if (await isHealthy()) {
+      await initSchema();
+    }
+  }
+};

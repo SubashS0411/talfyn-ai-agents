@@ -272,6 +272,7 @@ async function main() {
   console.log('====================================================');
   console.log('ALL IN-MEMORY BANK RECON AGENT TESTS PASSED! (6/6)');
   console.log('====================================================');
+  process.exit(0);
 }
 
 main().catch(err => {

@@ -202,6 +202,7 @@ async function runTests() {
   console.log('=====================================================');
   console.log('ALL 7 PAYMENT AGENT TESTS PASSED SUCCESSFULLY! (7/7) ');
   console.log('=====================================================');
+  process.exit(0);
 }
 
 runTests().catch(err => {

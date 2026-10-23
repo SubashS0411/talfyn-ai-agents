@@ -273,6 +273,7 @@ async function runTests() {
   console.log('=====================================================');
   console.log('ALL 5 CENTRAL ORCHESTRATOR TEST SUITES PASSED (100%) ');
   console.log('=====================================================');
+  process.exit(0);
 }
 
 runTests().catch(err => {
