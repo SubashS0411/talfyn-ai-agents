@@ -165,6 +165,8 @@ def _validate_invoice_fields(llm_data: dict) -> dict:
         "vendor_name": "",
         "invoice_number": "",
         "invoice_date": "",
+        "subtotal": 0.0,
+        "tax_amount": 0.0,
         "total_amount": 0.0,
         "currency": "",
     }
@@ -191,11 +193,29 @@ def _validate_invoice_fields(llm_data: dict) -> dict:
     # total_amount — must be a non-negative number
     amt = llm_data.get("total_amount", 0)
     try:
-        amt_float = float(str(amt).replace(",", "").strip())
+        amt_float = float(str(amt).replace(",", "").replace("₹", "").strip())
         if amt_float >= 0:
             validated["total_amount"] = round(amt_float, 2)
     except (ValueError, TypeError):
         validated["total_amount"] = 0.0
+
+    # tax_amount — must be a non-negative number
+    tax = llm_data.get("tax_amount", 0)
+    try:
+        tax_float = float(str(tax).replace(",", "").replace("₹", "").strip())
+        if tax_float >= 0:
+            validated["tax_amount"] = round(tax_float, 2)
+    except (ValueError, TypeError):
+        validated["tax_amount"] = 0.0
+
+    # subtotal — must be a non-negative number
+    sub = llm_data.get("subtotal", 0)
+    try:
+        sub_float = float(str(sub).replace(",", "").replace("₹", "").strip())
+        if sub_float >= 0:
+            validated["subtotal"] = round(sub_float, 2)
+    except (ValueError, TypeError):
+        validated["subtotal"] = 0.0
 
     # currency — must be in allowed set
     curr = str(llm_data.get("currency", "")).strip().upper()
@@ -267,6 +287,7 @@ async def process_invoice_with_llm(file: UploadFile = File(...)):
             system_prompt = (
                 "You are a document data extractor for a finance application. "
                 "Extract structured invoice data from the text provided. "
+                "Distinguish carefully between Subtotal (amount before tax), Tax Amount (total GST/VAT/tax), and Total Amount (grand total). "
                 "Respond ONLY with a valid JSON object — no explanations, no markdown. "
                 "Use ISO date format (YYYY-MM-DD) for dates. "
                 "Use numeric values (not strings) for amounts. "
@@ -275,26 +296,47 @@ async def process_invoice_with_llm(file: UploadFile = File(...)):
             prompt = (
                 f"Extract invoice fields from this text and return ONLY valid JSON:\n\n"
                 f"{raw_text}\n\n"
-                '{"vendor_name":"","invoice_number":"","invoice_date":"","total_amount":0,"currency":""}'
+                '{"vendor_name":"","invoice_number":"","invoice_date":"","subtotal":0.0,"tax_amount":0.0,"total_amount":0.0,"currency":"INR"}'
             )
             llm_raw = query_ollama_json(prompt, system_prompt, task="extraction")
             llm_validated = _validate_invoice_fields(llm_raw)
 
         # Step 3: Merge — OCR is authoritative, LLM fills gaps
+        ocr_total = ocr_result.get("total_amount") or ocr_result.get("amount", 0.0)
+        ocr_tax = ocr_result.get("tax_amount", 0.0)
+        ocr_subtotal = ocr_result.get("subtotal", 0.0)
+
+        final_total = llm_validated.get("total_amount") or ocr_total
+        final_tax = llm_validated.get("tax_amount") if (llm_validated.get("tax_amount") is not None and llm_validated.get("tax_amount") > 0) else ocr_tax
+        final_subtotal = llm_validated.get("subtotal") if (llm_validated.get("subtotal") is not None and llm_validated.get("subtotal") > 0) else ocr_subtotal
+
+        # Sanity check: Total must be greater than or equal to tax
+        if final_total < final_tax and (ocr_total >= ocr_tax):
+            final_total = ocr_total
+            final_tax = ocr_tax
+
+        if final_subtotal == 0.0 and final_total > 0:
+            final_subtotal = round(final_total - final_tax, 2)
+
         result = {
             # Primary OCR fields (authoritative)
             "ocr_vendor": ocr_result.get("vendor", ""),
-            "ocr_amount": ocr_result.get("amount", 0.0),
+            "ocr_amount": ocr_total,
+            "ocr_tax_amount": ocr_tax,
+            "ocr_subtotal": ocr_subtotal,
             "ocr_date": ocr_result.get("date", ""),
             "ocr_confidence": ocr_result.get("confidence", 0.0),
-            "raw_text_snippet": raw_text,
+            "raw_text_snippet": raw_text[:500],
             # LLM-enhanced fields (validated, supplementary)
             "llm_extracted": llm_validated,
-            # Best available values (prefer LLM if it found something, else OCR)
+            # Best available values
             "vendor_name": llm_validated.get("vendor_name") or ocr_result.get("vendor", ""),
-            "invoice_number": llm_validated.get("invoice_number", ""),
+            "invoice_number": llm_validated.get("invoice_number") or ocr_result.get("invoice_number", ""),
             "invoice_date": llm_validated.get("invoice_date") or ocr_result.get("date", ""),
-            "total_amount": llm_validated.get("total_amount") or ocr_result.get("amount", 0.0),
+            "subtotal": final_subtotal,
+            "tax_amount": final_tax,
+            "total_amount": final_total,
+            "grand_total": final_total,
             "currency": llm_validated.get("currency", "INR"),
             "extraction_method": "ocr+llm" if llm_validated else "ocr_only",
         }

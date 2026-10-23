@@ -12,9 +12,9 @@ router.get('/', async (req, res) => {
   ]);
 
   const neo4jHealthy = Boolean(neo4jStats?.healthy);
-  const allCriticalUp = mongoConnected && redisHealthy;
-  const status = allCriticalUp ? (neo4jHealthy ? 'UP' : 'DEGRADED') : 'DOWN';
-  const httpStatus = allCriticalUp ? 200 : 503;
+  const isHealthyOverall = mongoConnected;
+  const status = isHealthyOverall ? (redisHealthy && neo4jHealthy ? 'UP' : 'DEGRADED') : 'DOWN';
+  const httpStatus = isHealthyOverall ? 200 : 503;
 
   res.status(httpStatus).json({
     status,

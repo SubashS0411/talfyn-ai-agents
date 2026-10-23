@@ -31,17 +31,13 @@ let _redisAvailable = false;
 // ─── Connection Management ───────────────────────────────────────────────────
 
 function getRedisConnection() {
-  if (!_redisConnection) {
+  if (!_redisConnection || _redisConnection.status === 'end') {
     try {
       _redisConnection = new Redis(REDIS_URL, {
         maxRetriesPerRequest: null,
         enableReadyCheck: false,
         retryStrategy(times) {
-          if (times > 3) {
-            _redisAvailable = false;
-            return null; // Stop auto-reconnecting excessively if offline
-          }
-          return Math.min(times * 1000, 3000);
+          return Math.min(times * 1000, 5000);
         }
       });
 
@@ -127,10 +123,12 @@ function getOrchestratorQueue() {
  * @returns {Promise<boolean>}
  */
 async function isHealthy() {
-  if (!_redisAvailable || !_redisConnection) return false;
   try {
-    const pong = await _redisConnection.ping();
-    return pong === 'PONG';
+    const conn = getRedisConnection();
+    if (!conn) return false;
+    const pong = await conn.ping();
+    _redisAvailable = (pong === 'PONG');
+    return _redisAvailable;
   } catch {
     _redisAvailable = false;
     return false;

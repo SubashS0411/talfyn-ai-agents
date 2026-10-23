@@ -18,7 +18,8 @@ const testSuites = [
   { name: 'Agent 4: Payment Follow-up Agent', script: 'test_payment_agent_mock.js' },
   { name: 'Agent 5: Fraud Investigation Agent', script: 'test_fraud_agent_mock.js' },
   { name: 'Agent 6: Financial Reporting Agent', script: 'test_reporting_agent_mock.js' },
-  { name: 'Central Orchestrator & Task Graph', script: 'test_orchestrator_mock.js' }
+  { name: 'Central Orchestrator & Task Graph', script: 'test_orchestrator_mock.js' },
+  { name: 'Infrastructure: Neo4j Knowledge Graph', script: 'test_neo4j_integration.js' }
 ];
 
 function runScript(scriptPath) {

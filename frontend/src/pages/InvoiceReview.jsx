@@ -148,19 +148,33 @@ export const InvoiceReview = () => {
           <div className="panel-section">
             <h3>Invoice Details</h3>
             <div className="form-grid">
-              <Input label="Invoice Number" defaultValue={`INV-${Math.floor(Math.random() * 10000)}`} readOnly />
+              <Input label="Invoice Number" defaultValue={extractedData.invoiceNumber || `INV-${String(invoice._id).slice(-6).toUpperCase()}`} readOnly />
               <Input label="Invoice Date" defaultValue={extractedData.date ? new Date(extractedData.date).toISOString().split('T')[0] : ''} type="date" readOnly />
             </div>
           </div>
 
           <div className="panel-section totals-section">
             <div className="form-grid">
-              <Input label="Subtotal" defaultValue={extractedData.amount || '0.00'} type="number" readOnly />
-              <Input label="Tax Amount" defaultValue="0.00" type="number" readOnly />
+              <Input 
+                label="Subtotal" 
+                defaultValue={(
+                  extractedData.subtotal !== undefined && extractedData.subtotal !== null
+                    ? extractedData.subtotal
+                    : ((extractedData.grandTotal || extractedData.amount || 0) - (extractedData.taxAmount || 0))
+                ).toFixed(2)} 
+                type="number" 
+                readOnly 
+              />
+              <Input 
+                label="Tax Amount" 
+                defaultValue={(extractedData.taxAmount !== undefined && extractedData.taxAmount !== null ? extractedData.taxAmount : 0).toFixed(2)} 
+                type="number" 
+                readOnly 
+              />
             </div>
             <div className="grand-total">
               <span>Total Amount</span>
-              <span className="amount">₹{extractedData.amount ? extractedData.amount.toFixed(2) : '0.00'}</span>
+              <span className="amount">₹{(extractedData.grandTotal || extractedData.amount || 0).toFixed(2)}</span>
             </div>
           </div>
 

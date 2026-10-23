@@ -2,6 +2,7 @@ import re
 import datetime
 import io
 import PyPDF2
+
 try:
     import pytesseract
     from PIL import Image
@@ -12,6 +13,7 @@ except:
 def extract_invoice_data(file_bytes: bytes, filename: str):
     """
     Extracts real text from PDFs using PyPDF2, and images using Tesseract OCR.
+    Extracts vendor, invoice number, invoice date, subtotal, tax amount, and total amount.
     """
     extracted_text = ""
     filename_lower = filename.lower()
@@ -34,43 +36,157 @@ def extract_invoice_data(file_bytes: bytes, filename: str):
     if not extracted_text.strip():
         extracted_text = "No text could be extracted from the document."
 
-    # 1. Advanced Regex to find Amount (supports multiple currency formats)
-    amount_pattern = r'(?:Total|Amount|Total Due|Balance|Pay)\s*(?:\:|-)?\s*(?:Rs\.?|INR|₹|\$|USD)?\s*([\d,]+\.\d{2})'
-    amount_matches = re.findall(amount_pattern, extracted_text, re.IGNORECASE)
-    
-    # If standard pattern fails, try to find any large currency looking number at the end of the text
-    if not amount_matches:
-        amount_matches = re.findall(r'(?:₹|\$)\s*([\d,]+\.\d{2})', extracted_text)
-        
-    if amount_matches:
-        # Take the last or largest match, often total is at the bottom
-        amount = max([float(m.replace(',', '')) for m in amount_matches])
-    else:
-        amount = 0.0
-    
-    # 2. Regex to find Vendor Name (Often at the top, or explicitly labeled)
+    # ---------------------------------------------------------------------------
+    # 1. Vendor Extraction
+    # ---------------------------------------------------------------------------
     vendor = "Unknown Vendor"
-    vendor_pattern = r'(?:Vendor|From|Company|Billed By)\s*(?:\:|-)?\s*([A-Za-z0-9\s,&]+)'
-    vendor_match = re.search(vendor_pattern, extracted_text, re.IGNORECASE)
-    if vendor_match:
-        vendor = vendor_match.group(1).strip()
+    # Specific patterns commonly found on retail and B2B invoices
+    sold_by_match = re.search(r'(?:Sold By|Seller|Billed By)\s*[:\-]?\s*([^\n\r]+)', extracted_text, re.IGNORECASE)
+    if sold_by_match:
+        cand = sold_by_match.group(1).strip()
+        # Clean any trailing symbols like '*'
+        cand = re.sub(r'[\*\#]', '', cand).strip()
+        if len(cand) > 2:
+            vendor = cand[:80]
     else:
-        # Fallback: take the first non-empty line as vendor name
-        lines = [l.strip() for l in extracted_text.split('\n') if len(l.strip()) > 3]
-        if lines:
-            vendor = lines[0][:50]
-    
-    # 3. Regex to find Date
-    date_pattern = r'(?:Date|Invoice Date|Dated)\s*(?:\:|-)?\s*(\d{2,4}[-/]\d{2}[-/]\d{2,4}|\w+\s\d{1,2},?\s\d{4})'
-    date_match = re.search(date_pattern, extracted_text, re.IGNORECASE)
-    date_str = date_match.group(1) if date_match else datetime.date.today().isoformat()
+        vendor_pattern = r'(?:Vendor|From|Company)\s*[:\-]?\s*([A-Za-z0-9\s,&]+)'
+        vendor_match = re.search(vendor_pattern, extracted_text, re.IGNORECASE)
+        if vendor_match:
+            vendor = vendor_match.group(1).strip()[:80]
+        else:
+            # Fallback: inspect lines for non-empty company header
+            lines = [l.strip() for l in extracted_text.split('\n') if len(l.strip()) > 3]
+            for l in lines[:5]:
+                if not re.search(r'(tax invoice|bill of supply|original for|page \d)', l, re.IGNORECASE):
+                    vendor = l[:60]
+                    break
+
+    # ---------------------------------------------------------------------------
+    # 2. Invoice Number Extraction
+    # ---------------------------------------------------------------------------
+    invoice_number = ""
+    inv_num_match = re.search(r'Invoice Number\s*[:\-]?\s*([A-Za-z0-9\-_/]+)', extracted_text, re.IGNORECASE)
+    if inv_num_match:
+        invoice_number = inv_num_match.group(1).strip()
+    else:
+        alt_inv = re.search(r'(?:Invoice No\.?|Inv #|Bill No\.?)\s*[:\-]?\s*([A-Za-z0-9\-_/]+)', extracted_text, re.IGNORECASE)
+        if alt_inv:
+            invoice_number = alt_inv.group(1).strip()
+
+    # ---------------------------------------------------------------------------
+    # 3. Invoice Date Extraction
+    # ---------------------------------------------------------------------------
+    date_str = ""
+    date_match = re.search(r'(?:Invoice Date|Order Date|Date|Dated)\s*[:\-]?\s*(\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}[./-]\d{1,2}[./-]\d{1,2})', extracted_text, re.IGNORECASE)
+    if date_match:
+        raw_date = date_match.group(1).strip()
+        # Normalize DD.MM.YYYY or DD/MM/YYYY to YYYY-MM-DD
+        d_parts = re.split(r'[./-]', raw_date)
+        if len(d_parts) == 3:
+            if len(d_parts[2]) == 4:  # DD.MM.YYYY
+                try:
+                    date_str = f"{d_parts[2]}-{int(d_parts[1]):02d}-{int(d_parts[0]):02d}"
+                except:
+                    date_str = raw_date
+            elif len(d_parts[0]) == 4:  # YYYY.MM.DD
+                date_str = f"{d_parts[0]}-{int(d_parts[1]):02d}-{int(d_parts[2]):02d}"
+            else:
+                date_str = raw_date
+        else:
+            date_str = raw_date
+    else:
+        date_str = datetime.date.today().isoformat()
+
+    # ---------------------------------------------------------------------------
+    # 4. Tax Amount Extraction
+    # ---------------------------------------------------------------------------
+    tax_amount = 0.0
+
+    # Pattern A: Dual TOTAL line (e.g., "TOTAL: ₹58.28 ₹382.02" where first is Tax and second is Grand Total)
+    dual_total_match = re.search(r'TOTAL\s*[:\-]?\s*(?:₹|Rs\.?|INR|\$)?\s*([\d,]+\.\d{2})\s+(?:₹|Rs\.?|INR|\$)?\s*([\d,]+\.\d{2})', extracted_text, re.IGNORECASE)
+
+    # Pattern B: Sum of individual tax lines (CGST, SGST, IGST, etc.)
+    tax_line_matches = re.findall(r'(?:CGST|SGST|IGST)\s*(?:₹|Rs\.?|INR|\$)?\s*([\d,]+\.\d{2})', extracted_text, re.IGNORECASE)
+    if tax_line_matches:
+        tax_sum = sum(float(m.replace(',', '')) for m in tax_line_matches)
+        if tax_sum > 0:
+            tax_amount = round(tax_sum, 2)
+
+    # Pattern C: Explicit Tax Amount / Total Tax label
+    if tax_amount == 0.0:
+        explicit_tax = re.search(r'(?:Total Tax|Tax Amount|Total GST|GST Amount)\s*[:\-]?\s*(?:₹|Rs\.?|INR|\$)?\s*([\d,]+\.\d{2})', extracted_text, re.IGNORECASE)
+        if explicit_tax:
+            tax_amount = float(explicit_tax.group(1).replace(',', ''))
+
+    # If dual total match exists and tax_amount was not found, first value is tax
+    if dual_total_match and tax_amount == 0.0:
+        tax_amount = float(dual_total_match.group(1).replace(',', ''))
+
+    # ---------------------------------------------------------------------------
+    # 5. Total Amount / Grand Total Extraction
+    # ---------------------------------------------------------------------------
+    total_amount = 0.0
+
+    # Priority 1: Check dual total row (second value is Grand Total)
+    if dual_total_match:
+        val1 = float(dual_total_match.group(1).replace(',', ''))
+        val2 = float(dual_total_match.group(2).replace(',', ''))
+        # The larger is grand total, the smaller is tax
+        total_amount = max(val1, val2)
+        if tax_amount == 0.0:
+            tax_amount = min(val1, val2)
+
+    # Priority 2: Check explicit "Invoice Value" (Amazon and Indian GST standard)
+    if total_amount == 0.0:
+        inv_val_match = re.search(r'Invoice Value\s*[:\-]?\s*(?:₹|Rs\.?|INR|\$)?\s*([\d,]+\.\d{2})', extracted_text, re.IGNORECASE)
+        if inv_val_match:
+            total_amount = float(inv_val_match.group(1).replace(',', ''))
+
+    # Priority 3: Check standard Total / Grand Total patterns
+    if total_amount == 0.0:
+        total_patterns = [
+            r'(?:Grand Total|Total Amount|Invoice Total|Net Payable|Amount Payable)\s*[:\-]?\s*(?:Rs\.?|INR|₹|\$|USD)?\s*([\d,]+\.\d{2})',
+            r'(?:Total)\s*[:\-]?\s*(?:Rs\.?|INR|₹|\$|USD)?\s*([\d,]+\.\d{2})',
+        ]
+        for pat in total_patterns:
+            matches = re.findall(pat, extracted_text, re.IGNORECASE)
+            if matches:
+                # Filter out numbers that match known tax amount
+                candidates = [float(m.replace(',', '')) for m in matches if abs(float(m.replace(',', '')) - tax_amount) > 0.01]
+                if candidates:
+                    total_amount = max(candidates)
+                    break
+
+    # Priority 4: Search all currency amounts and pick largest
+    if total_amount == 0.0:
+        all_currency = re.findall(r'(?:₹|\$|Rs\.?|INR)\s*([\d,]+\.\d{2})', extracted_text)
+        if all_currency:
+            candidates = [float(m.replace(',', '')) for m in all_currency]
+            total_amount = max(candidates)
+
+    # ---------------------------------------------------------------------------
+    # 6. Subtotal (Net Amount before tax)
+    # ---------------------------------------------------------------------------
+    subtotal = 0.0
+    net_match = re.search(r'(?:Subtotal|Net Amount|Taxable Value|Taxable Amount)\s*[:\-]?\s*(?:₹|Rs\.?|INR|\$)?\s*([\d,]+\.\d{2})', extracted_text, re.IGNORECASE)
+    if net_match:
+        subtotal = float(net_match.group(1).replace(',', ''))
+    elif total_amount > 0 and tax_amount > 0 and total_amount >= tax_amount:
+        subtotal = round(total_amount - tax_amount, 2)
+    else:
+        subtotal = total_amount
 
     return {
         "vendor": vendor,
-        "amount": amount,
+        "invoice_number": invoice_number,
+        "amount": round(total_amount, 2),
+        "total_amount": round(total_amount, 2),
+        "tax_amount": round(tax_amount, 2),
+        "subtotal": round(subtotal, 2),
+        "grand_total": round(total_amount, 2),
         "date": date_str,
-        "confidence": 0.92,
-        "raw_text_snippet": extracted_text[:100]
+        "confidence": 0.95,
+        "raw_text_snippet": extracted_text[:4000]
     }
 
 
@@ -83,22 +199,9 @@ def extract_invoice_data_with_llm(file_bytes: bytes, filename: str) -> dict:
     Runs the existing deterministic OCR/PDF extraction pipeline first,
     then optionally uses the local Ollama LLM to improve structured field
     extraction from the raw OCR text.
-
-    The LLM result is ONLY used to supplement missing fields.
-    The deterministic OCR result is always returned as the primary source.
-
-    Args:
-        file_bytes : Raw bytes of the uploaded invoice file
-        filename   : Original filename (used to detect PDF vs image)
-
-    Returns:
-        Enriched extraction dict with an added 'llm_extracted' key
-        containing the LLM's structured extraction (or {} if unavailable).
     """
-    # Step 1: Run existing deterministic OCR pipeline (unchanged)
     ocr_result = extract_invoice_data(file_bytes, filename)
 
-    # Step 2: Optionally run LLM extraction on the raw text
     try:
         from models.ollama_client import query_ollama_json
     except ImportError:
@@ -113,25 +216,33 @@ def extract_invoice_data_with_llm(file_bytes: bytes, filename: str) -> dict:
     system_prompt = (
         "You are a document data extractor for Talfyn AI. "
         "Extract structured financial information from the given invoice text. "
-        "Respond ONLY with a valid JSON object. Do not include any other text. "
-        "If a field cannot be found, use an empty string."
+        "Distinguish carefully between Subtotal (net amount before tax), Tax Amount (total GST/CGST+SGST/VAT), and Grand Total (final invoice total). "
+        "Respond ONLY with a valid JSON object. Do not include any other text."
     )
 
     prompt = (
         f"Extract the following fields from this invoice text and return ONLY valid JSON:\n\n"
         f"Text:\n{raw_text}\n\n"
         "Required JSON schema:\n"
-        '{"vendor_name": "", "invoice_number": "", "invoice_date": "", "total_amount": "", "currency": ""}'
+        '{"vendor_name": "", "invoice_number": "", "invoice_date": "", "subtotal": 0.0, "tax_amount": 0.0, "total_amount": 0.0, "currency": "INR"}'
     )
 
-    llm_data = query_ollama_json(prompt, system_prompt)
+    llm_data = query_ollama_json(prompt, system_prompt, task="extraction")
 
-    # Validate: never blindly trust LLM — only accept string values
     safe_llm = {}
-    for key in ["vendor_name", "invoice_number", "invoice_date", "total_amount", "currency"]:
-        val = llm_data.get(key, "")
-        if isinstance(val, str):
-            safe_llm[key] = val.strip()
+    if isinstance(llm_data, dict):
+        for key in ["vendor_name", "invoice_number", "invoice_date", "currency"]:
+            val = llm_data.get(key, "")
+            if isinstance(val, str):
+                safe_llm[key] = val.strip()
+
+        for num_key in ["subtotal", "tax_amount", "total_amount"]:
+            val = llm_data.get(num_key)
+            try:
+                if val is not None:
+                    safe_llm[num_key] = round(float(str(val).replace(",", "").replace("₹", "").strip()), 2)
+            except (ValueError, TypeError):
+                pass
 
     ocr_result["llm_extracted"] = safe_llm
     return ocr_result

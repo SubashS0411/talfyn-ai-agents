@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const authenticateToken = require('../middleware/auth');
 const Expense = require('../models/Expense');
+const { syncExpense } = require('../services/neo4jSync');
 const User = require('../models/User');
 
 // POST: Submit a new expense
@@ -64,6 +65,7 @@ router.post('/', authenticateToken, async (req, res) => {
     });
 
     await newExpense.save();
+    syncExpense(newExpense).catch(e => console.warn('[neo4j] sync expense note:', e.message));
 
     // Kick off the Expense Management Agent asynchronously after saving
     // (does not block the HTTP response — agent will update status in background)
@@ -133,6 +135,7 @@ router.put('/:id/approve', authenticateToken, async (req, res) => {
       { new: true }
     );
     if (!expense) return res.status(404).json({ error: 'Expense not found' });
+    syncExpense(expense).catch(e => console.warn('[neo4j] sync expense note:', e.message));
     res.json({ message: 'Expense approved', expense });
   } catch (err) {
     console.error(err);
@@ -149,6 +152,7 @@ router.put('/:id/reject', authenticateToken, async (req, res) => {
       { new: true }
     );
     if (!expense) return res.status(404).json({ error: 'Expense not found' });
+    syncExpense(expense).catch(e => console.warn('[neo4j] sync expense note:', e.message));
     res.json({ message: 'Expense rejected', expense });
   } catch (err) {
     console.error(err);

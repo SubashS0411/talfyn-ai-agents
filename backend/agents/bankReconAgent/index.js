@@ -43,11 +43,12 @@ async function escalateToHuman(txn, reason, riskLevel = 'medium', aiRecommendati
   });
 
   // Fallback to any user if no manager exists
-  const fallbackUser = assignee || await User.findOne({ company_id: String(txn.companyId) });
+  const fallbackUser = assignee || await User.findOne({ company_id: String(txn.companyId) }) || await User.findOne({});
+  const requestedBy = fallbackUser?._id || new (require('mongoose').Types.ObjectId)();
 
   await Approval.create({
     companyId:        txn.companyId,
-    requestedBy:      fallbackUser?._id,
+    requestedBy:      requestedBy,
     assignedTo:       assignee?._id || undefined,
     entityType:       'BankTransaction',
     entityId:         txn._id,

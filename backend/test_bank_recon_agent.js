@@ -23,6 +23,7 @@ async function runTests() {
   if (!company) {
     company = await Company.create({
       name: 'BankReconTestCorp',
+      companyIdString: 'BANKRECON-TEST-' + Date.now(),
       industry: 'Technology',
       currency: 'USD'
     });
@@ -34,7 +35,10 @@ async function runTests() {
   try {
     // ── TEST 1: Tier-1 Reference Match ─────────────────────────────────────────
     console.log('--- TEST 1: Tier-1 Reference Number Match ---');
+    const dummyUserId = new mongoose.Types.ObjectId();
     const testInv1 = await Invoice.create({
+      uploadedBy: dummyUserId,
+      fileUrl: '/uploads/test-9901.pdf',
       companyId,
       status: 'approved',
       fileName: 'INV-TEST-9901.pdf',
@@ -100,11 +104,17 @@ async function runTests() {
     // ── TEST 3: Relational Graph Trace: Split Payment ─────────────────────────
     console.log('--- TEST 3: Relational Trace: Split Payment ---');
     const testInvSplitA = await Invoice.create({
+      uploadedBy: dummyUserId,
+      fileName: 'test-split-a.pdf',
+      fileUrl: '/uploads/test-split-a.pdf',
       companyId,
       status: 'approved',
       extractedData: { vendor: 'Global Logistics', amount: 800 }
     });
     const testInvSplitB = await Invoice.create({
+      uploadedBy: dummyUserId,
+      fileName: 'test-split-b.pdf',
+      fileUrl: '/uploads/test-split-b.pdf',
       companyId,
       status: 'approved',
       extractedData: { vendor: 'Global Logistics', amount: 1200 }

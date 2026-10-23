@@ -67,11 +67,19 @@ router.post('/', authenticateToken, upload.single('file'), async (req, res) => {
         });
 
         const resultData = mlResponse.data;
+        const totalAmount = Number(resultData.total_amount || resultData.grand_total || resultData.ocr_amount || 0);
+        const taxAmount = Number(resultData.tax_amount || resultData.ocr_tax_amount || 0);
+        const subtotal = Number(resultData.subtotal || resultData.ocr_subtotal || (totalAmount > taxAmount ? (totalAmount - taxAmount) : totalAmount));
+
         const extractedData = {
-          vendor: resultData.vendor_name,
-          amount: resultData.total_amount,
-          date: resultData.invoice_date,
-          confidence: resultData.ocr_confidence
+          vendor: resultData.vendor_name || resultData.ocr_vendor || 'Unknown Vendor',
+          invoiceNumber: resultData.invoice_number || '',
+          amount: totalAmount,
+          subtotal: Number(subtotal.toFixed(2)),
+          taxAmount: Number(taxAmount.toFixed(2)),
+          grandTotal: Number(totalAmount.toFixed(2)),
+          date: resultData.invoice_date || resultData.ocr_date || new Date(),
+          confidence: resultData.ocr_confidence || 0.95
         };
         newInvoice.status = 'needs_review';
         newInvoice.extractedData = extractedData;

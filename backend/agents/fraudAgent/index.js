@@ -53,11 +53,12 @@ async function escalateToHuman(fraudAlert, txn, reason, severity, recommendation
     role:       { $in: ['Manager', 'Admin', 'Finance Manager'] },
     status:     'active'
   });
-  const fallbackUser = assignee || await User.findOne({ company_id: String(fraudAlert.companyId) });
+  const fallbackUser = assignee || await User.findOne({ company_id: String(fraudAlert.companyId) }) || await User.findOne({});
+  const requestedBy = fallbackUser?._id || new (require('mongoose').Types.ObjectId)();
 
   return await Approval.create({
     companyId:        fraudAlert.companyId,
-    requestedBy:      fallbackUser?._id,
+    requestedBy:      requestedBy,
     assignedTo:       assignee?._id || undefined,
     entityType:       'FraudAlert',
     entityId:         fraudAlert._id,

@@ -24,6 +24,7 @@ const User     = require('../../models/User');
 const { extractInvoiceData } = require('./extractInvoiceData');
 const { validatePOMatch }    = require('./validatePOMatch');
 const { logStep }            = require('../../services/auditService');
+const { syncInvoice }        = require('../../services/neo4jSync');
 
 // Confidence below this → automatic escalation regardless of validation outcome
 const CONFIDENCE_THRESHOLD = 0.5;
@@ -162,13 +163,15 @@ async function runInvoiceAgent(invoiceId, options = {}) {
 
   // Persist extracted fields back onto the invoice document
   invoice.extractedData = {
-    vendor:    extracted.vendor    || invoice.extractedData?.vendor,
-    amount:    extracted.amount    ?? invoice.extractedData?.amount,
-    taxAmount: extracted.taxAmount ?? invoice.extractedData?.taxAmount,
-    grandTotal: extracted.grandTotal ?? invoice.extractedData?.grandTotal,
-    date:      extracted.date      ? new Date(extracted.date) : invoice.extractedData?.date,
-    poNumber:  extracted.poNumber  || invoice.extractedData?.poNumber,
-    confidence: extracted.confidence
+    vendor:        extracted.vendor        || invoice.extractedData?.vendor,
+    invoiceNumber: extracted.invoiceNumber || invoice.extractedData?.invoiceNumber,
+    amount:        extracted.amount        ?? invoice.extractedData?.amount,
+    subtotal:      extracted.subtotal      ?? invoice.extractedData?.subtotal,
+    taxAmount:     extracted.taxAmount     ?? invoice.extractedData?.taxAmount,
+    grandTotal:    extracted.grandTotal    ?? invoice.extractedData?.grandTotal,
+    date:          extracted.date          ? new Date(extracted.date) : invoice.extractedData?.date,
+    poNumber:      extracted.poNumber      || invoice.extractedData?.poNumber,
+    confidence:    extracted.confidence
   };
 
   // ── STEP 3: LOW CONFIDENCE ESCALATION ────────────────────────────────────────

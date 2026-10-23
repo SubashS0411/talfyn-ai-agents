@@ -1,4 +1,7 @@
-require('dotenv').config({ path: '../.env' });
+const path = require('path');
+require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
+const { initNeo4j } = require('./services/neo4jSync');
+const { closeDriver } = require('./services/neo4jService');
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
@@ -45,7 +48,7 @@ require('./models/PlatformSetting');
 const app = express();
 
 app.use(cors({
-  origin: ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:3000', 'http://127.0.0.1:3000']
+  origin: ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:5174', 'http://127.0.0.1:5174', 'http://localhost:3000', 'http://127.0.0.1:3000']
 }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -75,7 +78,13 @@ async function connectDatabase() {
   }
 }
 
-connectDatabase();
+connectDatabase().then(() => {
+  initNeo4j().then(() => {
+    console.log('Connected to Neo4j Graph DB (schema & indexes verified)');
+  }).catch(err => {
+    console.warn('[server] Neo4j init note (non-fatal):', err.message);
+  });
+});
 
 app.use('/api/auth', authRoutes);
 app.use('/api/health', healthRoute);
@@ -119,3 +128,18 @@ app.listen(PORT, () => {
     console.warn('[server] Orchestrator worker init note:', err.message);
   }
 });
+
+
+// Graceful shutdown
+const gracefulShutdown = async (signal) => {
+  console.log(`Received ${signal}. Closing connections gracefully...`);
+  try {
+    await closeDriver();
+  } catch (err) {
+    console.warn('Neo4j close error:', err.message);
+  }
+  process.exit(0);
+};
+
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
