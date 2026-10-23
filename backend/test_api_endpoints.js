@@ -124,6 +124,8 @@ async function runApiTests() {
 
     // ── TEST 5: Orchestrator Universal Event Endpoint ────────────────────────
     console.log('--- TEST 5: Orchestrator Business Event Dispatch (POST /api/orchestrator/event) ---');
+    const AuditLogEarly = require('./models/AuditLog');
+    AuditLogEarly.prototype.save = async function() { return this; };
     const orchestratorModule = require('./orchestrator');
     orchestratorModule.handleBusinessEvent = async (eventType, payload, opts) => ({
       success: true,
@@ -147,19 +149,22 @@ async function runApiTests() {
     // ── TEST 6: Audit Logs Query Endpoint ─────────────────────────────────────
     console.log('--- TEST 6: Audit Logs Endpoint Contract (GET /api/audit) ---');
     const AuditLog = require('./models/AuditLog');
+    AuditLog.prototype.save = async function() { return this; };
+    const mockAuditItems = [
+      {
+        _id: 'log_01',
+        agent: 'invoiceAgent',
+        action: 'EXTRACT_DATA',
+        decision: 'approved',
+        createdAt: new Date().toISOString()
+      }
+    ];
     AuditLog.find = () => ({
       sort: () => ({
-        limit: () => ({
-          lean: async () => [
-            {
-              _id: 'log_01',
-              agent: 'invoiceAgent',
-              action: 'EXTRACT_DATA',
-              decision: 'approved',
-              createdAt: new Date().toISOString()
-            }
-          ]
-        })
+        limit: () => Object.assign(
+          Promise.resolve(mockAuditItems),
+          { lean: async () => mockAuditItems }
+        )
       })
     });
 

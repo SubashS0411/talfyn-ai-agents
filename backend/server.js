@@ -44,6 +44,7 @@ require('./models/Plan');
 require('./models/SupportTicket');
 require('./models/AdminKnowledge');
 require('./models/PlatformSetting');
+require('./models/Document');
 
 const app = express();
 

@@ -43,6 +43,9 @@ async function extractInvoiceData(invoice) {
 Existing extracted fields from OCR pipeline:
 Vendor: ${invoice.extractedData?.vendor || 'unknown'}
 Amount: ${invoice.extractedData?.amount || 'unknown'}
+Subtotal: ${invoice.extractedData?.subtotal ?? 'unknown'}
+Tax Amount: ${invoice.extractedData?.taxAmount ?? 'unknown'}
+Grand Total: ${invoice.extractedData?.grandTotal || invoice.extractedData?.amount || 'unknown'}
 Date:   ${invoice.extractedData?.date   || 'unknown'}
 PO:     ${invoice.extractedData?.poNumber || 'unknown'}
 OCR confidence: ${invoice.extractedData?.confidence ?? 'unknown'}`;
@@ -52,7 +55,9 @@ OCR confidence: ${invoice.extractedData?.confidence ?? 'unknown'}`;
     rawText = `[File not on disk: ${invoice.fileName}]
 Pre-stored data:
 Vendor: ${invoice.extractedData?.vendor || 'unknown'}
-Amount: ${invoice.extractedData?.amount || 'unknown'}`;
+Amount: ${invoice.extractedData?.amount || 'unknown'}
+Subtotal: ${invoice.extractedData?.subtotal ?? 'unknown'}
+Tax Amount: ${invoice.extractedData?.taxAmount ?? 'unknown'}`;
   }
 
   // ── 2. Build the extraction prompt ────────────────────────────────────────
@@ -80,7 +85,7 @@ Required JSON structure:
   ],
   "confidence": <0.0 to 1.0 — your confidence in this extraction>,
   "notes":      "<any caveats or issues with extraction>"
-}`;
+} `;
 
   // ── 3. Call LLM ───────────────────────────────────────────────────────────
   let llmRawOutput = '';
@@ -121,8 +126,8 @@ Required JSON structure:
   let grandTotal = typeof parsed.grandTotal === 'number' ? parsed.grandTotal : (invoice.extractedData?.grandTotal ?? amount);
   let subtotal = typeof parsed.subtotal === 'number' ? parsed.subtotal : (invoice.extractedData?.subtotal ?? null);
 
-  // Check for dual TOTAL line (e.g. "TOTAL: ₹58.28 ₹382.02")
-  const dualTotalMatch = rawText.match(/TOTAL\s*[:\-]?\s*(?:₹|Rs\.?|INR|\$)?\s*([\d,]+\.\d{2})\s+(?:₹|Rs\.?|INR|\$)?\s*([\d,]+\.\d{2})/i);
+  // Check for dual TOTAL line (e.g. "TOTAL: ₹58.28 ₹382.02" or "TOTAL: ₹58.28₹382.02")
+  const dualTotalMatch = rawText.match(/TOTAL\s*[:\-]?\s*(?:₹|Rs\.?|INR|\$)?\s*([\d,]+\.\d{2})\s*(?:₹|Rs\.?|INR|\$)?\s*([\d,]+\.\d{2})/i);
   if (dualTotalMatch) {
     const val1 = parseFloat(dualTotalMatch[1].replace(/,/g, ''));
     const val2 = parseFloat(dualTotalMatch[2].replace(/,/g, ''));

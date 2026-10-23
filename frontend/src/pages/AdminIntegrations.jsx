@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'lucide-react';
 import { EmptyState } from '../components/EmptyState/EmptyState';
+import { showToast } from '../components/Toast/Toast';
 
 export const AdminIntegrations = () => {
   const [data, setData] = useState([]);
@@ -84,7 +85,12 @@ export const AdminIntegrations = () => {
                   </td>
                   <td style={{ padding: '12px 16px' }}>{integration.companiesUsing}</td>
                   <td style={{ padding: '12px 16px', textAlign: 'right' }}>
-                    <button className="btn btn-ghost btn-sm">Configure</button>
+                    <button 
+                      className="btn btn-ghost btn-sm"
+                      onClick={() => showToast('info', 'Under Development', `${integration.name} configuration is currently under development.`)}
+                    >
+                      Configure
+                    </button>
                   </td>
                 </tr>
               ))}

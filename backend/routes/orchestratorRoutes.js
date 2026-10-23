@@ -13,7 +13,7 @@
 const express = require('express');
 const router  = express.Router();
 const authenticateToken = require('../middleware/auth');
-const { handleBusinessEvent } = require('../orchestrator');
+const orchestrator = require('../orchestrator');
 
 /**
  * POST /api/orchestrator/event
@@ -44,7 +44,7 @@ router.post('/event', authenticateToken, async (req, res) => {
     };
 
     const isSync = sync === true || req.query?.sync === 'true';
-    const result = await handleBusinessEvent(eventType, enrichedPayload, { sync: isSync });
+    const result = await orchestrator.handleBusinessEvent(eventType, enrichedPayload, { sync: isSync });
 
     if (isSync) {
       return res.status(200).json(result);

@@ -7,8 +7,7 @@ const mongoose = require('mongoose');
 const auditLogSchema = new mongoose.Schema({
   // Which company's data this log relates to (for strict tenant isolation)
   companyId: {
-    type: String,
-    // Accept both ObjectId string and plain identifier for test flexibility
+    type: mongoose.Schema.Types.Mixed,
     required: false
   },
 

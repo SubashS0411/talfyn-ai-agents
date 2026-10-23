@@ -40,19 +40,30 @@ def extract_invoice_data(file_bytes: bytes, filename: str):
     # 1. Vendor Extraction
     # ---------------------------------------------------------------------------
     vendor = "Unknown Vendor"
-    # Specific patterns commonly found on retail and B2B invoices
-    sold_by_match = re.search(r'(?:Sold By|Seller|Billed By)\s*[:\-]?\s*([^\n\r]+)', extracted_text, re.IGNORECASE)
+    # Specific patterns commonly found on retail and B2B invoices (handles optional newline)
+    sold_by_match = re.search(r'Sold By\s*[:\-]?\s*(?:\r?\n\s*)?([^\n\r]+)', extracted_text, re.IGNORECASE)
     if sold_by_match:
         cand = sold_by_match.group(1).strip()
-        # Clean any trailing symbols like '*'
         cand = re.sub(r'[\*\#]', '', cand).strip()
-        if len(cand) > 2:
+        if len(cand) > 2 and 'amazon seller services' not in cand.lower():
             vendor = cand[:80]
-    else:
-        vendor_pattern = r'(?:Vendor|From|Company)\s*[:\-]?\s*([A-Za-z0-9\s,&]+)'
-        vendor_match = re.search(vendor_pattern, extracted_text, re.IGNORECASE)
-        if vendor_match:
-            vendor = vendor_match.group(1).strip()[:80]
+
+    # Check for "For <VENDOR>: ... Authorized Signatory" pattern
+    if vendor == "Unknown Vendor" or 'services pvt' in vendor.lower():
+        for_match = re.search(r'(?:Page\s*\d+\s*of\s*\d+\s*)?For\s+([A-Za-z0-9\s,&]+?):?\s*(?:\r?\n\s*)?Authorized Signatory', extracted_text, re.IGNORECASE)
+        if for_match:
+            cand = for_match.group(1).strip()
+            # Clean any leading pagination
+            cand = re.sub(r'^.*?For\s+', '', cand, flags=re.IGNORECASE).strip()
+            if len(cand) > 2:
+                vendor = cand[:80]
+
+    if vendor == "Unknown Vendor" or 'services pvt' in vendor.lower():
+        alt_match = re.search(r'(?:Billed By|Seller|Vendor|From|Company)\s*[:\-]?\s*(?:\r?\n\s*)?([A-Za-z0-9\s,&]+)', extracted_text, re.IGNORECASE)
+        if alt_match:
+            cand = alt_match.group(1).strip()
+            if len(cand) > 2 and 'amazon seller services' not in cand.lower():
+                vendor = cand[:80]
         else:
             # Fallback: inspect lines for non-empty company header
             lines = [l.strip() for l in extracted_text.split('\n') if len(l.strip()) > 3]
@@ -102,8 +113,8 @@ def extract_invoice_data(file_bytes: bytes, filename: str):
     # ---------------------------------------------------------------------------
     tax_amount = 0.0
 
-    # Pattern A: Dual TOTAL line (e.g., "TOTAL: ₹58.28 ₹382.02" where first is Tax and second is Grand Total)
-    dual_total_match = re.search(r'TOTAL\s*[:\-]?\s*(?:₹|Rs\.?|INR|\$)?\s*([\d,]+\.\d{2})\s+(?:₹|Rs\.?|INR|\$)?\s*([\d,]+\.\d{2})', extracted_text, re.IGNORECASE)
+    # Pattern A: Dual TOTAL line (e.g., "TOTAL: ₹58.28 ₹382.02" or "TOTAL: ₹58.28₹382.02" without spaces)
+    dual_total_match = re.search(r'TOTAL\s*[:\-]?\s*(?:₹|Rs\.?|INR|\$)?\s*([\d,]+\.\d{2})\s*(?:₹|Rs\.?|INR|\$)?\s*([\d,]+\.\d{2})', extracted_text, re.IGNORECASE)
 
     # Pattern B: Sum of individual tax lines (CGST, SGST, IGST, etc.)
     tax_line_matches = re.findall(r'(?:CGST|SGST|IGST)\s*(?:₹|Rs\.?|INR|\$)?\s*([\d,]+\.\d{2})', extracted_text, re.IGNORECASE)
@@ -120,27 +131,32 @@ def extract_invoice_data(file_bytes: bytes, filename: str):
 
     # If dual total match exists and tax_amount was not found, first value is tax
     if dual_total_match and tax_amount == 0.0:
-        tax_amount = float(dual_total_match.group(1).replace(',', ''))
+        val1 = float(dual_total_match.group(1).replace(',', ''))
+        val2 = float(dual_total_match.group(2).replace(',', ''))
+        tax_amount = min(val1, val2)
 
     # ---------------------------------------------------------------------------
     # 5. Total Amount / Grand Total Extraction
     # ---------------------------------------------------------------------------
     total_amount = 0.0
 
-    # Priority 1: Check dual total row (second value is Grand Total)
+    # Priority 1: Check explicit "Invoice Value" (Amazon & Indian GST standard: e.g. "Invoice Value: 382.02")
+    inv_val_match = re.search(r'Invoice Value\s*[:\-]?\s*(?:₹|Rs\.?|INR|\$)?\s*([\d,]+\.\d{2})', extracted_text, re.IGNORECASE)
+    if inv_val_match:
+        val = float(inv_val_match.group(1).replace(',', ''))
+        if val > 0:
+            total_amount = val
+
+    # Priority 2: Check dual total row (second/larger value is Grand Total)
     if dual_total_match:
         val1 = float(dual_total_match.group(1).replace(',', ''))
         val2 = float(dual_total_match.group(2).replace(',', ''))
-        # The larger is grand total, the smaller is tax
-        total_amount = max(val1, val2)
+        larger = max(val1, val2)
+        smaller = min(val1, val2)
+        if total_amount == 0.0 or total_amount == smaller:
+            total_amount = larger
         if tax_amount == 0.0:
-            tax_amount = min(val1, val2)
-
-    # Priority 2: Check explicit "Invoice Value" (Amazon and Indian GST standard)
-    if total_amount == 0.0:
-        inv_val_match = re.search(r'Invoice Value\s*[:\-]?\s*(?:₹|Rs\.?|INR|\$)?\s*([\d,]+\.\d{2})', extracted_text, re.IGNORECASE)
-        if inv_val_match:
-            total_amount = float(inv_val_match.group(1).replace(',', ''))
+            tax_amount = smaller
 
     # Priority 3: Check standard Total / Grand Total patterns
     if total_amount == 0.0:

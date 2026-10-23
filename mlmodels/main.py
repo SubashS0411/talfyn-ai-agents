@@ -301,14 +301,16 @@ async def process_invoice_with_llm(file: UploadFile = File(...)):
             llm_raw = query_ollama_json(prompt, system_prompt, task="extraction")
             llm_validated = _validate_invoice_fields(llm_raw)
 
-        # Step 3: Merge — OCR is authoritative, LLM fills gaps
+        # Step 3: Merge — OCR is authoritative for numeric amounts, LLM fills gaps
         ocr_total = ocr_result.get("total_amount") or ocr_result.get("amount", 0.0)
         ocr_tax = ocr_result.get("tax_amount", 0.0)
         ocr_subtotal = ocr_result.get("subtotal", 0.0)
+        ocr_vendor = ocr_result.get("vendor", "")
 
-        final_total = llm_validated.get("total_amount") or ocr_total
-        final_tax = llm_validated.get("tax_amount") if (llm_validated.get("tax_amount") is not None and llm_validated.get("tax_amount") > 0) else ocr_tax
-        final_subtotal = llm_validated.get("subtotal") if (llm_validated.get("subtotal") is not None and llm_validated.get("subtotal") > 0) else ocr_subtotal
+        # Deterministic OCR is authoritative for financial totals
+        final_total = ocr_total if ocr_total > 0 else (llm_validated.get("total_amount") or 0.0)
+        final_tax = ocr_tax if ocr_tax > 0 else (llm_validated.get("tax_amount") or 0.0)
+        final_subtotal = ocr_subtotal if ocr_subtotal > 0 else (llm_validated.get("subtotal") or 0.0)
 
         # Sanity check: Total must be greater than or equal to tax
         if final_total < final_tax and (ocr_total >= ocr_tax):
@@ -317,6 +319,13 @@ async def process_invoice_with_llm(file: UploadFile = File(...)):
 
         if final_subtotal == 0.0 and final_total > 0:
             final_subtotal = round(final_total - final_tax, 2)
+
+        # Prioritize accurate vendor: avoid generic/intermediary strings
+        vendor_choice = ocr_vendor
+        if (not vendor_choice or vendor_choice == "Unknown Vendor" or "services pvt" in vendor_choice.lower()) and llm_validated.get("vendor_name"):
+            vendor_choice = llm_validated.get("vendor_name")
+        elif not vendor_choice or vendor_choice == "Unknown Vendor":
+            vendor_choice = llm_validated.get("vendor_name") or "Unknown Vendor"
 
         result = {
             # Primary OCR fields (authoritative)
@@ -330,9 +339,9 @@ async def process_invoice_with_llm(file: UploadFile = File(...)):
             # LLM-enhanced fields (validated, supplementary)
             "llm_extracted": llm_validated,
             # Best available values
-            "vendor_name": llm_validated.get("vendor_name") or ocr_result.get("vendor", ""),
-            "invoice_number": llm_validated.get("invoice_number") or ocr_result.get("invoice_number", ""),
-            "invoice_date": llm_validated.get("invoice_date") or ocr_result.get("date", ""),
+            "vendor_name": vendor_choice,
+            "invoice_number": ocr_result.get("invoice_number") or llm_validated.get("invoice_number", ""),
+            "invoice_date": ocr_result.get("date") or llm_validated.get("invoice_date", ""),
             "subtotal": final_subtotal,
             "tax_amount": final_tax,
             "total_amount": final_total,
