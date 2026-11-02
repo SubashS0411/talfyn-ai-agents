@@ -24,7 +24,7 @@ router.get('/me', authenticateToken, async (req, res) => {
 });
 
 // Create an employee under a company
-router.post('/employees', authenticateToken, async (req, res) => {
+router.post('/employees', authenticateToken, authenticateToken.requireAdmin, async (req, res) => {
   try {
     const { name, email, password } = req.body;
     const company_id = req.user.company_id;
@@ -76,7 +76,7 @@ router.get('/employees', authenticateToken, async (req, res) => {
 });
 
 // Update an employee's role
-router.put('/employees/:id/role', authenticateToken, async (req, res) => {
+router.put('/employees/:id/role', authenticateToken, authenticateToken.requireAdmin, async (req, res) => {
   try {
     const { role } = req.body;
     const user = await User.findOne({ _id: req.params.id, company_id: req.user.company_id });

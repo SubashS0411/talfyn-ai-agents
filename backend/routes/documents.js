@@ -310,10 +310,20 @@ router.post('/', authenticateToken, upload.single('file'), async (req, res) => {
 router.put('/:id/archive', authenticateToken, async (req, res) => {
   try {
     const { id } = req.params;
+    const companyId = req.user.company_id;
 
-    // Try Document model
-    const doc = await Document.findById(id);
+    // Role check: only managers/admins can archive
+    const allowedRoles = ['Super Admin', 'Admin', 'Finance Manager', 'Manager'];
+    if (!allowedRoles.includes(req.user.role)) {
+      return res.status(403).json({ error: 'Access denied: Insufficient permissions to archive documents.' });
+    }
+
+    // Try Document model with tenant isolation
+    const doc = await Document.findOne({ _id: id, companyId: { $in: [companyId, 'all'] } });
     if (doc) {
+      if (doc.companyId === 'all' && req.user.role !== 'Super Admin') {
+        return res.status(403).json({ error: 'Cannot archive shared platform documents' });
+      }
       doc.archived = !doc.archived;
       await doc.save();
       return res.json({
@@ -322,8 +332,8 @@ router.put('/:id/archive', authenticateToken, async (req, res) => {
       });
     }
 
-    // Try Invoice model
-    const inv = await Invoice.findById(id);
+    // Try Invoice model with tenant isolation
+    const inv = await Invoice.findOne({ _id: id, companyId });
     if (inv) {
       const isArchived = inv.status === 'archived';
       inv.status = isArchived ? 'approved' : 'archived';
@@ -334,7 +344,7 @@ router.put('/:id/archive', authenticateToken, async (req, res) => {
       });
     }
 
-    res.status(404).json({ error: 'Document not found' });
+    res.status(404).json({ error: 'Document not found or access denied' });
   } catch (err) {
     console.error('[documents] archive error:', err);
     res.status(500).json({ error: 'Failed to update archive status' });
@@ -345,8 +355,16 @@ router.put('/:id/archive', authenticateToken, async (req, res) => {
 router.delete('/:id', authenticateToken, async (req, res) => {
   try {
     const { id } = req.params;
+    const companyId = req.user.company_id;
 
-    const doc = await Document.findByIdAndDelete(id);
+    // Role check: only managers/admins can delete
+    const allowedRoles = ['Super Admin', 'Admin', 'Finance Manager', 'Manager'];
+    if (!allowedRoles.includes(req.user.role)) {
+      return res.status(403).json({ error: 'Access denied: Insufficient permissions to delete documents.' });
+    }
+
+    // Tenant check: strictly isolated to the user's company (cannot delete 'all' or another company's docs)
+    const doc = await Document.findOneAndDelete({ _id: id, companyId: companyId });
     if (doc) {
       // If there's an associated file on disk, remove it if safe
       if (doc.fileUrl && doc.fileUrl.startsWith('/uploads/')) {
@@ -359,14 +377,14 @@ router.delete('/:id', authenticateToken, async (req, res) => {
     }
 
     // If it's an invoice, archive/reject rather than deleting outright to preserve audit integrity
-    const inv = await Invoice.findById(id);
+    const inv = await Invoice.findOne({ _id: id, companyId });
     if (inv) {
       inv.status = 'rejected';
       await inv.save();
       return res.json({ message: 'Invoice marked rejected / archived successfully' });
     }
 
-    res.status(404).json({ error: 'Document not found' });
+    res.status(404).json({ error: 'Document not found or access denied' });
   } catch (err) {
     console.error('[documents] delete error:', err);
     res.status(500).json({ error: 'Failed to delete document' });

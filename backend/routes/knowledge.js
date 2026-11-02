@@ -15,7 +15,7 @@ router.get('/', authenticateToken, async (req, res) => {
 });
 
 // POST a new policy
-router.post('/', authenticateToken, async (req, res) => {
+router.post('/', authenticateToken, authenticateToken.requireManagerOrAdmin, async (req, res) => {
   try {
     const { name, content, force } = req.body;
     
@@ -70,7 +70,7 @@ router.post('/', authenticateToken, async (req, res) => {
 });
 
 // DELETE a policy
-router.delete('/:id', authenticateToken, async (req, res) => {
+router.delete('/:id', authenticateToken, authenticateToken.requireManagerOrAdmin, async (req, res) => {
   try {
     const policy = await Policy.findOneAndDelete({ 
       _id: req.params.id, 

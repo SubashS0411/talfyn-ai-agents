@@ -8,6 +8,9 @@ const Expense = require('../models/Expense');
 router.get('/stats', authenticateToken, async (req, res) => {
   try {
     const companyId = req.user.company_id;
+    if (!companyId && req.user.role !== 'Super Admin') {
+      return res.status(403).json({ error: 'User does not belong to a valid company.' });
+    }
     const filter = companyId ? { companyId } : {};
 
     // Strict isolation: only count documents belonging to the user's company

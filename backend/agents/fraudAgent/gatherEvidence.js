@@ -153,7 +153,7 @@ ${JSON.stringify(promptContext, null, 2)}
 
 Respond ONLY with a JSON object in this exact schema:
 {
-  "title": "Concise headline (e.g. 'Suspected Structuring and Typosquatted Vendor Alert: $4,950')",
+  "title": "Concise headline (e.g. 'Suspected Structuring and Typosquatted Vendor Alert: ₹4,950')",
   "description": "2-3 sentences explaining the core risk factors discovered and why this was flagged",
   "recommendation": "Concrete, actionable mitigation steps for human reviewers (e.g. 'Freeze transaction immediately. Place account on hold and verify beneficiary credentials.')",
   "confidence": number between 0.0 and 1.0
@@ -182,14 +182,14 @@ Respond ONLY with a JSON object in this exact schema:
   let defaultRec = `Freeze payment release immediately. Contact ${vendor} through official phone directory to verify bank account details and invoice validity before approval.`;
 
   if (anomalyResult.indicators.some(i => i.name === 'STRUCTURING_BELOW_THRESHOLD')) {
-    defaultRec = `Hold disbursement. Review recent transactions for vendor "${vendor}" for structured smurfing patterns below $5,000 threshold. Escalate to Compliance Officer.`;
+    defaultRec = `Hold disbursement. Review recent transactions for vendor "${vendor}" for structured smurfing patterns below ₹5,000 threshold. Escalate to Compliance Officer.`;
   } else if (anomalyResult.indicators.some(i => i.name === 'SUSPICIOUS_VENDOR_NAMING')) {
     defaultRec = `HALT TRANSACTION. Potential brand impersonation detected in vendor name "${vendor}". Do not disburse funds until vendor legal entity registration is independently validated.`;
   }
 
   return {
-    title: `Fraud Alert: ${primaryAnomaly.replace(/_/g, ' ')} detected for ${vendor} ($${amount})`,
-    description: `Transaction of $${amount} scored risk level ${anomalyResult.riskScore}/100 based on ${anomalyResult.indicators.length} risk factor(s).`,
+    title: `Fraud Alert: ${primaryAnomaly.replace(/_/g, ' ')} detected for ${vendor} (₹${amount})`,
+    description: `Transaction of ₹${amount} scored risk level ${anomalyResult.riskScore}/100 based on ${anomalyResult.indicators.length} risk factor(s).`,
     evidence: evidenceList,
     recommendation: defaultRec,
     confidence: 0.85,

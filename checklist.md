@@ -45,7 +45,7 @@ Based on the Product Requirements Document (PRD).
 - [x] ✅ Indexing Status & Articles Count View
 
 ### 7. Integrations Page (`/admin/integrations`) ✅
-- [x] ✅ Integrations List (Accounting, ERP, Notifications)
+- [x] ✅ Integrations Catalog (Relabeled as Future Work / Roadmap)
 
 ### 8. System & Audit Pages ✅
 - [x] ✅ Plans & Usage Page (`/admin/plans`, `/admin/usage`)
@@ -121,7 +121,7 @@ Based on the Product Requirements Document (PRD).
 - [x] ✅ Expense/Approval Rules Configuration & Conflict Detection
 
 ### 13. Integrations Page (`/integrations`) ✅
-- [x] ✅ Connect Accounting/ERP/Banking APIs
+- [x] ✅ Third-Party Connectors Directory (Relabeled as Future Work; Direct Statement Ingestion Used)
 
 ### 14. Team Management Page (`/team`)
 - [x] ✅ Employee List Data Table

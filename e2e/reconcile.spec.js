@@ -17,7 +17,7 @@ test.describe('Flow 4: Bank Reconciliation & Graph Matching', () => {
     await expect(page.locator('h1')).toContainText('Bank Reconciliation');
 
     // Wait for real transactions to load in the table
-    const rows = page.locator('.table tbody tr');
+    const rows = page.locator('table tbody tr');
     await expect(rows.first()).toBeVisible({ timeout: 10000 });
     const count = await rows.count();
     expect(count).toBeGreaterThan(0);
@@ -27,7 +27,7 @@ test.describe('Flow 4: Bank Reconciliation & Graph Matching', () => {
     await matchedTab.click();
     await page.waitForTimeout(300);
 
-    const matchedRows = page.locator('.table tbody tr');
+    const matchedRows = page.locator('table tbody tr');
     if (await matchedRows.count() > 0) {
       await expect(matchedRows.first()).toContainText(/MATCHED/i);
     }
@@ -53,15 +53,15 @@ test.describe('Flow 4: Bank Reconciliation & Graph Matching', () => {
       // Open Details modal and reconcile from there
       const viewBtn = page.locator('button:has-text("View")').first();
       await viewBtn.click();
-      await expect(page.locator('.modal-container')).toBeVisible();
+      await expect(page.locator('.modal-content')).toBeVisible();
 
-      const modalReconcileBtn = page.locator('.modal-container button:has-text("Reconcile Now")');
+      const modalReconcileBtn = page.locator('.modal-content button:has-text("Reconcile Now")');
       if (await modalReconcileBtn.isVisible()) {
         await modalReconcileBtn.click();
         const toast = page.locator('.toast, .toast-container');
         await expect(toast.first()).toBeVisible({ timeout: 8000 });
       } else {
-        await page.click('.modal-container button:has-text("Close")');
+        await page.click('.modal-content button:has-text("Close")');
       }
     }
   });
@@ -84,15 +84,15 @@ test.describe('Flow 4: Bank Reconciliation & Graph Matching', () => {
     // Open Upload Statement modal
     const uploadBtn = page.locator('button:has-text("Upload Statement")');
     await uploadBtn.click();
-    await expect(page.locator('.modal-container')).toBeVisible();
+    await expect(page.locator('.modal-content')).toBeVisible();
 
     // Attach statement CSV
     const csvPath = path.resolve(__dirname, '../test_fixtures/test_statement.csv');
-    const fileInput = page.locator('.modal-container input[type="file"]');
+    const fileInput = page.locator('.modal-content input[type="file"]');
     await fileInput.setInputFiles(csvPath);
 
     // Submit statement import
-    const importBtn = page.locator('.modal-container button:has-text("Import & Reconcile")');
+    const importBtn = page.locator('.modal-content button:has-text("Import & Reconcile")');
     await importBtn.click();
 
     // Verify toast notification

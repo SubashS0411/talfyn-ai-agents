@@ -25,7 +25,7 @@ test.describe('Flow 5: Live Data Audit Across All Application Pages', () => {
       { url: '/integrations', title: 'Integrations', textCheck: 'QuickBooks' },
       { url: '/team', title: 'Team', textCheck: 'Alex Vance' },
       { url: '/audit', title: 'Audit', textCheck: 'Invoice Agent' },
-      { url: '/settings', title: 'Settings', textCheck: 'Alex Vance' },
+      { url: '/settings', title: 'Settings', textCheck: 'admin@acmecorp.com' },
       { url: '/inbox', title: 'Inbox', textCheck: 'Review' }
     ];
 

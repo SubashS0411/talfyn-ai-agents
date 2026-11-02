@@ -255,7 +255,7 @@ router.get('/sample-csv', authenticateToken, async (req, res) => {
 });
 
 // DELETE: Clear test or mock transactions for company
-router.delete('/transactions', authenticateToken, async (req, res) => {
+router.delete('/transactions', authenticateToken, authenticateToken.requireManagerOrAdmin, async (req, res) => {
   try {
     const companyId = req.user.company_id;
     if (!companyId) {
@@ -274,7 +274,7 @@ router.delete('/transactions', authenticateToken, async (req, res) => {
 });
 
 // DELETE: Delete single transaction
-router.delete('/transactions/:id', authenticateToken, async (req, res) => {
+router.delete('/transactions/:id', authenticateToken, authenticateToken.requireManagerOrAdmin, async (req, res) => {
   try {
     const companyId = req.user.company_id;
     const { id } = req.params;
@@ -290,7 +290,7 @@ router.delete('/transactions/:id', authenticateToken, async (req, res) => {
 
 
 // PUT: Reconcile / match transaction
-router.put('/transactions/:id/reconcile', authenticateToken, async (req, res) => {
+router.put('/transactions/:id/reconcile', authenticateToken, authenticateToken.requireManagerOrAdmin, async (req, res) => {
   try {
     const companyId = req.user.company_id;
     const { id } = req.params;

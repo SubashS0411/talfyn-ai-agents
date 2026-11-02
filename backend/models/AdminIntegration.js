@@ -1,8 +1,8 @@
 const mongoose = require('mongoose');
 
 /**
- * AdminIntegration — platform-level integrations managed by Super Admin.
- * Replaces the hardcoded /api/admin/integrations endpoint.
+ * AdminIntegration — platform-level third-party connectors.
+ * Relabeled as Future Work / Planned to accurately reflect code capabilities.
  */
 const adminIntegrationSchema = new mongoose.Schema({
   name: {
@@ -11,8 +11,8 @@ const adminIntegrationSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ['Active', 'Beta', 'Deprecated', 'Disabled'],
-    default: 'Active'
+    enum: ['Future Work', 'Planned', 'Active', 'Beta', 'Deprecated', 'Disabled'],
+    default: 'Future Work'
   },
   companiesUsing: {
     type: Number,

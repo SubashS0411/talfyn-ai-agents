@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Files, Upload, Trash2, Archive, FileText, CheckCircle2, Download, 
-  Eye, ExternalLink, ShieldCheck, AlertCircle, Calendar, DollarSign, 
+  Eye, ExternalLink, ShieldCheck, AlertCircle, Calendar, IndianRupee, 
   Building, Search, FileSpreadsheet, Tag, Clock, ArrowLeft
 } from 'lucide-react';
 import { EmptyState } from '../components/EmptyState/EmptyState';
@@ -543,7 +543,7 @@ export const Documents = () => {
                 {selectedDoc.extractedData && (
                   <div style={{ backgroundColor: '#f8fafc', padding: '1rem', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
                     <h4 style={{ fontSize: '0.875rem', fontWeight: 600, margin: '0 0 0.75rem 0', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <DollarSign size={16} color="var(--brand-primary)" />
+                      <IndianRupee size={16} color="var(--brand-primary)" />
                       Extracted Financial Data
                     </h4>
 

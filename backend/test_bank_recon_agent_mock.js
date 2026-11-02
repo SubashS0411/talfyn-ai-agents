@@ -16,9 +16,13 @@ async function testMatchTransactions() {
   const Invoice = require('./models/Invoice');
   const Payment = require('./models/Payment');
   const Expense = require('./models/Expense');
+  const BankTransaction = require('./models/BankTransaction');
   const { matchTransactions } = require('./agents/bankReconAgent/matchTransactions');
 
   const companyId = '507f1f77bcf86cd799439011';
+
+  // Mock BankTransaction.find
+  BankTransaction.find = () => ({ lean: async () => [] });
 
   // Mock Invoice.find
   Invoice.find = () => ({
@@ -237,7 +241,7 @@ async function testRunBankReconAgent() {
   assert.strictEqual(res3A.decision, 'escalate');
   assert.strictEqual(res3A.transaction.status, 'exception');
   assert(createdApprovals.some(a => a.entityId === 'txn3A'));
-  console.log('✓ 3A: High Materiality (> $5,000) Unexplained transaction escalated to Approval');
+  console.log('✓ 3A: High Materiality (> ₹5,000) Unexplained transaction escalated to Approval');
 
   // Pipeline Test 3B: Ordinary Unmatched (<= 5000) -> Unmatched
   createdApprovals = [];

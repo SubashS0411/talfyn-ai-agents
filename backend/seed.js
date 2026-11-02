@@ -22,15 +22,12 @@ const SupportTicket = require('./models/SupportTicket');
 const AuditLog = require('./models/AuditLog');
 const Report = require('./models/Report');
 
-async function seed() {
+async function seedDatabase(targetUri, label) {
   try {
-    const mongoUri = process.env.ATLAS_MONGO_URI || process.env.MONGO_URI || process.env.MONGODB_URL || 'mongodb://127.0.0.1:27017/talfynai';
-    const isAtlas = mongoUri.includes('mongodb.net');
-    console.log(`Connecting to MongoDB (${isAtlas ? 'Atlas Cloud' : 'Local MongoDB'})...`);
-    await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 8000 });
-    console.log('Connected to MongoDB successfully.');
+    console.log(`\nConnecting to ${label} (${targetUri.slice(0, 30)}...)...`);
+    await mongoose.connect(targetUri, { serverSelectionTimeoutMS: 5000 });
+    console.log(`Connected to ${label}. Clearing old collections...`);
 
-    console.log('Clearing existing collections for clean seed...');
     await Promise.all([
       User.deleteMany({}),
       Company.deleteMany({}),
@@ -52,14 +49,16 @@ async function seed() {
     ]);
 
     // 1. COMPANIES
-    console.log('Seeding Companies...');
+    console.log(`[${label}] Seeding Companies...`);
     const acmeCorp = new Company({
+      _id: new mongoose.Types.ObjectId('6ae808bc184c3dc021587ae7'),
       name: 'Acme Corp',
       companyIdString: 'CMP001',
       max_employees: 15,
       status: 'active'
     });
     const techGlobal = new Company({
+      _id: new mongoose.Types.ObjectId('6ae808bc184c3dc021587ae8'),
       name: 'TechGlobal Innovations',
       companyIdString: 'CMP002',
       max_employees: 25,
@@ -68,7 +67,7 @@ async function seed() {
     await Promise.all([acmeCorp.save(), techGlobal.save()]);
 
     // 2. USERS
-    console.log('Seeding Users...');
+    console.log(`[${label}] Seeding Users...`);
     const passwordHash = await bcrypt.hash('superadmin123', 10);
     const companyAdminHash = await bcrypt.hash('companyadmin123', 10);
     const empHash = await bcrypt.hash('employee123', 10);
@@ -126,7 +125,7 @@ async function seed() {
     await User.insertMany([superAdmin, acmeAdmin, sarahFinance, daveAuditor, alexEmployee]);
 
     // 3. INVOICES
-    console.log('Seeding Invoices...');
+    console.log(`[${label}] Seeding Invoices...`);
     const now = new Date();
     const inv1 = new Invoice({
       companyId: acmeCorp._id,
@@ -175,11 +174,11 @@ async function seed() {
         confidence: 0.94
       },
       findings: [
-        { title: 'Amount Variance', description: 'Total amount is 8% higher than previous 3-month average ($26,400).', severity: 'warning' }
+        { title: 'Amount Variance', description: 'Total amount is 8% higher than previous 3-month average (₹26,400).', severity: 'warning' }
       ],
       aiRecommendation: {
         action: 'Manager Sign-off Required',
-        reason: 'Amount variance exceeds $1,500 monthly threshold.'
+        reason: 'Amount variance exceeds ₹1,500 monthly threshold.'
       },
       explanation: 'High GPU compute utilization detected for AI model inference.'
     });
@@ -250,7 +249,7 @@ async function seed() {
       },
       findings: [
         { title: 'Typosquatting Detected', description: 'Vendor name resembles Microsoft with zero replacing letter O.', severity: 'danger' },
-        { title: 'Structuring Anomaly', description: 'Invoice amount $4,950 is intentionally placed right below mandatory $5,000 threshold.', severity: 'danger' }
+        { title: 'Structuring Anomaly', description: 'Invoice amount ₹4,950 is intentionally placed right below mandatory ₹5,000 threshold.', severity: 'danger' }
       ],
       aiRecommendation: { action: 'Reject & Investigate', reason: 'High fraud probability detected by Isolation Forest.' },
       explanation: 'Transaction quarantined and flagged for corporate compliance review.'
@@ -259,7 +258,7 @@ async function seed() {
     await Invoice.insertMany([inv1, inv2, inv3, inv4, inv5]);
 
     // 4. APPROVALS
-    console.log('Seeding Approvals...');
+    console.log(`[${label}] Seeding Approvals...`);
     const app1 = new Approval({
       companyId: acmeCorp._id,
       requestedBy: acmeAdmin._id,
@@ -294,7 +293,7 @@ async function seed() {
       amount: 3800.00,
       risk_level: 'medium',
       aiRecommendation: 'Review Exception',
-      reason: 'Total exceeds daily team meal allowance policy ($3,000 max)',
+      reason: 'Total exceeds daily team meal allowance policy (₹3,000 max)',
       status: 'pending'
     });
 
@@ -317,7 +316,7 @@ async function seed() {
     await Approval.insertMany([app1, app2, app3, app4]);
 
     // 5. EXPENSES
-    console.log('Seeding Expenses...');
+    console.log(`[${label}] Seeding Expenses...`);
     const exp1 = new Expense({
       companyId: acmeCorp._id,
       uploadedBy: sarahFinance._id,
@@ -385,7 +384,7 @@ async function seed() {
     await Expense.insertMany([exp1, exp2, exp3, exp4]);
 
     // 6. BANK TRANSACTIONS
-    console.log('Seeding Bank Transactions...');
+    console.log(`[${label}] Seeding Bank Transactions...`);
     const bank1 = new BankTransaction({
       companyId: acmeCorp._id,
       date: new Date(now.getTime() - 1 * 86400000),
@@ -394,7 +393,7 @@ async function seed() {
       type: 'debit',
       status: 'matched',
       aiMatchConfidence: 0.98,
-      aiMatchExplanation: 'Exact amount ($14,250.00) and reference match with Invoice AWS-2026-90412.',
+      aiMatchExplanation: 'Exact amount (₹14,250.00) and reference match with Invoice AWS-2026-90412.',
       matchedTo: { modelType: 'Invoice', entityId: inv1._id }
     });
 
@@ -447,7 +446,7 @@ async function seed() {
     await BankTransaction.insertMany([bank1, bank2, bank3, bank4, bank5]);
 
     // 7. PAYMENTS
-    console.log('Seeding Payments...');
+    console.log(`[${label}] Seeding Payments...`);
     const pay1 = new Payment({
       companyId: acmeCorp._id,
       invoiceId: inv4._id,
@@ -501,7 +500,7 @@ async function seed() {
     await Payment.insertMany([pay1, pay2, pay3, pay4]);
 
     // 8. FRAUD ALERTS
-    console.log('Seeding Fraud Alerts...');
+    console.log(`[${label}] Seeding Fraud Alerts...`);
     const fraud1 = new FraudAlert({
       companyId: acmeCorp._id,
       relatedTransactionId: inv5._id,
@@ -521,7 +520,7 @@ async function seed() {
       entityType: 'Invoice',
       riskScore: 82,
       title: 'Structuring Pattern Detected: Transaction ₹4,950',
-      description: 'Invoice amount is strategically placed $50 beneath mandatory $5,000 reporting threshold.',
+      description: 'Invoice amount is strategically placed ₹50 beneath mandatory ₹5,000 reporting threshold.',
       severity: 'high',
       status: 'investigating',
       recommendation: 'Audit historical claims from employee to detect repeated structuring behavior.',
@@ -531,7 +530,7 @@ async function seed() {
     await FraudAlert.insertMany([fraud1, fraud2]);
 
     // 9. POLICIES
-    console.log('Seeding Policies...');
+    console.log(`[${label}] Seeding Policies...`);
     const pol1 = new Policy({
       companyId: acmeCorp._id,
       name: 'Meals & Subsistence Cap',
@@ -556,7 +555,7 @@ async function seed() {
     await Policy.insertMany([pol1, pol2, pol3]);
 
     // 10. DOCUMENTS
-    console.log('Seeding Documents...');
+    console.log(`[${label}] Seeding Documents...`);
     const doc1 = new Document({
       companyId: acmeCorp._id,
       name: 'Q3_Financial_Summary_2026.pdf',
@@ -614,7 +613,7 @@ async function seed() {
     await Document.insertMany([doc1, doc2, doc3]);
 
     // 11. ADMIN KNOWLEDGE
-    console.log('Seeding Admin Knowledge...');
+    console.log(`[${label}] Seeding Admin Knowledge...`);
     const ak1 = new AdminKnowledge({
       topic: 'GST & Corporate Tax Baseline',
       description: 'Standard 18% GST input tax credit calculation guidelines and threshold validation.',
@@ -633,15 +632,15 @@ async function seed() {
     await AdminKnowledge.insertMany([ak1, ak2, ak3]);
 
     // 12. ADMIN INTEGRATIONS
-    console.log('Seeding Admin Integrations...');
-    const ai1 = new AdminIntegration({ name: 'QuickBooks Online', status: 'Active', companiesUsing: 14 });
-    const ai2 = new AdminIntegration({ name: 'Xero Accounting', status: 'Active', companiesUsing: 9 });
-    const ai3 = new AdminIntegration({ name: 'SAP ERP S/4HANA', status: 'Active', companiesUsing: 4 });
-    const ai4 = new AdminIntegration({ name: 'NetSuite Cloud', status: 'Active', companiesUsing: 6 });
+    console.log(`[${label}] Seeding Admin Integrations...`);
+    const ai1 = new AdminIntegration({ name: 'QuickBooks Online', status: 'Future Work', companiesUsing: 0 });
+    const ai2 = new AdminIntegration({ name: 'Xero Accounting', status: 'Future Work', companiesUsing: 0 });
+    const ai3 = new AdminIntegration({ name: 'SAP ERP S/4HANA', status: 'Future Work', companiesUsing: 0 });
+    const ai4 = new AdminIntegration({ name: 'NetSuite Cloud', status: 'Future Work', companiesUsing: 0 });
     await AdminIntegration.insertMany([ai1, ai2, ai3, ai4]);
 
     // 13. PLANS
-    console.log('Seeding Plans...');
+    console.log(`[${label}] Seeding Plans...`);
     const plan1 = new Plan({
       name: 'Starter Tier',
       price: 99,
@@ -663,7 +662,7 @@ async function seed() {
     await Plan.insertMany([plan1, plan2, plan3]);
 
     // 14. PLATFORM SETTING
-    console.log('Seeding Platform Settings...');
+    console.log(`[${label}] Seeding Platform Settings...`);
     await PlatformSetting.create({
       maintenanceMode: false,
       globalAlert: '',
@@ -672,7 +671,7 @@ async function seed() {
     });
 
     // 15. SUPPORT TICKETS
-    console.log('Seeding Support Tickets...');
+    console.log(`[${label}] Seeding Support Tickets...`);
     const st1 = new SupportTicket({
       ticketId: 'TIK-8901',
       company: 'Acme Corp',
@@ -690,7 +689,7 @@ async function seed() {
     await SupportTicket.insertMany([st1, st2]);
 
     // 16. AUDIT LOGS
-    console.log('Seeding Audit Logs...');
+    console.log(`[${label}] Seeding Audit Logs...`);
     const logs = [
       {
         companyId: acmeCorp._id,
@@ -722,7 +721,7 @@ async function seed() {
         entityId: inv5._id.toString(),
         decision: 'flagged',
         confidence: 0.95,
-        reasoning: 'Isolation Forest flagged typosquatting vendor name (Micr0s0ft) and structuring amount $4,950.',
+        reasoning: 'Isolation Forest flagged typosquatting vendor name (Micr0s0ft) and structuring amount ₹4,950.',
         createdAt: new Date(now.getTime() - 25 * 86400000)
       },
       {
@@ -733,7 +732,7 @@ async function seed() {
         entityId: bank1._id.toString(),
         decision: 'approved',
         confidence: 0.98,
-        reasoning: 'Reconciliation Agent matched ACH bank debit $14,250.00 to AWS Cloud invoice.',
+        reasoning: 'Reconciliation Agent matched ACH bank debit ₹14,250.00 to AWS Cloud invoice.',
         createdAt: new Date(now.getTime() - 1 * 86400000)
       },
       {
@@ -761,7 +760,7 @@ async function seed() {
     await AuditLog.insertMany(logs);
 
     // 17. REPORT
-    console.log('Seeding Report...');
+    console.log(`[${label}] Seeding Report...`);
     await Report.create({
       companyId: acmeCorp._id,
       period: {
@@ -805,39 +804,30 @@ async function seed() {
       inconsistencies: []
     });
 
-    console.log('\n======================================================');
-    console.log(' DATABASE SUCCESSFULLY SEEDED WITH COMPREHENSIVE LIVE DATA!');
-    console.log('======================================================');
-    console.log('Super Admin Credentials:');
-    console.log('  Email:    admin@talfyn.ai');
-    console.log('  Password: superadmin123');
-    console.log('  Portal:   http://localhost:5173/login -> /admin/dashboard\n');
-    console.log('Company Admin Credentials (Acme Corp):');
-    console.log('  Email:    admin@acmecorp.com');
-    console.log('  Password: companyadmin123');
-    console.log('  Portal:   http://localhost:5173/login -> /dashboard\n');
-    console.log('Seeded Data Summary:');
-    console.log('  Companies:         2 (Acme Corp, TechGlobal)');
-    console.log('  Users:             5 (Super Admin, Acme Admin, Finance Mgr, Auditor, Emp)');
-    console.log('  Invoices:          5 (Needs review, Approved, Rejected)');
-    console.log('  Approvals:         4 (Pending & Approved)');
-    console.log('  Expenses:          4 (Approved & Needs review with policy checks)');
-    console.log('  Bank Transactions: 5 (Matched, Unmatched, Needs review)');
-    console.log('  Payments:          4 (Upcoming, Overdue, Completed, Disputed)');
-    console.log('  Fraud Alerts:      2 (Typosquatting, Structuring)');
-    console.log('  Policies:          3 (Meals, Travel, Software)');
-    console.log('  Documents:         3 (Reports, Contracts, Statements)');
-    console.log('  Admin Records:     Knowledge, Integrations, Plans, Settings, Tickets, AuditLogs');
-    console.log('======================================================\n');
-
-    process.exit(0);
-
-  } catch (error) {
-    console.error('Seeding error:', error);
-    process.exit(1);
+    console.log(`✅ [${label}] Successfully seeded!`);
+  } catch (err) {
+    console.warn(`[${label}] Note during seed:`, err.message);
   } finally {
     await mongoose.disconnect().catch(() => {});
   }
 }
 
-seed();
+async function main() {
+  const localMongo = 'mongodb://127.0.0.1:27017/talfynai';
+  const atlasMongo = process.env.ATLAS_MONGO_URI;
+
+  // Seed local MongoDB first
+  await seedDatabase(localMongo, 'Local MongoDB');
+
+  // Seed Atlas Cloud if configured
+  if (atlasMongo) {
+    await seedDatabase(atlasMongo, 'Atlas Cloud');
+  }
+
+  console.log('\n======================================================');
+  console.log(' SEEDING COMPLETE FOR ALL ACTIVE DATABASE TARGETS!');
+  console.log('======================================================\n');
+  process.exit(0);
+}
+
+main();

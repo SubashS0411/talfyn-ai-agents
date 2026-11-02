@@ -201,7 +201,10 @@ router.get('/', authenticateToken, async (req, res) => {
         date: inv.createdAt.toLocaleDateString(),
         amount: displayAmount ? `₹${displayAmount.toFixed(2)}` : 'Processing...',
         status: inv.status === 'needs_review' ? 'Pending Approval' : (inv.status === 'pending' ? 'Processing' : inv.status),
-        risk: inv.risk_level === 'low' ? 'Low' : (inv.risk_level === 'high' ? 'High' : 'Medium')
+        risk: inv.risk_level === 'low' ? 'Low' : (inv.risk_level === 'high' ? 'High' : 'Medium'),
+        source: inv.source || 'upload',
+        senderEmail: inv.emailMetadata?.from || null,
+        emailSubject: inv.emailMetadata?.subject || null
       };
     });
 
@@ -241,8 +244,8 @@ router.get('/:id', authenticateToken, async (req, res) => {
   }
 });
 
-// PUT: Approve an invoice
-router.put('/:id/approve', authenticateToken, async (req, res) => {
+// PUT: Approve an invoice (Restricted to Manager/Admin/Finance Manager)
+router.put('/:id/approve', authenticateToken, authenticateToken.requireManagerOrAdmin, async (req, res) => {
   try {
     const companyId = req.user.company_id;
     const invoice = await Invoice.findOneAndUpdate(
@@ -310,8 +313,8 @@ router.put('/:id/approve', authenticateToken, async (req, res) => {
   }
 });
 
-// PUT: Reject an invoice
-router.put('/:id/reject', authenticateToken, async (req, res) => {
+// PUT: Reject an invoice (Restricted to Manager/Admin/Finance Manager)
+router.put('/:id/reject', authenticateToken, authenticateToken.requireManagerOrAdmin, async (req, res) => {
   try {
     const companyId = req.user.company_id;
     // Safely extract rejection reason; default if missing

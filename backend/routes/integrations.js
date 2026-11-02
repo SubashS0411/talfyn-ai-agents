@@ -3,30 +3,29 @@ const router = express.Router();
 const authenticateToken = require('../middleware/auth');
 const Integration = require('../models/Integration');
 
-// GET: Fetch company integrations
+// GET: Fetch company integrations (All third-party connectors are strictly classified as Future Work)
 router.get('/', authenticateToken, async (req, res) => {
   try {
     const companyId = req.user.company_id;
 
-    // Fetch integrations for this company from the database
     let integrations = await Integration.find({ companyId });
 
-    // If no integrations exist yet for this company, seed the default options as disconnected
     if (integrations.length === 0) {
       const defaults = [
-        { companyId, key: 'quickbooks', name: 'QuickBooks Online', status: 'disconnected', lastSync: null },
-        { companyId, key: 'xero', name: 'Xero', status: 'disconnected', lastSync: null },
-        { companyId, key: 'sap', name: 'SAP ERP', status: 'disconnected', lastSync: null }
+        { companyId, key: 'quickbooks', name: 'QuickBooks Online', status: 'future_work', lastSync: null },
+        { companyId, key: 'xero', name: 'Xero', status: 'future_work', lastSync: null },
+        { companyId, key: 'sap', name: 'SAP ERP', status: 'future_work', lastSync: null }
       ];
       integrations = await Integration.insertMany(defaults);
     }
 
-    // Format for the frontend (use 'key' as 'id')
+    // Format for the frontend (cleanly relabel as Future Work)
     const formatted = integrations.map(i => ({
       id: i.key,
       name: i.name,
-      status: i.status,
-      lastSync: i.lastSync ? i.lastSync.toISOString() : null
+      status: 'future_work',
+      isFutureWork: true,
+      lastSync: null
     }));
 
     res.json(formatted);
@@ -36,7 +35,7 @@ router.get('/', authenticateToken, async (req, res) => {
   }
 });
 
-// PUT: Toggle integration connection status
+// PUT: Third-party connectors are future work, reject fake sync claims
 router.put('/:key/toggle', authenticateToken, async (req, res) => {
   try {
     const companyId = req.user.company_id;
@@ -46,15 +45,17 @@ router.put('/:key/toggle', authenticateToken, async (req, res) => {
       return res.status(404).json({ error: 'Integration not found' });
     }
 
-    integration.status = integration.status === 'connected' ? 'disconnected' : 'connected';
-    integration.lastSync = integration.status === 'connected' ? new Date() : null;
+    // Explicitly maintain future_work status — do not simulate mock live sync
+    integration.status = 'future_work';
+    integration.lastSync = null;
     await integration.save();
 
     res.json({
       id: integration.key,
       name: integration.name,
-      status: integration.status,
-      lastSync: integration.lastSync ? integration.lastSync.toISOString() : null
+      status: 'future_work',
+      isFutureWork: true,
+      message: `${integration.name} connector is scheduled as future work. Live sync requires production API credentials.`
     });
   } catch (err) {
     console.error(err);

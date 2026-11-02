@@ -34,7 +34,7 @@ test.describe('Flow 3: Human-in-the-Loop Approvals Workflow', () => {
     await approveBtn.click();
 
     // Verify Decision Modal opens
-    const modal = page.locator('.modal-container');
+    const modal = page.locator('.modal-content');
     await expect(modal).toBeVisible();
     await expect(modal).toContainText(/Confirm Approval/i);
 
@@ -65,7 +65,7 @@ test.describe('Flow 3: Human-in-the-Loop Approvals Workflow', () => {
     await page.goto('/invoices');
     
     // Find an invoice that is pending approval
-    const pendingInvoiceRow = page.locator('.table tbody tr:has-text("Pending Approval")').first();
+    const pendingInvoiceRow = page.locator('table tbody tr:has-text("Pending Approval")').first();
     if (await pendingInvoiceRow.isVisible()) {
       await pendingInvoiceRow.click();
       await page.waitForURL(/\/invoices\/[a-f0-9]+/, { timeout: 10000 });

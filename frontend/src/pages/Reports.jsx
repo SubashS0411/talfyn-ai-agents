@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { PieChart, TrendingDown, DollarSign, Download } from 'lucide-react';
+import { PieChart, TrendingDown, IndianRupee, Download } from 'lucide-react';
 import { EmptyState } from '../components/EmptyState/EmptyState';
 import { Button } from '../components/Button/Button';
 
@@ -95,7 +95,7 @@ export const Reports = () => {
             {/* Card 1 */}
             <div style={{ backgroundColor: 'var(--bg-surface)', padding: '1.5rem', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-color)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>
-                <DollarSign size={20} />
+                <IndianRupee size={20} />
                 <span>Total AP (Invoices)</span>
               </div>
               <h2 style={{ fontSize: '2rem', fontWeight: 700 }}>₹{data.totalInvoices.toFixed(2)}</h2>

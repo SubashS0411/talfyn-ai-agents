@@ -34,7 +34,9 @@ router.post('/event', authenticateToken, async (req, res) => {
       return res.status(400).json({ error: "Missing required 'eventType' field in body." });
     }
 
-    const companyId   = req.user?.company_id || payload.companyId;
+    const companyId   = req.user?.role === 'Super Admin' 
+      ? (payload.companyId || req.user?.company_id) 
+      : req.user?.company_id;
     const triggeredBy = req.user?.sub || req.user?.id || 'api';
 
     const enrichedPayload = {
@@ -72,7 +74,9 @@ router.post('/event/:eventType', authenticateToken, async (req, res) => {
     // Allow payload directly in body or nested inside 'payload' key
     const payload = bodyPayload.payload ? bodyPayload.payload : bodyPayload;
 
-    const companyId   = req.user?.company_id || payload.companyId;
+    const companyId   = req.user?.role === 'Super Admin' 
+      ? (payload.companyId || req.user?.company_id) 
+      : req.user?.company_id;
     const triggeredBy = req.user?.sub || req.user?.id || 'api';
 
     const enrichedPayload = {

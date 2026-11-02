@@ -26,7 +26,7 @@ const TYPOSQUAT_PATTERNS = [
 ];
 
 /**
- * Check if the amount sits just below common audit/reporting thresholds ($5k, $10k).
+ * Check if the amount sits just below common audit/reporting thresholds (₹5,000, ₹10,000).
  */
 function isStructuring(amount) {
   return (amount >= 4800 && amount < 5000) || (amount >= 9600 && amount < 10000);
@@ -96,7 +96,7 @@ async function scoreAnomaly(txn, options = {}) {
       category: 'AMOUNT',
       name: 'STRUCTURING_BELOW_THRESHOLD',
       weight: 35,
-      detail: `Amount ($${amount}) sits just below standard reporting thresholds ($5,000 / $10,000).`
+      detail: `Amount (₹${amount}) sits just below standard reporting thresholds (₹5,000 / ₹10,000).`
     });
   }
 
@@ -106,7 +106,7 @@ async function scoreAnomaly(txn, options = {}) {
       category: 'AMOUNT',
       name: 'EXACT_ROUND_NUMBER',
       weight: 15,
-      detail: `Amount ($${amount}) is an exact round thousand figure, statistically rare in commercial invoices.`
+      detail: `Amount (₹${amount}) is an exact round thousand figure, statistically rare in commercial invoices.`
     });
   }
 
@@ -116,7 +116,7 @@ async function scoreAnomaly(txn, options = {}) {
       category: 'AMOUNT',
       name: 'HIGH_VALUE_OUTLIER',
       weight: 25,
-      detail: `Amount ($${amount}) exceeds the high-materiality threshold of $20,000.`
+      detail: `Amount (₹${amount}) exceeds the high-materiality threshold of ₹20,000.`
     });
   }
 

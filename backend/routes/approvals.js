@@ -59,7 +59,7 @@ router.post('/', authenticateToken, async (req, res) => {
 const processDecision = async (req, res, newStatus) => {
   try {
     const companyId = req.user.company_id;
-    const { decisionNote } = req.body;
+    const { decisionNote } = req.body || {};
 
     const decisionByUser = await User.findOne({ email: req.user.sub });
     if (!decisionByUser) return res.status(404).json({ error: 'User not found' });
@@ -121,14 +121,14 @@ const processDecision = async (req, res, newStatus) => {
   }
 };
 
-// PUT: Approve
-router.put('/:id/approve', authenticateToken, (req, res) => processDecision(req, res, 'approved'));
+// PUT: Approve (Restricted to Manager/Admin/Finance Manager)
+router.put('/:id/approve', authenticateToken, authenticateToken.requireManagerOrAdmin, (req, res) => processDecision(req, res, 'approved'));
 
-// PUT: Reject
-router.put('/:id/reject', authenticateToken, (req, res) => processDecision(req, res, 'rejected'));
+// PUT: Reject (Restricted to Manager/Admin/Finance Manager)
+router.put('/:id/reject', authenticateToken, authenticateToken.requireManagerOrAdmin, (req, res) => processDecision(req, res, 'rejected'));
 
-// PUT: Delegate
-router.put('/:id/delegate', authenticateToken, async (req, res) => {
+// PUT: Delegate (Restricted to Manager/Admin/Finance Manager)
+router.put('/:id/delegate', authenticateToken, authenticateToken.requireManagerOrAdmin, async (req, res) => {
   try {
     const companyId = req.user.company_id;
     const { delegateToEmail, decisionNote } = req.body;

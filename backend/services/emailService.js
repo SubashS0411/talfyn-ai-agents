@@ -162,26 +162,31 @@ function buildHtmlTemplate({ title, badgeText, badgeColor = '#0a3a74', contentHt
 async function getTransporter() {
   if (_transporter) return _transporter;
 
-  const host = process.env.SMTP_HOST;
+  const host = process.env.SMTP_HOST || '127.0.0.1';
   const user = process.env.SMTP_USER;
   const pass = process.env.SMTP_PASS;
-  const port = parseInt(process.env.SMTP_PORT || '587', 10);
+  const port = parseInt(process.env.SMTP_PORT || '1025', 10);
   const secure = process.env.SMTP_SECURE === 'true' || port === 465;
 
-  if (host && user && pass) {
-    try {
-      _transporter = nodemailer.createTransport({
-        host,
-        port,
-        secure,
-        auth: { user, pass }
-      });
-      _isTestAccount = false;
-      console.log(`[emailService] Initialized SMTP Transporter (${host}:${port})`);
-      return _transporter;
-    } catch (err) {
-      console.warn('[emailService] Custom SMTP init failed, falling back to test account:', err.message);
+  // 1. Try Mailpit / Configured SMTP host
+  try {
+    const config = {
+      host,
+      port,
+      secure,
+      ignoreTLS: !secure,
+    };
+    if (user && pass) {
+      config.auth = { user, pass };
     }
+    const candidate = nodemailer.createTransport(config);
+    await candidate.verify();
+    _transporter = candidate;
+    _isTestAccount = (host === '127.0.0.1' || host === 'localhost');
+    console.log(`[emailService] Successfully connected to SMTP Transporter (${host}:${port}) - Mailpit/SMTP active`);
+    return _transporter;
+  } catch (err) {
+    console.warn(`[emailService] Direct SMTP (${host}:${port}) failed: ${err.message}, trying fallback...`);
   }
 
   // Fallback: Create Ethereal test transporter for seamless local dev & demos
@@ -245,6 +250,9 @@ async function sendEmail({ to, subject, html, text }) {
         console.log(`[emailService] Preview Email URL: ${previewUrl}`);
       }
     }
+    if (!previewUrl && (process.env.SMTP_PORT === '1025' || process.env.SMTP_HOST === '127.0.0.1')) {
+      previewUrl = `http://localhost:8025/`;
+    }
 
     const logEntry = {
       id: info.messageId,
@@ -288,7 +296,7 @@ async function sendPaymentReminderEmail({
   attemptNumber = 1,
   companyName = 'Talfyn AI'
 }) {
-  const subject = `Payment Reminder: ${companyName} - Invoice Balance $${amount}`;
+  const subject = `Payment Reminder: ${companyName} - Invoice Balance ₹${amount}`;
   const formattedDate = new Date(dueDate).toLocaleDateString();
 
   const contentHtml = `
@@ -296,7 +304,7 @@ async function sendPaymentReminderEmail({
     <div class="card-box">
       <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
         <span style="color: #64748b;">Outstanding Amount:</span>
-        <strong style="color: #0f172a; font-size: 16px;">$${Number(amount).toFixed(2)}</strong>
+        <strong style="color: #0f172a; font-size: 16px;">₹${Number(amount).toFixed(2)}</strong>
       </div>
       <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
         <span style="color: #64748b;">Scheduled Due Date:</span>
@@ -342,7 +350,7 @@ async function sendInvoiceApprovalNotificationEmail({
   riskLevel = 'Low',
   companyName = 'Talfyn AI'
 }) {
-  const subject = `[Approval Required] New Invoice from ${vendor} ($${amount})`;
+  const subject = `[Approval Required] New Invoice from ${vendor} (₹${amount})`;
 
   const contentHtml = `
     <p>Hello <strong>${approverName}</strong>,</p>

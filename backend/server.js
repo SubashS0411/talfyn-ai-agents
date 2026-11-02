@@ -140,6 +140,12 @@ app.get('/', (req, res) => {
 const PORT = process.env.PORT || 8000;
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
+  try {
+    const { startEmailIntakePoller } = require('./services/emailIntakeService');
+    startEmailIntakePoller(10000);
+  } catch (err) {
+    console.warn('[server] Email intake poller init note:', err.message);
+  }
   initPaymentScheduler().catch(err => console.warn('[server] Scheduler init note:', err.message));
   try {
     startOrchestratorWorker();

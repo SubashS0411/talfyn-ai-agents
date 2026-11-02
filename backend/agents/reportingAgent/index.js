@@ -70,13 +70,13 @@ You are the Chief Financial Officer AI for "${companyName}".
 Generate a concise, professional executive financial summary for the period "${period.label}".
 
 Financial Metrics:
-- Total Inflow (Deposits): $${metrics.cashFlow.totalInflow}
-- Approved AP Invoices: $${metrics.invoices.approvedAmount} (${metrics.invoices.count} total invoices)
-- Operating Expenses: $${metrics.expenses.totalAmount} across ${metrics.expenses.categories.length} categories
-  Top Expense Drivers: ${metrics.expenses.categories.slice(0, 3).map(c => `${c.category}: $${c.amount}`).join(', ') || 'None'}
-- Net Cash Flow: $${metrics.cashFlow.netCashFlow}
+- Total Inflow (Deposits): ₹${metrics.cashFlow.totalInflow}
+- Approved AP Invoices: ₹${metrics.invoices.approvedAmount} (${metrics.invoices.count} total invoices)
+- Operating Expenses: ₹${metrics.expenses.totalAmount} across ${metrics.expenses.categories.length} categories
+  Top Expense Drivers: ${metrics.expenses.categories.slice(0, 3).map(c => `${c.category}: ₹${c.amount}`).join(', ') || 'None'}
+- Net Cash Flow: ₹${metrics.cashFlow.netCashFlow}
 - Bank Reconciliation Match Rate: ${metrics.bankRecon.matchRate}% (${metrics.bankRecon.matchedCount}/${metrics.bankRecon.count} matched)
-- Outstanding / Overdue Payments: ${metrics.payments.overdueCount} ($${metrics.payments.totalAmount} total)
+- Outstanding / Overdue Payments: ${metrics.payments.overdueCount} (₹${metrics.payments.totalAmount} total)
 - Active Fraud Alerts: ${metrics.fraudAlerts.openCount} (High Risk: ${metrics.fraudAlerts.highRiskCount})
 - Data Integrity Discrepancies: ${inconsistencies.length} issues found ${hasInconsistencies ? `(${inconsistencies.map(i => i.type).join(', ')})` : ''}
 
@@ -97,8 +97,8 @@ Requirements:
   }
 
   // Deterministic Fallback Template
-  const topCat = metrics.expenses.categories[0] ? `${metrics.expenses.categories[0].category} ($${metrics.expenses.categories[0].amount})` : 'general operations';
-  let narrative = `During ${period.label}, total cash outflow amounted to $${metrics.cashFlow.totalOutflow}, comprising $${metrics.invoices.approvedAmount} in approved AP invoices and $${metrics.expenses.totalAmount} in departmental expenses, led primarily by ${topCat}. Bank reconciliation completed at a ${metrics.bankRecon.matchRate}% match rate across ${metrics.bankRecon.count} transactions, with ${metrics.payments.overdueCount} overdue payment obligations currently tracked.`;
+  const topCat = metrics.expenses.categories[0] ? `${metrics.expenses.categories[0].category} (₹${metrics.expenses.categories[0].amount})` : 'general operations';
+  let narrative = `During ${period.label}, total cash outflow amounted to ₹${metrics.cashFlow.totalOutflow}, comprising ₹${metrics.invoices.approvedAmount} in approved AP invoices and ₹${metrics.expenses.totalAmount} in departmental expenses, led primarily by ${topCat}. Bank reconciliation completed at a ${metrics.bankRecon.matchRate}% match rate across ${metrics.bankRecon.count} transactions, with ${metrics.payments.overdueCount} overdue payment obligations currently tracked.`;
 
   if (hasInconsistencies) {
     narrative += `\n\n⚠️ DATA INTEGRITY WARNING: The system detected ${inconsistencies.length} data inconsistency issue(s) across source collections (e.g. ${inconsistencies[0].type}). This report has been flagged as unverified and escalated for human finance audit before publication.`;

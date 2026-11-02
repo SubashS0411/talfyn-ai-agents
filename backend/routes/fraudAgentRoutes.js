@@ -133,7 +133,7 @@ router.get('/alerts', authenticateToken, async (req, res) => {
  *
  * Mark a fraud alert as resolved or dismissed by human finance reviewer.
  */
-router.post('/alerts/:id/resolve', authenticateToken, async (req, res) => {
+router.post('/alerts/:id/resolve', authenticateToken, authenticateToken.requireManagerOrAdmin, async (req, res) => {
   try {
     const companyId = req.user.company_id;
     const { action } = req.body; // 'resolved' or 'dismissed'

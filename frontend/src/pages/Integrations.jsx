@@ -65,8 +65,8 @@ export const Integrations = () => {
     setDevModalOpen(true);
     showToast(
       'info',
-      'Under Development',
-      `${integration.name} connector is currently under development. Direct sync will be available soon.`
+      'Future Work',
+      `${integration.name} connector is scheduled as future work. Reconciliation currently uses statement file ingestion.`
     );
   };
 
@@ -89,7 +89,7 @@ export const Integrations = () => {
           </div>
           <Badge variant="warning" style={{ padding: '0.4rem 0.8rem', fontSize: '0.85rem' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-              <Hammer size={14} /> Under Development
+              <Hammer size={14} /> Future Work
             </span>
           </Badge>
         </div>
@@ -109,10 +109,9 @@ export const Integrations = () => {
         <AlertCircle size={20} style={{ flexShrink: 0, marginTop: '2px', color: '#d97706' }} />
         <div style={{ fontSize: '0.9rem', lineHeight: 1.5 }}>
           <strong style={{ color: '#92400e', display: 'block', marginBottom: '0.2rem' }}>
-            Platform Feature Notice: Third-Party Connectors Under Active Development
+            Platform Architecture Notice: Third-Party Connectors (Future Work)
           </strong>
-          Company ERP, GL ledger, and banking connectors are currently under active development.
-          Click on any integration below to review the implementation schedule or subscribe for launch updates.
+          Third-party accounting and ERP connectors (QuickBooks, Xero, SAP ERP) are categorized as Future Work. Direct reconciliation in Talfyn AI is actively performed via direct statement upload (CSV/JSON) and autonomous multi-agent validation.
         </div>
       </div>
       
@@ -242,7 +241,7 @@ export const Integrations = () => {
                     }}
                   >
                     <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem' }}>
-                      <Hammer size={14} /> Connect (Under Dev)
+                      <Hammer size={14} /> Future Work (Roadmap)
                     </span>
                   </Button>
                   <Button 
@@ -266,7 +265,7 @@ export const Integrations = () => {
       <Modal 
         isOpen={devModalOpen} 
         onClose={() => setDevModalOpen(false)}
-        title="Integration Under Development"
+        title="Third-Party Connector (Future Work)"
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', padding: '0.5rem 0' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
@@ -290,14 +289,14 @@ export const Integrations = () => {
               </h3>
               <Badge variant="warning">
                 <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-                  <Sparkles size={12} /> Under Active Development
+                  <Sparkles size={12} /> Scheduled as Future Work
                 </span>
               </Badge>
             </div>
           </div>
 
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.925rem', lineHeight: 1.6 }}>
-            Direct integration and live synchronization with <strong>{selectedIntegration?.name || 'this provider'}</strong> is currently under active development as part of our upcoming Enterprise Connectors rollout.
+            Direct API integration and live synchronization with <strong>{selectedIntegration?.name || 'this provider'}</strong> is scheduled as future work on the product roadmap. The active version of Talfyn AI processes real transactions directly through multi-format statement ingestion and ledger 3-way matching.
           </p>
 
           <div style={{

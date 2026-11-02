@@ -89,8 +89,8 @@ async function runTests() {
   assert.strictEqual(createdApprovals.length, 0);
   console.log('✓ TEST 1 PASSED: Low-risk transaction cleared without alert\n');
 
-  // ── TEST 2: Threshold-Structuring Anomaly ($4,950) ───────────────────────────
-  console.log('--- TEST 2: Structuring Anomaly ($4,950 just below $5k) ---');
+  // ── TEST 2: Threshold-Structuring Anomaly (₹4,950) ───────────────────────────
+  console.log('--- TEST 2: Structuring Anomaly (₹4,950 just below ₹5,000) ---');
   const structuredTxn = {
     _id: 'txn_struct_02',
     companyId,

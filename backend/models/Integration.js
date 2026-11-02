@@ -18,8 +18,8 @@ const integrationSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ['connected', 'disconnected'],
-    default: 'disconnected'
+    enum: ['future_work', 'planned', 'connected', 'disconnected'],
+    default: 'future_work'
   },
   lastSync: {
     type: Date,

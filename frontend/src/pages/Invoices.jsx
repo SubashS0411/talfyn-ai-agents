@@ -1,14 +1,12 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Upload, Search, Filter } from 'lucide-react';
+import { Upload, Search, Filter, Mail, RefreshCw, FileText } from 'lucide-react';
 import { Button } from '../components/Button/Button';
 import { Table } from '../components/Table/Table';
 import { Badge } from '../components/Badge/Badge';
 import { Modal } from '../components/Modal/Modal';
 import './Invoices.css';
-
 import { EmptyState } from '../components/EmptyState/EmptyState';
-import { FileText } from 'lucide-react';
 import { showToast } from '../components/Toast/Toast';
 
 export const Invoices = () => {
@@ -21,6 +19,7 @@ export const Invoices = () => {
   const [dragActive, setDragActive] = useState(false);
   const [file, setFile] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [isSyncingEmail, setIsSyncingEmail] = useState(false);
 
   const fetchInvoices = async () => {
     try {
@@ -32,7 +31,6 @@ export const Invoices = () => {
       });
       if (!res.ok) {
         if (res.status === 404) {
-          // Route doesn't exist yet, default to empty array
           setInvoices([]);
           return;
         }
@@ -51,6 +49,28 @@ export const Invoices = () => {
   React.useEffect(() => {
     fetchInvoices();
   }, []);
+
+  const handleSyncEmail = async () => {
+    setIsSyncingEmail(true);
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch('http://localhost:8000/api/inbox/sync-email', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const data = await res.json();
+      if (data.count > 0) {
+        showToast('success', 'Email Intake Synced', `${data.count} new invoice(s) ingested from inbound email feed.`);
+      } else {
+        showToast('info', 'Email Feed Checked', 'Inbound email intake checked. No new pending attachments in Mailpit.');
+      }
+      await fetchInvoices();
+    } catch (err) {
+      showToast('error', 'Email Sync Failed', err.message);
+    } finally {
+      setIsSyncingEmail(false);
+    }
+  };
 
   const handleDrag = (e) => {
     e.preventDefault();
@@ -99,7 +119,6 @@ export const Invoices = () => {
       
       if (!res.ok) throw new Error('Upload failed');
       
-      
       closeUploadModal();
       showToast('success', 'Invoice Uploaded', `${file.name} is being processed by AI.`);
       fetchInvoices();
@@ -132,7 +151,33 @@ export const Invoices = () => {
 
   const columns = [
     { header: 'Invoice ID', accessor: 'id' },
-    { header: 'Supplier', accessor: 'supplier' },
+    { 
+      header: 'Supplier', 
+      render: (row) => (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <span>{row.supplier}</span>
+          {row.source === 'email' && (
+            <span 
+              title={`Inbound email intake from ${row.senderEmail || 'vendor'}`} 
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '3px',
+                fontSize: '0.7rem',
+                backgroundColor: '#eff6ff',
+                color: '#2563eb',
+                padding: '1px 6px',
+                borderRadius: '4px',
+                border: '1px solid #bfdbfe',
+                fontWeight: 600
+              }}
+            >
+              <Mail size={11} /> Emailed
+            </span>
+          )}
+        </div>
+      )
+    },
     { header: 'Date', accessor: 'date' },
     { header: 'Amount', accessor: 'amount' },
     { 
@@ -157,10 +202,16 @@ export const Invoices = () => {
           <h1 className="page-title">Invoices</h1>
           <p className="page-subtitle">Manage and review your accounts payable</p>
         </div>
-        <Button onClick={() => setIsUploadOpen(true)}>
-          <Upload size={18} style={{ marginRight: '0.5rem' }} />
-          Upload Invoice
-        </Button>
+        <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+          <Button variant="secondary" onClick={handleSyncEmail} disabled={isSyncingEmail}>
+            <RefreshCw size={16} style={{ marginRight: '0.4rem', animation: isSyncingEmail ? 'spin 1s linear infinite' : 'none' }} />
+            {isSyncingEmail ? 'Checking Email...' : 'Sync Inbound Email'}
+          </Button>
+          <Button onClick={() => setIsUploadOpen(true)}>
+            <Upload size={18} style={{ marginRight: '0.5rem' }} />
+            Upload Invoice
+          </Button>
+        </div>
       </header>
 
       <div className="table-controls">
@@ -174,10 +225,12 @@ export const Invoices = () => {
             className="search-input"
           />
         </div>
-        <Button variant="secondary" className="filter-btn">
-          <Filter size={18} style={{ marginRight: '0.5rem' }} />
-          Filters
-        </Button>
+        <div className="filter-actions">
+          <Button variant="secondary">
+            <Filter size={18} style={{ marginRight: '0.5rem' }} />
+            Filter
+          </Button>
+        </div>
       </div>
 
       <div className="invoices-content">
@@ -191,8 +244,13 @@ export const Invoices = () => {
           <EmptyState 
             icon={FileText}
             title="No Invoices Found"
-            description="You don't have any invoices yet. Upload your first invoice to get started."
-            action={<Button onClick={() => setIsUploadOpen(true)}>Upload Invoice Now</Button>}
+            description="You don't have any invoices yet. Upload an invoice or sync inbound emails to get started."
+            action={
+              <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem' }}>
+                <Button onClick={() => setIsUploadOpen(true)}>Upload Invoice Now</Button>
+                <Button variant="secondary" onClick={handleSyncEmail}>Sync Inbound Email</Button>
+              </div>
+            }
           />
         ) : (
           <Table 

@@ -117,7 +117,7 @@ router.post('/:id/follow-up', authenticateToken, async (req, res) => {
 });
 
 // PUT: Mark a payment as completed
-router.put('/:id/complete', authenticateToken, async (req, res) => {
+router.put('/:id/complete', authenticateToken, authenticateToken.requireManagerOrAdmin, async (req, res) => {
   try {
     const companyId = req.user.company_id;
     const payment = await Payment.findOneAndUpdate(

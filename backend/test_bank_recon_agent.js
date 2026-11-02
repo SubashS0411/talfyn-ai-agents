@@ -25,7 +25,7 @@ async function runTests() {
       name: 'BankReconTestCorp',
       companyIdString: 'BANKRECON-TEST-' + Date.now(),
       industry: 'Technology',
-      currency: 'USD'
+      currency: 'INR'
     });
   }
   const companyId = company._id;

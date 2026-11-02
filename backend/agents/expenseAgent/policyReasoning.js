@@ -38,7 +38,7 @@ const BORDERLINE_BAND_PCT  = 0.10;   // ±10% of a detected limit = borderline �
  * @returns {number|null}
  */
 function extractLimitFromPolicy(policyText) {
-  // Matches: ₹5,000 / Rs.5000 / 5000 INR / $500 etc.
+  // Matches: ₹5,000 / Rs.5000 / 5000 INR etc.
   const match = policyText.match(/(?:₹|rs\.?|inr|\$)\s*([\d,]+)/i);
   if (match) return parseFloat(match[1].replace(/,/g, ''));
   // Plain number followed by "limit" / "cap" / "maximum"

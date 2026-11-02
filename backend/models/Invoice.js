@@ -9,7 +9,19 @@ const invoiceSchema = new mongoose.Schema({
   uploadedBy: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
-    required: true
+    required: false
+  },
+  source: {
+    type: String,
+    enum: ['upload', 'email', 'n8n', 'api'],
+    default: 'upload'
+  },
+  emailMetadata: {
+    from: String,
+    to: String,
+    subject: String,
+    messageId: String,
+    receivedAt: Date
   },
   fileName: {
     type: String,

@@ -26,9 +26,9 @@ A rigorous end-to-end verification of backend services, agents, frontend builds,
 | :--- | :--- | :---: | :---: | :--- |
 | **Agent 1: Invoice Processing** | `test_invoice_agent_mock.js` | 6/6 | **PASS (100%)** | Clean PO matching, OCR low-confidence escalation (<50%), PO conflict handling, rule-based field verification, vendor normalization, audit logging. |
 | **Agent 2: Expense Management** | `test_expense_agent_mock.js` | 6/6 | **PASS (100%)** | Policy compliance auto-approval, policy violation auto-rejection (alcohol/caps), missing high-value receipt escalation, borderline threshold routing, unconditional ₹50,000 threshold check. |
-| **Agent 3: Bank Reconciliation** | `test_bank_recon_agent_mock.js` | 6/6 | **PASS (100%)** | Reference number exact matching, payment matching, expense reimbursement matching, split payment detection, duplicate settled reference contradiction detection, materiality threshold ($5k+) escalation. |
+| **Agent 3: Bank Reconciliation** | `test_bank_recon_agent_mock.js` | 6/6 | **PASS (100%)** | Reference number exact matching, payment matching, expense reimbursement matching, split payment detection, duplicate settled reference contradiction detection, materiality threshold (₹5,000+) escalation. |
 | **Agent 4: Payment Follow-up** | `test_payment_agent_mock.js` | 7/7 | **PASS (100%)** | Progressive tone adaptation (polite $\rightarrow$ firm $\rightarrow$ urgent), retry counter tracking, dispute detection escalation, max follow-up threshold escalation to manager. |
-| **Agent 5: Fraud Investigation** | `test_fraud_agent_mock.js` | 6/6 | **PASS (100%)** | Benign transaction clearance, structuring detection ($4,950 just below $5k), typosquatting vendor detection (e.g., *Micr0s0ft*), actionable evidence synthesis, zero-auto-resolution safety policy. |
+| **Agent 5: Fraud Investigation** | `test_fraud_agent_mock.js` | 6/6 | **PASS (100%)** | Benign transaction clearance, structuring detection (₹4,950 just below ₹5,000), typosquatting vendor detection (e.g., *Micr0s0ft*), actionable evidence synthesis, zero-auto-resolution safety policy. |
 | **Agent 6: Financial Reporting** | `test_reporting_agent_mock.js` | 6/6 | **PASS (100%)** | Multi-source metric aggregation (AP + AR + Expenses + Bank), executive summary synthesis, clean report publishing, data inconsistency detection, discrepancy flagging & escalation. |
 | **Central Orchestrator** | `test_orchestrator_mock.js` | Passing | **PASS (100%)** | Dynamic sequential chaining (e.g., Bank Recon mismatch automatically triggers Fraud Agent), task graph tracking, approval escalation manager. |
 
@@ -90,7 +90,7 @@ Built for multi-tenant platform administrators and system operators:
 * **Agent Fleet Control (`/admin/agents`):** Real-time monitoring and tuning of the 6 autonomous agents.
 * **Global AI Activity Feed (`/admin/ai-activity`):** Real-time log of agent tasks, confidence scores, execution latency, and finding summaries.
 * **Platform Knowledge Base (`/admin/knowledge`):** Global policy repository with indexing status and document distribution across companies.
-* **System Integrations (`/admin/integrations`):** Connectors for external accounting packages (QuickBooks, Xero), ERP systems (SAP, NetSuite), and bank feeds.
+* **System Integrations (`/admin/integrations`):** *[Future Work / Roadmap]* Directory of third-party accounting packages (QuickBooks, Xero) and ERP systems (SAP, NetSuite) planned for future direct GL synchronization. Active platform reconciliation operates natively via direct multi-format statement ingestion (CSV/JSON) and autonomous 3-way matching.
 * **Plans & Quotas (`/admin/plans`, `/admin/usage`):** Subscription tier management with seat and volume tracking.
 * **System Health Monitor (`/admin/system-health`):** Heartbeat and resource statistics across Node.js, FastAPI, Redis, Neo4j, and Ollama.
 * **System Audit Logs (`/admin/audit-logs`):** Platform-level immutable log of all administrative actions.
@@ -121,7 +121,7 @@ The day-to-day operational center for CFOs, controllers, finance managers, and e
 * **Dual-Column Interface:** Unmatched bank transactions on the left; ledger candidate entries on the right.
 * **TF-IDF + Cosine Matching:** Automatically correlates unstructured transaction descriptions with ledger records.
 * **Split Payment & Batch Recognition:** Identifies when multiple invoices combine to match a single bank wire.
-* **Materiality Escalation:** Automatically escalates unexplained transactions over \$5,000 to senior managers for sign-off.
+* **Materiality Escalation:** Automatically escalates unexplained transactions over ₹5,000 to senior managers for sign-off.
 
 #### 5. Accounts Receivable & Payment Agent (`/payments`)
 * **Payment Pipeline:** Real-time visibility into Upcoming, Overdue, Disputed, and Completed payments.
@@ -132,7 +132,7 @@ The day-to-day operational center for CFOs, controllers, finance managers, and e
 #### 6. Fraud & Risk Investigation Center (`/fraud-risk`)
 * **Isolation Forest Engine:** Unsupervised anomaly detection on transaction velocity and amount deviations.
 * **Typosquatting & Impersonation Detection:** Flags subtly misspelled vendor names (e.g., *Micr0s0ft*, *Am@zon*).
-* **Structuring Detection:** Identifies transactions intentionally placed right below mandatory reporting caps (e.g., \$4,950).
+* **Structuring Detection:** Identifies transactions intentionally placed right below mandatory reporting caps (e.g., ₹4,950).
 * **Evidence Synthesis:** Generates human-readable investigation briefs with specific recommendations.
 
 #### 7. Financial Reporting (`/reports`)
@@ -160,7 +160,7 @@ The day-to-day operational center for CFOs, controllers, finance managers, and e
 | Component | Technology | Purpose | Safety Boundary |
 | :--- | :--- | :--- | :--- |
 | **OCR Extraction** | PyTesseract / PyPDF2 / pdfplumber | Converts scanned receipts and PDFs into raw text. | Low confidence (<50%) triggers mandatory human review. |
-| **Policy Classification** | Scikit-Learn Linear SVM | Categorizes claims and evaluates monetary policy limits. | Hard threshold rules override classifier if amount exceeds \$50,000. |
+| **Policy Classification** | Scikit-Learn Linear SVM | Categorizes claims and evaluates monetary policy limits. | Hard threshold rules override classifier if amount exceeds ₹50,000. |
 | **Anomaly & Fraud** | Scikit-Learn Isolation Forest | Scores deviation against historical baseline. | Fraud alerts never auto-resolve; always require human review. |
 | **Reconciliation** | TF-IDF + Cosine Similarity | Measures textual and contextual proximity between bank logs and ledger entries. | Match threshold set to $\ge$ 70%; below threshold requires human pairing. |
 | **Explanatory LLM** | Qwen3 (4B) via Ollama | Synthesizes natural-language explanations, executive summaries, and JSON formatting. | **Read-only / Explanatory:** LLM output cannot override ML decision flags. |

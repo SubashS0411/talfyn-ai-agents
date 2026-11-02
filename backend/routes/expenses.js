@@ -127,7 +127,7 @@ router.get('/:id', authenticateToken, async (req, res) => {
 });
 
 // PUT: Approve an expense
-router.put('/:id/approve', authenticateToken, async (req, res) => {
+router.put('/:id/approve', authenticateToken, authenticateToken.requireManagerOrAdmin, async (req, res) => {
   try {
     const expense = await Expense.findOneAndUpdate(
       { _id: req.params.id, companyId: req.user.company_id },
@@ -144,7 +144,7 @@ router.put('/:id/approve', authenticateToken, async (req, res) => {
 });
 
 // PUT: Reject an expense
-router.put('/:id/reject', authenticateToken, async (req, res) => {
+router.put('/:id/reject', authenticateToken, authenticateToken.requireManagerOrAdmin, async (req, res) => {
   try {
     const expense = await Expense.findOneAndUpdate(
       { _id: req.params.id, companyId: req.user.company_id },

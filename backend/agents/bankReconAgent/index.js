@@ -18,7 +18,7 @@
  *      uncovered a valid explanation (e.g. split payment, vendor alias).
  *   3. escalate: Escalated to human review queue via Approval model when:
  *      - Relational traversal uncovers contradictory records.
- *      - Transaction is above MATERIALITY_THRESHOLD ($5,000 / ₹5,000) with no explanation.
+ *      - Transaction is above MATERIALITY_THRESHOLD (₹5,000) with no explanation.
  *      - Pipeline error occurs.
  */
 
