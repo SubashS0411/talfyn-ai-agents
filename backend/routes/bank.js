@@ -288,4 +288,27 @@ router.delete('/transactions/:id', authenticateToken, async (req, res) => {
   }
 });
 
+
+// PUT: Reconcile / match transaction
+router.put('/transactions/:id/reconcile', authenticateToken, async (req, res) => {
+  try {
+    const companyId = req.user.company_id;
+    const { id } = req.params;
+    const txn = await BankTransaction.findOneAndUpdate(
+      { _id: id, companyId },
+      {
+        status: 'matched',
+        aiMatchConfidence: 1.0,
+        aiMatchExplanation: req.body && req.body.explanation ? req.body.explanation : 'Reconciled and matched to ledger by Finance Manager.'
+      },
+      { returnDocument: 'after' }
+    );
+    if (!txn) return res.status(404).json({ error: 'Transaction not found' });
+    res.json({ message: 'Transaction reconciled successfully', transaction: txn });
+  } catch (err) {
+    console.error('[bank] reconcile error:', err);
+    res.status(500).json({ error: 'Failed to reconcile transaction' });
+  }
+});
+
 module.exports = router;

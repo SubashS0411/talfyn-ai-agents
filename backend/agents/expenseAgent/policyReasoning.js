@@ -170,7 +170,15 @@ Respond with ONLY a valid JSON object, no markdown fences:
         ? 'escalate'
         : 'approve';
 
-  const decision    = parsed?.decision    || fallbackDecision;
+  let decision = parsed?.decision || fallbackDecision;
+
+  // Financial Safety Guard: Deterministic policy limits & borderline flags take precedence over LLM
+  if (preFindings.some(f => f.startsWith('Borderline'))) {
+    decision = 'escalate';
+  } else if (preFindings.some(f => f.startsWith('Exceeds') || f.includes('high-value'))) {
+    decision = expense.amount >= HIGH_VALUE_THRESHOLD ? 'escalate' : 'reject';
+  }
+
   const confidence  = typeof parsed?.confidence === 'number'
                         ? Math.min(1, Math.max(0, parsed.confidence))
                         : (parsed ? 0.6 : 0.4);

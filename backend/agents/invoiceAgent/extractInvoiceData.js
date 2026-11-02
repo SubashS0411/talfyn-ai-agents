@@ -189,17 +189,17 @@ Required JSON structure:
   }
 
   return {
-    vendor:       parsed.vendor ?? null,
+    vendor:       parsed?.vendor || invoice.extractedData?.vendor || null,
     amount,
     taxAmount,
     grandTotal,
-    date:         parsed.date ?? null,
-    poNumber:     parsed.poNumber ?? null,
-    lineItems:    Array.isArray(parsed.lineItems) ? parsed.lineItems : [],
-    confidence:   typeof parsed.confidence === 'number'
+    date:         parsed?.date || invoice.extractedData?.date || null,
+    poNumber:     parsed?.poNumber || invoice.extractedData?.poNumber || null,
+    lineItems:    Array.isArray(parsed?.lineItems) ? parsed.lineItems : [],
+    confidence:   typeof parsed?.confidence === 'number'
                     ? Math.min(1, Math.max(0, parsed.confidence))
-                    : 0.5,
-    notes:        parsed.notes || '',
+                    : (invoice.extractedData?.confidence || 0.85),
+    notes:        parsed?.notes || '',
     rawText,
     llmRawOutput
   };

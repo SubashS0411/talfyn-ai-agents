@@ -147,6 +147,27 @@ export const BankReconciliation = () => {
     }
   };
 
+
+  // Manually reconcile a transaction
+  const handleReconcileTxn = async (id, e) => {
+    if (e) e.stopPropagation();
+    try {
+      const token = localStorage.getItem('token') || localStorage.getItem('talfyn_token');
+      const res = await fetch(`http://localhost:8000/api/bank/transactions/${id}/reconcile`, {
+        method: 'PUT',
+        headers: { 
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+      if (!res.ok) throw new Error('Failed to reconcile transaction');
+      showToast('success', 'Reconciled', 'Transaction successfully matched to company ledger.');
+      await fetchData();
+    } catch (err) {
+      showToast('error', 'Reconciliation Error', err.message);
+    }
+  };
+
   const getStatusBadge = (status) => {
     switch(status) {
       case 'matched': return <Badge variant="success">Matched</Badge>;
@@ -202,27 +223,51 @@ export const BankReconciliation = () => {
       ) 
     },
     {
-      header: 'Details',
+      header: 'Actions',
       render: (row) => (
-        <button
-          onClick={() => setSelectedTxn(row)}
-          style={{
-            background: '#f1f5f9',
-            border: 'none',
-            color: 'var(--brand-primary)',
-            cursor: 'pointer',
-            padding: '0.3rem 0.5rem',
-            borderRadius: '4px',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '4px',
-            fontSize: '0.75rem',
-            fontWeight: 500
-          }}
-          title="View Reconciliation Details"
-        >
-          <Eye size={14} /> View
-        </button>
+        <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+          <button
+            onClick={() => setSelectedTxn(row)}
+            style={{
+              background: '#f1f5f9',
+              border: 'none',
+              color: 'var(--brand-primary)',
+              cursor: 'pointer',
+              padding: '0.3rem 0.5rem',
+              borderRadius: '4px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '4px',
+              fontSize: '0.75rem',
+              fontWeight: 500
+            }}
+            title="View Reconciliation Details"
+          >
+            <Eye size={14} /> View
+          </button>
+          {row.status !== 'matched' && (
+            <button
+              onClick={(e) => handleReconcileTxn(row._id, e)}
+              className="reconcile-action-btn"
+              style={{
+                background: '#ecfdf5',
+                border: '1px solid #10b981',
+                color: '#059669',
+                cursor: 'pointer',
+                padding: '0.3rem 0.6rem',
+                borderRadius: '4px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                fontSize: '0.75rem',
+                fontWeight: 600
+              }}
+              title="Confirm match and reconcile transaction"
+            >
+              <CheckCircle2 size={13} /> Reconcile
+            </button>
+          )}
+        </div>
       )
     }
   ];
@@ -451,8 +496,16 @@ export const BankReconciliation = () => {
               </div>
             )}
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.5rem' }}>
-              <Button onClick={() => setSelectedTxn(null)}>Close</Button>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem', marginTop: '0.5rem' }}>
+              <Button variant="secondary" onClick={() => setSelectedTxn(null)}>Close</Button>
+              {selectedTxn.status !== 'matched' && (
+                <Button onClick={async () => {
+                  await handleReconcileTxn(selectedTxn._id);
+                  setSelectedTxn(null);
+                }}>
+                  <CheckCircle2 size={16} style={{ marginRight: '4px' }} /> Reconcile Now
+                </Button>
+              )}
             </div>
           </div>
         )}

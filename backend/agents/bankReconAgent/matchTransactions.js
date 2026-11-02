@@ -79,8 +79,21 @@ async function matchTransactions(txn) {
     status: { $in: ['approved', 'needs_review'] }
   }).lean();
 
-  // ── 3. Reference number match (highest confidence) ────────────────────────
-  for (const inv of invoices) {
+  // ── 4. Exclude entities already settled by existing matched bank transactions ─
+  const BankTransaction = require('../../models/BankTransaction');
+  const settledTxns = await BankTransaction.find({
+    companyId,
+    _id: { $ne: txn._id },
+    status: 'matched'
+  }).lean();
+  const settledEntityIds = settledTxns.map(t => t.matchedTo?.entityId).filter(Boolean).map(String);
+
+  const availableInvoices = invoices.filter(inv => !settledEntityIds.includes(String(inv._id)));
+  const availablePayments = payments.filter(pay => !settledEntityIds.includes(String(pay._id)));
+  const availableExpenses = expenses.filter(exp => !settledEntityIds.includes(String(exp._id)));
+
+  // ── 5. Reference number match (highest confidence) ────────────────────────
+  for (const inv of availableInvoices) {
     const refs = [
       inv.extractedData?.poNumber,
       inv.fileName?.replace(/\.[^.]+$/, '')   // filename without extension
@@ -98,8 +111,8 @@ async function matchTransactions(txn) {
     }
   }
 
-  // ── 4. Exact amount + vendor keyword (Invoice) ────────────────────────────
-  for (const inv of invoices) {
+  // ── 6. Exact amount + vendor keyword (Invoice) ────────────────────────────
+  for (const inv of availableInvoices) {
     const vendor = inv.extractedData?.vendor;
     const amount = inv.extractedData?.amount;
     if (!amount) continue;
@@ -119,8 +132,8 @@ async function matchTransactions(txn) {
     }
   }
 
-  // ── 5. Exact amount + vendor keyword (Payment) ────────────────────────────
-  for (const pay of payments) {
+  // ── 7. Exact amount + vendor keyword (Payment) ────────────────────────────
+  for (const pay of availablePayments) {
     if (
       txn.amount === pay.amount &&
       descriptionHitsKeyword(txn.description, [pay.vendor])
@@ -136,8 +149,8 @@ async function matchTransactions(txn) {
     }
   }
 
-  // ── 6. Exact amount + expense category keyword (Expense) ───────────────────
-  for (const exp of expenses) {
+  // ── 8. Exact amount + expense category keyword (Expense) ───────────────────
+  for (const exp of availableExpenses) {
     if (
       txn.amount === exp.amount &&
       (descriptionHitsKeyword(txn.description, [exp.category]) || txn.description.toLowerCase().includes('reimb'))
@@ -153,8 +166,8 @@ async function matchTransactions(txn) {
     }
   }
 
-  // ── 7. Fuzzy amount + date proximity (Invoice) ────────────────────────────
-  for (const inv of invoices) {
+  // ── 9. Fuzzy amount + date proximity (Invoice) ────────────────────────────
+  for (const inv of availableInvoices) {
     const amount = inv.extractedData?.amount;
     const date   = inv.createdAt;
     if (!amount) continue;
@@ -173,8 +186,8 @@ async function matchTransactions(txn) {
     }
   }
 
-  // ── 8. Fuzzy amount + date proximity (Payment) ────────────────────────────
-  for (const pay of payments) {
+  // ── 10. Fuzzy amount + date proximity (Payment) ───────────────────────────
+  for (const pay of availablePayments) {
     if (amountClose(txn.amount, pay.amount) && dayDiff(txn.date, pay.dueDate) <= DATE_PROXIMITY_DAYS) {
       const pctDiff = (Math.abs(txn.amount - pay.amount) / pay.amount * 100).toFixed(1);
       return {
@@ -188,8 +201,8 @@ async function matchTransactions(txn) {
     }
   }
 
-  // ── 9. Fuzzy amount + date proximity (Expense) ────────────────────────────
-  for (const exp of expenses) {
+  // ── 11. Fuzzy amount + date proximity (Expense) ───────────────────────────
+  for (const exp of availableExpenses) {
     if (
       amountClose(txn.amount, exp.amount) &&
       dayDiff(txn.date, exp.date) <= DATE_PROXIMITY_DAYS &&

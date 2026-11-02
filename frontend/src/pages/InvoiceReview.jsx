@@ -93,7 +93,7 @@ export const InvoiceReview = () => {
           </div>
           <div className="viewer-content">
              {/* If it's an image, render img, if PDF render embed/iframe. We'll use a generic object tag which handles both fairly well, or img as fallback. */}
-             {invoice.fileName.toLowerCase().endsWith('.pdf') ? (
+             {((invoice.fileName || invoice.fileUrl || '').toLowerCase().endsWith('.pdf')) ? (
                 <object 
                   data={`http://localhost:8000${invoice.fileUrl}`} 
                   type="application/pdf" 
