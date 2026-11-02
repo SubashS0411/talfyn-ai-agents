@@ -62,7 +62,8 @@ const invoiceSchema = new mongoose.Schema({
     action: String,
     reason: String
   },
-  explanation: String
+  explanation: String,
+  detailedAnalysis: String
 }, { timestamps: true });
 
 module.exports = mongoose.model('Invoice', invoiceSchema);

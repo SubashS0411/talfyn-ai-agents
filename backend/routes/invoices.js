@@ -110,7 +110,48 @@ router.post('/', authenticateToken, upload.single('file'), async (req, res) => {
 
         newInvoice.risk_level = riskResponse.data.risk_level;
         newInvoice.findings = riskResponse.data.findings;
-        newInvoice.explanation = riskResponse.data.explanation;
+
+        // Generate Comprehensive End-to-End Financial Intelligence Analysis via Qwen
+        try {
+          const llmService = require('../services/llmService');
+          const docPrompt = `You are Talfyn AI, an autonomous enterprise financial intelligence assistant.
+Analyze this uploaded financial document in detail. Provide an end-to-end comprehensive financial evaluation covering:
+1. DOCUMENT CLASSIFICATION & PURPOSE: Document type, issuer/seller, recipient/student, and official reference/order numbers.
+2. FINANCIAL & TAX BREAKDOWN: Subtotal/taxable value, itemized fees/taxes (GST/IGST/VAT/service charges), and final grand total.
+3. TRANSACTION LINE ITEMS: Key line items, services, or fee allocations identified in the document text.
+4. RISK, FRAUD & COMPLIANCE EVALUATION: Anomaly evaluation vs spend history, duplicate risk, and regulatory/tax compliance.
+5. AP AUDIT RECOMMENDATION: Clear guidance for Accounts Payable / Finance Manager (Approve / Escalate / Request clarification).
+
+Document Text:
+"""
+${(rawExtractedText || '').slice(0, 3500)}
+"""
+
+Extracted Metadata:
+- Vendor/Payee: ${extractedData.vendor}
+- Reference/Invoice #: ${extractedData.invoiceNumber}
+- Date: ${extractedData.date}
+- Subtotal: ₹${extractedData.subtotal}
+- Tax Amount: ₹${extractedData.taxAmount}
+- Grand Total: ₹${extractedData.grandTotal}
+
+Provide your detailed analysis in clean, professional Markdown with clear section headings, bullet points, and a financial summary table.`;
+
+          const detailedAnalysis = await llmService.generate(docPrompt, {
+            temperature: 0.1,
+            num_predict: 1400
+          });
+
+          if (detailedAnalysis && detailedAnalysis.trim().length > 50) {
+            newInvoice.explanation = detailedAnalysis.trim();
+            newInvoice.detailedAnalysis = detailedAnalysis.trim();
+          } else {
+            newInvoice.explanation = riskResponse.data.explanation;
+          }
+        } catch (llmErr) {
+          console.warn('[invoices] Qwen detailed analysis note:', llmErr.message);
+          newInvoice.explanation = riskResponse.data.explanation;
+        }
 
         await newInvoice.save();
         syncInvoice(newInvoice).catch(e => console.warn('[neo4j] sync invoice note:', e.message));

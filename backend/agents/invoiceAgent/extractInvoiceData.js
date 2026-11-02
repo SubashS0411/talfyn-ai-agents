@@ -126,28 +126,43 @@ Required JSON structure:
   }
 
   // ── 5. Post‑LLM fallback for amount, tax, and grand total detection ────────
-  let amount = typeof parsed.amount === 'number' ? parsed.amount : (invoice.extractedData?.amount ?? null);
-  let taxAmount = typeof parsed.taxAmount === 'number' ? parsed.taxAmount : (invoice.extractedData?.taxAmount ?? null);
-  let grandTotal = typeof parsed.grandTotal === 'number' ? parsed.grandTotal : (invoice.extractedData?.grandTotal ?? amount);
-  let subtotal = typeof parsed.subtotal === 'number' ? parsed.subtotal : (invoice.extractedData?.subtotal ?? null);
+  // If the OCR / extraction pipeline already established a valid positive total, PRESERVE IT!
+  let amount = (typeof invoice.extractedData?.amount === 'number' && invoice.extractedData.amount > 0)
+    ? invoice.extractedData.amount
+    : (typeof parsed.amount === 'number' && parsed.amount > 0 ? parsed.amount : null);
 
-  // Check for dual TOTAL line (e.g. "TOTAL: ₹58.28 ₹382.02" or "TOTAL: ₹58.28₹382.02")
-  const dualTotalMatch = rawText.match(/TOTAL\s*[:\-]?\s*(?:₹|Rs\.?|INR|\$)?\s*([\d,]+\.\d{2})\s*(?:₹|Rs\.?|INR|\$)?\s*([\d,]+\.\d{2})/i);
-  if (dualTotalMatch) {
-    const val1 = parseFloat(dualTotalMatch[1].replace(/,/g, ''));
-    const val2 = parseFloat(dualTotalMatch[2].replace(/,/g, ''));
-    grandTotal = Math.max(val1, val2);
-    amount = grandTotal;
-    taxAmount = Math.min(val1, val2);
-  }
+  let grandTotal = (typeof invoice.extractedData?.grandTotal === 'number' && invoice.extractedData.grandTotal > 0)
+    ? invoice.extractedData.grandTotal
+    : (typeof parsed.grandTotal === 'number' && parsed.grandTotal > 0 ? parsed.grandTotal : amount);
 
-  // Check for explicit "Invoice Value"
-  const invValMatch = rawText.match(/Invoice Value\s*[:\-]?\s*(?:₹|Rs\.?|INR|\$)?\s*([\d,]+\.\d{2})/i);
-  if (invValMatch) {
-    const val = parseFloat(invValMatch[1].replace(/,/g, ''));
-    if (val > (amount || 0)) {
-      grandTotal = val;
-      amount = val;
+  let taxAmount = (typeof invoice.extractedData?.taxAmount === 'number' && invoice.extractedData.taxAmount >= 0)
+    ? invoice.extractedData.taxAmount
+    : (typeof parsed.taxAmount === 'number' ? parsed.taxAmount : null);
+
+  let subtotal = (typeof invoice.extractedData?.subtotal === 'number' && invoice.extractedData.subtotal > 0)
+    ? invoice.extractedData.subtotal
+    : (typeof parsed.subtotal === 'number' ? parsed.subtotal : null);
+
+  // ONLY execute text-scraping fallbacks if amount is still null or 0:
+  if (amount === null || amount === 0) {
+    // Check for dual TOTAL line (e.g. "TOTAL: ₹58.28 ₹382.02" or "TOTAL: ₹58.28₹382.02")
+    const dualTotalMatch = rawText.match(/TOTAL\s*[:\-]?\s*(?:₹|Rs\.?|INR|\$)?\s*([\d,]+\.\d{2})\s*(?:₹|Rs\.?|INR|\$)?\s*([\d,]+\.\d{2})/i);
+    if (dualTotalMatch) {
+      const val1 = parseFloat(dualTotalMatch[1].replace(/,/g, ''));
+      const val2 = parseFloat(dualTotalMatch[2].replace(/,/g, ''));
+      grandTotal = Math.max(val1, val2);
+      amount = grandTotal;
+      taxAmount = Math.min(val1, val2);
+    }
+
+    // Check for explicit "Invoice Value"
+    const invValMatch = rawText.match(/Invoice Value\s*[:\-]?\s*(?:₹|Rs\.?|INR|\$)?\s*([\d,]+\.\d{2})/i);
+    if (invValMatch) {
+      const val = parseFloat(invValMatch[1].replace(/,/g, ''));
+      if (val > (amount || 0)) {
+        grandTotal = val;
+        amount = val;
+      }
     }
   }
 
@@ -208,7 +223,9 @@ Required JSON structure:
 
   return {
     vendor:       parsed?.vendor || invoice.extractedData?.vendor || null,
+    invoiceNumber: parsed?.invoiceNumber || invoice.extractedData?.invoiceNumber || null,
     amount,
+    subtotal,
     taxAmount,
     grandTotal,
     date:         parsed?.date || invoice.extractedData?.date || null,

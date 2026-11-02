@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Settings } from 'lucide-react';
 import { EmptyState } from '../components/EmptyState/EmptyState';
+import { showToast } from '../components/Toast/Toast';
 
 export const AdminSettings = () => {
   const [data, setData] = useState(null);
@@ -12,7 +13,7 @@ export const AdminSettings = () => {
     try {
       setIsLoading(true);
       setError(null);
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('token') || localStorage.getItem('talfyn_token');
       const res = await fetch('http://localhost:8000/api/admin/settings', {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -40,7 +41,7 @@ export const AdminSettings = () => {
   const handleSave = async () => {
     setIsSaving(true);
     try {
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('token') || localStorage.getItem('talfyn_token');
       const res = await fetch('http://localhost:8000/api/admin/settings', {
         method: 'PUT',
         headers: {
@@ -50,10 +51,10 @@ export const AdminSettings = () => {
         body: JSON.stringify(data)
       });
       if (!res.ok) throw new Error('Failed to save settings');
-      const result = await res.json();
-      alert('Settings saved successfully!');
+      await res.json();
+      showToast('success', 'Settings Saved', 'Platform settings successfully updated.');
     } catch (err) {
-      alert('Failed to save settings: ' + err.message);
+      showToast('error', 'Save Failed', err.message);
     } finally {
       setIsSaving(false);
     }

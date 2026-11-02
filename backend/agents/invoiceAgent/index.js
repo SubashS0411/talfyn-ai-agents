@@ -171,7 +171,8 @@ async function runInvoiceAgent(invoiceId, options = {}) {
     grandTotal:    extracted.grandTotal    ?? invoice.extractedData?.grandTotal,
     date:          extracted.date          ? new Date(extracted.date) : invoice.extractedData?.date,
     poNumber:      extracted.poNumber      || invoice.extractedData?.poNumber,
-    confidence:    extracted.confidence
+    confidence:    extracted.confidence,
+    rawText:       invoice.extractedData?.rawText || extracted.rawText
   };
 
   // ── STEP 3: LOW CONFIDENCE ESCALATION ────────────────────────────────────────

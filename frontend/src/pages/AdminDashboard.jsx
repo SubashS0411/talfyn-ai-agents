@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Building2, Users, FileText, AlertCircle, Bot, Activity, Cpu, CheckCircle2, ArrowRight } from 'lucide-react';
 import { Badge } from '../components/Badge/Badge';
 import { Button } from '../components/Button/Button';
@@ -15,6 +16,7 @@ const AdminStatCard = ({ title, value, icon, color }) => (
 );
 
 export const AdminDashboard = () => {
+  const navigate = useNavigate();
   const [stats, setStats] = useState(null);
   const [agents, setAgents] = useState([]);
   const [recentActivity, setRecentActivity] = useState([]);
@@ -104,7 +106,7 @@ export const AdminDashboard = () => {
             <Bot size={22} color="var(--brand-primary)" />
             AI Agent Fleet Status
           </h2>
-          <Button variant="ghost" onClick={() => window.location.href = '/admin/agents'}>
+          <Button variant="ghost" onClick={() => navigate('/admin/agents')}>
             View All Agents <ArrowRight size={16} style={{ marginLeft: '0.25rem' }} />
           </Button>
         </div>
@@ -137,7 +139,7 @@ export const AdminDashboard = () => {
               <Activity size={20} color="var(--brand-primary)" />
               Recent AI Activity Feed
             </h2>
-            <Button variant="ghost" onClick={() => window.location.href = '/admin/ai-activity'}>
+            <Button variant="ghost" onClick={() => navigate('/admin/ai-activity')}>
               Full Log
             </Button>
           </div>
