@@ -50,6 +50,9 @@ test.describe('Flow 3: Human-in-the-Loop Approvals Workflow', () => {
     const toast = page.locator('.toast, .toast-container');
     await expect(toast.first()).toBeVisible({ timeout: 8000 });
 
+    // Wait for modal to fully close
+    await expect(page.locator('.modal-content')).not.toBeVisible({ timeout: 10000 });
+
     // Switch to "Approved" tab and verify the approved item appears there
     const approvedTab = page.locator('button:has-text("Approved")').first();
     await approvedTab.click();

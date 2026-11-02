@@ -53,9 +53,9 @@ const requireRole = (...allowedRoles) => (req, res, next) => {
 
 // Convenience helpers
 authenticateToken.requireRole = requireRole;
-authenticateToken.requireManagerOrAdmin = requireRole('Super Admin', 'Admin', 'Finance Manager', 'Manager');
-authenticateToken.requireAdmin = requireRole('Super Admin', 'Admin');
-authenticateToken.requireFinance = requireRole('Super Admin', 'Admin', 'Finance Manager');
+authenticateToken.requireManagerOrAdmin = requireRole('Super Admin', 'Admin', 'Company Admin', 'company_admin', 'Finance Manager', 'Manager');
+authenticateToken.requireAdmin = requireRole('Super Admin', 'Admin', 'Company Admin', 'company_admin');
+authenticateToken.requireFinance = requireRole('Super Admin', 'Admin', 'Company Admin', 'company_admin', 'Finance Manager');
 
 module.exports = authenticateToken;
 module.exports.authenticateToken = authenticateToken;
