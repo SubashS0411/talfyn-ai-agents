@@ -20,6 +20,7 @@ MONTH_MAP = {
     'july': 7, 'august': 8, 'september': 9, 'october': 10, 'november': 11, 'december': 12
 }
 
+
 def find_tesseract_cmd():
     """Locate tesseract binary across system PATH and standard Windows install locations."""
     cmd = shutil.which("tesseract")
@@ -34,6 +35,7 @@ def find_tesseract_cmd():
         if os.path.exists(p):
             return p
     return None
+
 
 def extract_text_from_image(file_bytes: bytes) -> str:
     """
@@ -91,44 +93,79 @@ def extract_text_from_image(file_bytes: bytes) -> str:
     return "Unsupported file format or OCR not installed."
 
 
-def extract_invoice_data(file_bytes: bytes, filename: str):
+def extract_date_from_text(text: str) -> str:
     """
-    Extracts real text from PDFs using PyPDF2, and images using Tesseract OCR.
-    Extracts vendor, invoice number, invoice date, subtotal, tax amount, and total amount.
-    Supports both traditional enterprise B2B tax invoices and payment/UPI app screenshots.
+    Extracts invoice or payment transaction date with strict format and year bounds (1990-2099).
+    Prioritizes explicit 'Invoice Date' / 'Order Date' / 'Dated' before general textual months.
     """
-    extracted_text = ""
-    filename_lower = filename.lower()
-    
-    try:
-        if filename_lower.endswith('.pdf'):
-            pdf_reader = PyPDF2.PdfReader(io.BytesIO(file_bytes))
-            for page in pdf_reader.pages:
-                extracted_text += page.extract_text() + "\n"
-        elif filename_lower.endswith(('.png', '.jpg', '.jpeg', '.webp', '.bmp', '.tiff')):
-            extracted_text = extract_text_from_image(file_bytes)
-        else:
-            extracted_text = "Unsupported file format or OCR not installed."
-    except Exception as e:
-        extracted_text = f"Failed to extract text: {str(e)}"
+    # Priority 1: Explicit Invoice Date
+    inv_date = re.search(r'Invoice Date\s*[:\-]?\s*(\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}[./-]\d{1,2}[./-]\d{1,2})', text, re.IGNORECASE)
+    if inv_date:
+        raw_date = inv_date.group(1).strip()
+        d_parts = re.split(r'[./-]', raw_date)
+        if len(d_parts) == 3:
+            if len(d_parts[2]) == 4:
+                y = int(d_parts[2])
+                if 1990 <= y <= 2099:
+                    return f"{y:04d}-{int(d_parts[1]):02d}-{int(d_parts[0]):02d}"
+            elif len(d_parts[0]) == 4:
+                y = int(d_parts[0])
+                if 1990 <= y <= 2099:
+                    return f"{y:04d}-{int(d_parts[1]):02d}-{int(d_parts[2]):02d}"
 
-    if not extracted_text.strip():
-        extracted_text = "No text could be extracted from the document."
+    # Priority 2: Generic Order Date / Date / Dated
+    date_match = re.search(r'(?:Order Date|Date|Dated)\s*[:\-]?\s*(\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}[./-]\d{1,2}[./-]\d{1,2})', text, re.IGNORECASE)
+    if date_match:
+        raw_date = date_match.group(1).strip()
+        d_parts = re.split(r'[./-]', raw_date)
+        if len(d_parts) == 3:
+            if len(d_parts[2]) == 4:
+                y = int(d_parts[2])
+                if 1990 <= y <= 2099:
+                    return f"{y:04d}-{int(d_parts[1]):02d}-{int(d_parts[0]):02d}"
+            elif len(d_parts[0]) == 4:
+                y = int(d_parts[0])
+                if 1990 <= y <= 2099:
+                    return f"{y:04d}-{int(d_parts[1]):02d}-{int(d_parts[2]):02d}"
 
-    # ---------------------------------------------------------------------------
-    # 0. Text Normalization
-    # ---------------------------------------------------------------------------
+    # Priority 3: Textual month format e.g. "15 Oct 2026" or "15-Oct-2026"
+    text_date = re.search(r'(\d{1,2})\s*([A-Za-z]{3,9})[,\s\-]+(\d{4})', text)
+    if text_date:
+        m_str = text_date.group(2).lower()
+        if m_str in MONTH_MAP or m_str[:3] in MONTH_MAP:
+            y = int(text_date.group(3))
+            if 1990 <= y <= 2099:
+                d = int(text_date.group(1))
+                m = MONTH_MAP.get(m_str, MONTH_MAP.get(m_str[:3], 1))
+                return f"{y:04d}-{m:02d}-{d:02d}"
+
+    # Priority 4: Month first format e.g. "Oct 15, 2026"
+    month_first = re.search(r'([A-Za-z]{3,9})\s*(\d{1,2})[,\s\-]+(\d{4})', text)
+    if month_first:
+        m_str = month_first.group(1).lower()
+        if m_str in MONTH_MAP or m_str[:3] in MONTH_MAP:
+            y = int(month_first.group(3))
+            if 1990 <= y <= 2099:
+                d = int(month_first.group(2))
+                m = MONTH_MAP.get(m_str, MONTH_MAP.get(m_str[:3], 1))
+                return f"{y:04d}-{m:02d}-{d:02d}"
+
+    return datetime.date.today().isoformat()
+
+
+def parse_page_text(text: str) -> dict:
+    """
+    Parses a single invoice page or receipt image text to extract:
+    vendor, invoice_number, subtotal, tax_amount, and total_amount.
+    """
     # Replace common OCR misrecognitions of Indian Rupee symbol (e.g. '%8,850', '*8,850', '?8,850')
-    normalized_text = re.sub(r'[%*?¥]\s*([\d,]+(?:\.\d{1,2})?)', r'₹\1', extracted_text)
+    normalized_text = re.sub(r'[%*?¥]\s*([\d,]+(?:\.\d{1,2})?)', r'₹\1', text)
 
-    # ---------------------------------------------------------------------------
-    # 1. Total Amount / Grand Total Extraction
-    # ---------------------------------------------------------------------------
     total_amount = 0.0
     tax_amount = 0.0
     subtotal = 0.0
 
-    # Pattern A: Dual TOTAL line (Standard GST invoice, e.g. "TOTAL: ₹58.28 ₹382.02")
+    # Pattern A: Dual TOTAL line (Standard GST invoice, e.g. "TOTAL: ₹0.70 ₹4.59" or "TOTAL: ₹28.84₹189.00")
     dual_total_match = re.search(r'TOTAL\s*[:\-]?\s*(?:₹|Rs\.?|INR|\$)?\s*([\d,]+\.\d{2})\s*(?:₹|Rs\.?|INR|\$)?\s*([\d,]+\.\d{2})', normalized_text, re.IGNORECASE)
     if dual_total_match:
         val1 = float(dual_total_match.group(1).replace(',', ''))
@@ -137,11 +174,12 @@ def extract_invoice_data(file_bytes: bytes, filename: str):
         tax_amount = min(val1, val2)
 
     # Pattern B: Sum of individual tax lines (CGST, SGST, IGST, etc.)
-    tax_line_matches = re.findall(r'(?:CGST|SGST|IGST)\s*(?:₹|Rs\.?|INR|\$)?\s*([\d,]+\.\d{2})', normalized_text, re.IGNORECASE)
-    if tax_line_matches and tax_amount == 0.0:
-        tax_sum = sum(float(m.replace(',', '')) for m in tax_line_matches)
-        if tax_sum > 0:
-            tax_amount = round(tax_sum, 2)
+    if tax_amount == 0.0:
+        tax_line_matches = re.findall(r'(?:CGST|SGST|IGST)\s*(?:₹|Rs\.?|INR|\$)?\s*([\d,]+\.\d{2})', normalized_text, re.IGNORECASE)
+        if tax_line_matches:
+            tax_sum = sum(float(m.replace(',', '')) for m in tax_line_matches)
+            if tax_sum > 0:
+                tax_amount = round(tax_sum, 2)
 
     # Pattern C: Explicit Tax Amount / Total Tax label
     if tax_amount == 0.0:
@@ -175,12 +213,7 @@ def extract_invoice_data(file_bytes: bytes, filename: str):
     if total_amount == 0.0:
         currency_matches = re.findall(r'(?:₹|Rs\.?|INR|\$)\s*([\d,]+(?:\.\d{1,2})?)', normalized_text, re.IGNORECASE)
         if currency_matches:
-            candidates = []
-            for m in currency_matches:
-                val = float(m.replace(',', ''))
-                # Exclude numbers that represent years or 0
-                if 10.0 <= val < 100000000 and val not in [2024, 2025, 2026, 2027]:
-                    candidates.append(val)
+            candidates = [float(m.replace(',', '')) for m in currency_matches if 10.0 <= float(m.replace(',', '')) < 100000000 and float(m.replace(',', '')) not in [2024, 2025, 2026, 2027]]
             if candidates:
                 total_amount = candidates[0]
 
@@ -195,12 +228,10 @@ def extract_invoice_data(file_bytes: bytes, filename: str):
                     total_amount = val
                     break
 
-    # ---------------------------------------------------------------------------
-    # 2. Vendor / Payee Extraction
-    # ---------------------------------------------------------------------------
+    # Vendor / Payee Extraction
     vendor = "Unknown Vendor"
 
-    # Pattern A: Payment receipt "To: <PAYEE>" or "Paid to <PAYEE>"
+    # Pattern 1: Payment receipt "To: <PAYEE>" or "Paid to <PAYEE>"
     upi_to = re.search(r'(?:^|\n)\s*(?:[‘\'"•@\s]*To|Paid to|Payment to)\s*:\s*([^\r\n]+)', normalized_text, re.IGNORECASE)
     if upi_to:
         cand = upi_to.group(1).strip()
@@ -209,7 +240,7 @@ def extract_invoice_data(file_bytes: bytes, filename: str):
         if len(cand) > 2:
             vendor = cand[:80]
 
-    # Pattern B: Payment receipt title "To <Purpose/Vendor>" e.g. "To Conference Paper publish payment"
+    # Pattern 2: Payment receipt title "To <Purpose/Vendor>" e.g. "To Conference Paper publish payment"
     if vendor == "Unknown Vendor":
         title_to = re.search(r'(?:^|\n)\s*To\s+([^\r\n]+)', normalized_text, re.IGNORECASE)
         if title_to:
@@ -218,7 +249,7 @@ def extract_invoice_data(file_bytes: bytes, filename: str):
             if len(cand) > 3 and not re.search(r'^(payment|verify|order|terms)', cand, re.IGNORECASE):
                 vendor = cand[:80]
 
-    # Pattern C: Standard invoice "Sold By"
+    # Pattern 3: Standard invoice "Sold By"
     if vendor == "Unknown Vendor" or "conference" in vendor.lower():
         sold_by_match = re.search(r'Sold By\s*[:\-]?\s*(?:\r?\n\s*)?([^\n\r]+)', normalized_text, re.IGNORECASE)
         if sold_by_match:
@@ -226,8 +257,10 @@ def extract_invoice_data(file_bytes: bytes, filename: str):
             cand = re.sub(r'[\*\#]', '', cand).strip()
             if len(cand) > 2 and 'amazon seller services' not in cand.lower():
                 vendor = cand[:80]
+            elif len(cand) > 2:
+                vendor = cand[:80]
 
-    # Pattern D: Standard invoice "For <VENDOR>: ... Authorized Signatory"
+    # Pattern 4: Standard invoice "For <VENDOR>: ... Authorized Signatory"
     if vendor == "Unknown Vendor":
         for_match = re.search(r'(?:Page\s*\d+\s*of\s*\d+\s*)?For\s+([A-Za-z0-9\s,&]+?):?\s*(?:\r?\n\s*)?Authorized Signatory', normalized_text, re.IGNORECASE)
         if for_match:
@@ -236,7 +269,7 @@ def extract_invoice_data(file_bytes: bytes, filename: str):
             if len(cand) > 2:
                 vendor = cand[:80]
 
-    # Pattern E: Standard Billed By / Seller / Merchant (EXCLUDE "From" if followed by sender/bank)
+    # Pattern 5: Standard Billed By / Seller / Merchant
     if vendor == "Unknown Vendor":
         alt_match = re.search(r'(?:Billed By|Seller|Vendor|Merchant|Payee|Company)\s*[:\-]?\s*(?:\r?\n\s*)?([A-Za-z0-9\s,&]+)', normalized_text, re.IGNORECASE)
         if alt_match:
@@ -244,7 +277,7 @@ def extract_invoice_data(file_bytes: bytes, filename: str):
             if len(cand) > 2 and 'amazon seller services' not in cand.lower():
                 vendor = cand[:80]
 
-    # Pattern F: Top non-empty header line fallback
+    # Pattern 6: Top header fallback
     if vendor == "Unknown Vendor":
         lines = [l.strip() for l in normalized_text.split('\n') if len(l.strip()) > 3]
         for l in lines[:5]:
@@ -252,16 +285,12 @@ def extract_invoice_data(file_bytes: bytes, filename: str):
                 vendor = l[:60]
                 break
 
-    # ---------------------------------------------------------------------------
-    # 3. Invoice Number / Transaction ID Extraction
-    # ---------------------------------------------------------------------------
+    # Invoice Number / Transaction ID Extraction
     invoice_number = ""
-    # Check UPI / Payment transaction ID
     upi_txn = re.search(r'(?:UPI transaction ID|Google transaction ID|Transaction ID|Txn ID|UTR|Ref No\.?|Reference No\.?)\s*[:\-]?\s*([A-Za-z0-9_\-]+)', normalized_text, re.IGNORECASE)
     if upi_txn:
         invoice_number = upi_txn.group(1).strip()
     else:
-        # Check standard invoice number
         inv_num_match = re.search(r'Invoice Number\s*[:\-]?\s*([A-Za-z0-9\-_/]+)', normalized_text, re.IGNORECASE)
         if inv_num_match:
             invoice_number = inv_num_match.group(1).strip()
@@ -275,49 +304,7 @@ def extract_invoice_data(file_bytes: bytes, filename: str):
         if paper_id:
             invoice_number = paper_id.group(1).strip()
 
-    # ---------------------------------------------------------------------------
-    # 4. Invoice Date Extraction
-    # ---------------------------------------------------------------------------
-    date_str = ""
-    # Textual month format e.g. "15 Oct 2026", "15-Oct-2026"
-    text_date = re.search(r'(\d{1,2})\s*([A-Za-z]{3,9})[,\s\-]+(\d{4})', normalized_text)
-    if text_date:
-        d = int(text_date.group(1))
-        m_str = text_date.group(2).lower()
-        y = int(text_date.group(3))
-        m = MONTH_MAP.get(m_str[:3], 1)
-        date_str = f"{y:04d}-{m:02d}-{d:02d}"
-    else:
-        month_first = re.search(r'([A-Za-z]{3,9})\s*(\d{1,2})[,\s\-]+(\d{4})', normalized_text)
-        if month_first:
-            m_str = month_first.group(1).lower()
-            d = int(month_first.group(2))
-            y = int(month_first.group(3))
-            m = MONTH_MAP.get(m_str[:3], 1)
-            date_str = f"{y:04d}-{m:02d}-{d:02d}"
-
-    if not date_str:
-        # Numeric date format DD/MM/YYYY or YYYY-MM-DD
-        date_match = re.search(r'(?:Invoice Date|Order Date|Date|Dated)\s*[:\-]?\s*(\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}[./-]\d{1,2}[./-]\d{1,2})', normalized_text, re.IGNORECASE)
-        if date_match:
-            raw_date = date_match.group(1).strip()
-            d_parts = re.split(r'[./-]', raw_date)
-            if len(d_parts) == 3:
-                if len(d_parts[2]) == 4:
-                    date_str = f"{d_parts[2]}-{int(d_parts[1]):02d}-{int(d_parts[0]):02d}"
-                elif len(d_parts[0]) == 4:
-                    date_str = f"{d_parts[0]}-{int(d_parts[1]):02d}-{int(d_parts[2]):02d}"
-                else:
-                    date_str = raw_date
-            else:
-                date_str = raw_date
-
-    if not date_str:
-        date_str = datetime.date.today().isoformat()
-
-    # ---------------------------------------------------------------------------
-    # 5. Subtotal & Grand Total Reconciliation
-    # ---------------------------------------------------------------------------
+    # Subtotal & Grand Total Reconciliation
     net_match = re.search(r'(?:Subtotal|Net Amount|Taxable Value|Taxable Amount|Total Taxable Value)\s*[:\-]?\s*(?:₹|Rs\.?|INR|\$)?\s*([\d,]+(?:\.\d{2})?)', normalized_text, re.IGNORECASE)
     if net_match:
         subtotal = float(net_match.group(1).replace(',', ''))
@@ -339,10 +326,143 @@ def extract_invoice_data(file_bytes: bytes, filename: str):
         "tax_amount": round(tax_amount, 2),
         "subtotal": round(subtotal, 2),
         "grand_total": round(total_amount, 2),
-        "date": date_str,
-        "confidence": 0.95,
-        "raw_text_snippet": extracted_text[:4000]
+        "date": extract_date_from_text(normalized_text),
+        "raw_text": normalized_text
     }
+
+
+def parse_multipage_pdf(file_bytes: bytes) -> dict:
+    """
+    Parses a PDF which may be a single multi-page invoice, or a multi-invoice bundle (such
+    as an Amazon India order where separate legal invoices exist per vendor/fee).
+    Aggregates subtotal, tax, and total across sub-invoices when present.
+    """
+    reader = PyPDF2.PdfReader(io.BytesIO(file_bytes))
+    num_pages = len(reader.pages)
+
+    if num_pages == 1:
+        text = reader.pages[0].extract_text() or ""
+        result = parse_page_text(text)
+        result["confidence"] = 0.95
+        result["raw_text_snippet"] = text[:4000]
+        return result
+
+    # Multi-page PDF: parse each page individually
+    pages_results = []
+    for i in range(num_pages):
+        page_text = reader.pages[i].extract_text() or ""
+        pages_results.append(parse_page_text(page_text))
+
+    full_text = '\n'.join(p['raw_text'] for p in pages_results)
+    pages_with_amounts = [p for p in pages_results if p['amount'] > 0]
+
+    # Check if this document contains multiple distinct sub-invoices under one order
+    is_multi_invoice = len(pages_with_amounts) > 1 and len(set(p['amount'] for p in pages_with_amounts)) > 1
+
+    if is_multi_invoice:
+        total_amount = round(sum(p['amount'] for p in pages_with_amounts), 2)
+        tax_amount = round(sum(p['tax_amount'] for p in pages_with_amounts), 2)
+        subtotal = round(sum(p['subtotal'] for p in pages_with_amounts), 2)
+
+        # Look for overarching Order Number
+        order_match = re.search(r'Order Number\s*[:\-]?\s*([A-Za-z0-9\-_/]+)', full_text, re.IGNORECASE)
+        order_num = order_match.group(1).strip() if order_match else ""
+
+        # Primary invoice/order reference
+        inv_numbers = [p['invoice_number'] for p in pages_with_amounts if p['invoice_number']]
+        primary_ref = order_num if order_num else (", ".join(inv_numbers[:3]) if inv_numbers else "")
+
+        # Best vendor representation
+        goods_vendors = [p['vendor'] for p in pages_with_amounts if p['vendor'] != 'Unknown Vendor' and 'seller services' not in p['vendor'].lower()]
+        if 'amazon' in full_text.lower():
+            if goods_vendors:
+                vendor = f"Amazon.in ({goods_vendors[0]})"
+            else:
+                vendor = "Amazon.in"
+        elif goods_vendors:
+            vendor = goods_vendors[0]
+        else:
+            vendor = pages_results[0]['vendor']
+
+        # Date from first invoice page with a valid explicit date
+        best_date = pages_results[0]['date']
+        for p in pages_results:
+            if p['date'] and p['date'] != datetime.date.today().isoformat():
+                best_date = p['date']
+                break
+
+        return {
+            "vendor": vendor,
+            "invoice_number": primary_ref,
+            "amount": total_amount,
+            "total_amount": total_amount,
+            "tax_amount": tax_amount,
+            "subtotal": subtotal,
+            "grand_total": total_amount,
+            "date": best_date,
+            "confidence": 0.95,
+            "raw_text_snippet": full_text[:4000]
+        }
+    else:
+        # Single invoice document spanning multiple pages
+        single_result = parse_page_text(full_text)
+        if single_result['amount'] == 0.0 and pages_with_amounts:
+            single_result['amount'] = pages_with_amounts[-1]['amount']
+            single_result['total_amount'] = pages_with_amounts[-1]['amount']
+            single_result['tax_amount'] = pages_with_amounts[-1]['tax_amount']
+            single_result['subtotal'] = pages_with_amounts[-1]['subtotal']
+            single_result['grand_total'] = pages_with_amounts[-1]['amount']
+
+        single_result['confidence'] = 0.95
+        single_result['raw_text_snippet'] = full_text[:4000]
+        return single_result
+
+
+def extract_invoice_data(file_bytes: bytes, filename: str) -> dict:
+    """
+    Extracts real text from PDFs using PyPDF2, and images using Tesseract OCR.
+    Extracts vendor, invoice number, invoice date, subtotal, tax amount, and total amount.
+    Supports enterprise B2B tax invoices, multi-page invoice bundles, and payment/UPI app screenshots.
+    """
+    filename_lower = filename.lower()
+
+    try:
+        if filename_lower.endswith('.pdf'):
+            return parse_multipage_pdf(file_bytes)
+        elif filename_lower.endswith(('.png', '.jpg', '.jpeg', '.webp', '.bmp', '.tiff')):
+            extracted_text = extract_text_from_image(file_bytes)
+            if not extracted_text.strip():
+                extracted_text = "No text could be extracted from the document."
+            result = parse_page_text(extracted_text)
+            result["confidence"] = 0.95
+            result["raw_text_snippet"] = extracted_text[:4000]
+            return result
+        else:
+            return {
+                "vendor": "Unknown Vendor",
+                "invoice_number": "",
+                "amount": 0.0,
+                "total_amount": 0.0,
+                "tax_amount": 0.0,
+                "subtotal": 0.0,
+                "grand_total": 0.0,
+                "date": datetime.date.today().isoformat(),
+                "confidence": 0.0,
+                "raw_text_snippet": "Unsupported file format."
+            }
+    except Exception as e:
+        return {
+            "vendor": "Unknown Vendor",
+            "invoice_number": "",
+            "amount": 0.0,
+            "total_amount": 0.0,
+            "tax_amount": 0.0,
+            "subtotal": 0.0,
+            "grand_total": 0.0,
+            "date": datetime.date.today().isoformat(),
+            "confidence": 0.0,
+            "raw_text_snippet": f"Failed to extract text: {str(e)}"
+        }
 
 
 # ---------------------------------------------------------------------------
