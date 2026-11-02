@@ -186,6 +186,7 @@ async function ingestInvoiceAttachment({
       if (resultData.ocr_confidence) {
         newInvoice.extractedData.confidence = resultData.ocr_confidence;
       }
+      newInvoice.extractedData.rawText = resultData.raw_text || resultData.raw_text_snippet || '';
 
       // Risk analysis
       try {

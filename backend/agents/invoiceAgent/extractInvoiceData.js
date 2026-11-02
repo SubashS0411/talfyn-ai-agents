@@ -24,40 +24,45 @@ const llmService = require('../../services/llmService');
  * (invoiceAgent/index.js) can catch and escalate.
  */
 async function extractInvoiceData(invoice) {
-  // ── 1. Build raw text from the file path ──────────────────────────────────
-  const absolutePath = path.join(__dirname, '..', '..', invoice.fileUrl);
+  // ── 1. Build raw text from stored OCR text or file path ──────────────────
+  const absolutePath = invoice.fileUrl ? path.join(__dirname, '..', '..', invoice.fileUrl) : null;
   let rawText = '';
 
-  if (fs.existsSync(absolutePath)) {
+  // 1a. If already extracted by OCR / ML pipeline, use it first
+  if (invoice.extractedData?.rawText && invoice.extractedData.rawText.trim().length > 10) {
+    rawText = invoice.extractedData.rawText;
+  }
+
+  // 1b. If not pre-stored, try reading from disk
+  if (!rawText && absolutePath && fs.existsSync(absolutePath)) {
     const ext = path.extname(invoice.fileUrl).toLowerCase();
 
     if (['.txt', '.csv', '.json'].includes(ext)) {
-      // Plain-text formats: read directly
       rawText = fs.readFileSync(absolutePath, 'utf8');
-    } else {
-      // PDF / image: we cannot parse binary here without an external lib.
-      // The Python ML service is responsible for OCR; the Node agent uses
-      // whatever text Mongoose has already stored in invoice.extractedData,
-      // or falls back to a metadata-only prompt.
-      rawText = `[Binary file: ${invoice.fileName}]
-Existing extracted fields from OCR pipeline:
-Vendor: ${invoice.extractedData?.vendor || 'unknown'}
-Amount: ${invoice.extractedData?.amount || 'unknown'}
-Subtotal: ${invoice.extractedData?.subtotal ?? 'unknown'}
-Tax Amount: ${invoice.extractedData?.taxAmount ?? 'unknown'}
-Grand Total: ${invoice.extractedData?.grandTotal || invoice.extractedData?.amount || 'unknown'}
-Date:   ${invoice.extractedData?.date   || 'unknown'}
-PO:     ${invoice.extractedData?.poNumber || 'unknown'}
-OCR confidence: ${invoice.extractedData?.confidence ?? 'unknown'}`;
+    } else if (ext === '.pdf') {
+      try {
+        const { execSync } = require('child_process');
+        const pyCode = `import sys, io, PyPDF2; sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8'); reader = PyPDF2.PdfReader(open(r'''${absolutePath}''', 'rb')); print(''.join(p.extract_text() or '' for p in reader.pages))`;
+        const pdfText = execSync(`python -c "${pyCode}"`, { timeout: 8000, encoding: 'utf8' });
+        if (pdfText && pdfText.trim().length > 10) {
+          rawText = pdfText.trim();
+        }
+      } catch (pdfErr) {
+        // Fall back below
+      }
     }
-  } else {
-    // File not found on disk — use only what Mongoose already has
-    rawText = `[File not on disk: ${invoice.fileName}]
-Pre-stored data:
+  }
+
+  // 1c. Final metadata fallback if text could not be read
+  if (!rawText) {
+    rawText = `[Document: ${invoice.fileName}]
 Vendor: ${invoice.extractedData?.vendor || 'unknown'}
-Amount: ${invoice.extractedData?.amount || 'unknown'}
-Subtotal: ${invoice.extractedData?.subtotal ?? 'unknown'}
-Tax Amount: ${invoice.extractedData?.taxAmount ?? 'unknown'}`;
+Amount: ${invoice.extractedData?.amount || 0}
+Subtotal: ${invoice.extractedData?.subtotal ?? 0}
+Tax Amount: ${invoice.extractedData?.taxAmount ?? 0}
+Grand Total: ${invoice.extractedData?.grandTotal || invoice.extractedData?.amount || 0}
+Date: ${invoice.extractedData?.date || 'unknown'}
+PO: ${invoice.extractedData?.poNumber || 'unknown'}`;
   }
 
   // ── 2. Build the extraction prompt ────────────────────────────────────────
@@ -154,21 +159,34 @@ Required JSON structure:
     }
   }
 
-  // Fallback total detection if still missing
-  if (amount === null) {
-    const amountRegex = /(?:Grand Total|Total Amount|Invoice Value|Total)[^\d$]*([\d,]+\.\d{2})/i;
-    const match = rawText.match(amountRegex);
-    if (match) {
-      amount = parseFloat(match[1].replace(/,/g, ''));
-      grandTotal = amount;
+  // Fallback total detection if still missing or 0
+  if (amount === null || amount === 0) {
+    const amountPatterns = [
+      /(?:Amount\s*\((?:incl|inclusive)[^\)]*\)|Grand Total|Total Amount After Tax|Total Amount|Invoice Total|Net Payable|Amount Payable|Total Invoice Value|Total Payable|Total Value|Total Fee[s]?|Fee[s]? Total|Amount Paid|Paid Amount|Payment Amount|Final Amount|Net Amount|Billed Amount|Gross Amount)\s*[:\-]?\s*(?:Rs\.?|INR|₹|\$|USD)?\s*([\d,]+(?:\.\d{1,2})?)/i,
+      /(?:^|[\r\n\s])Amount\s*[:\-]?\s*(?:Rs\.?|INR|₹|\$|USD)?\s*([\d,]+(?:\.\d{1,2})?)/i,
+      /(?:College Fees|Tuition Fees|Course Fee[s]?|Registration Fee[s]?|Admission Fee[s]?|Mess Fees|Hostel Fees|Transport Fees|Exam Fees?|Academic Fees?)\s*[:\-]?\s*(?:Rs\.?|INR|₹|\$|USD)?\s*([\d,]+(?:\.\d{1,2})?)/i,
+      /(?:Total)\s*[:\-]?\s*(?:Rs\.?|INR|₹|\$|USD)?\s*([\d,]+(?:\.\d{1,2})?)/i
+    ];
+    for (const pat of amountPatterns) {
+      const match = rawText.match(pat);
+      if (match) {
+        const val = parseFloat(match[1].replace(/,/g, ''));
+        if (val > 0 && ![2024, 2025, 2026, 2027].includes(val)) {
+          amount = val;
+          grandTotal = val;
+          break;
+        }
+      }
     }
   }
 
   // Guard: if amount mistakenly caught the tax (amount == taxAmount or amount < taxAmount)
-  if (amount !== null && taxAmount !== null && amount <= taxAmount && grandTotal <= taxAmount) {
-    const allAmounts = [...rawText.matchAll(/(?:₹|\$|Rs\.?|INR)?\s*([\d,]+\.\d{2})/g)]
+  // CRITICAL: Only triggers when tax was actually charged (taxAmount > 0 and amount > 0)
+  if (amount !== null && taxAmount !== null && taxAmount > 0 && amount > 0 && amount <= taxAmount && grandTotal <= taxAmount) {
+    const sanitizedText = rawText.replace(/(?:confidence|OCR confidence|score|threshold)[^\n]*/gi, '');
+    const allAmounts = [...sanitizedText.matchAll(/(?:₹|\$|Rs\.?|INR)?\s*([\d,]+\.\d{2})/g)]
       .map(m => parseFloat(m[1].replace(/,/g, '')))
-      .filter(n => n > taxAmount);
+      .filter(n => n > taxAmount && n > 1.0);
     if (allAmounts.length > 0) {
       amount = Math.max(...allAmounts);
       grandTotal = amount;

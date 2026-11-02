@@ -85,6 +85,7 @@ router.post('/', authenticateToken, upload.single('file'), async (req, res) => {
         }
 
         const vendorName = resultData.llm_extracted?.vendor_name || resultData.vendor_name || resultData.ocr_vendor || 'Vendor Partner';
+        const rawExtractedText = resultData.raw_text || resultData.raw_text_snippet || '';
         const extractedData = {
           vendor: vendorName,
           invoiceNumber: resultData.invoice_number || '',
@@ -94,7 +95,8 @@ router.post('/', authenticateToken, upload.single('file'), async (req, res) => {
           grandTotal: Number(totalAmount.toFixed(2)),
           date: resultData.llm_extracted?.invoice_date || resultData.invoice_date || resultData.ocr_date || new Date(),
           poNumber: resultData.llm_extracted?.po_number || resultData.po_number || resultData.ocr_po_number || '',
-          confidence: resultData.ocr_confidence || 0.95
+          confidence: totalAmount > 0 ? (resultData.ocr_confidence || 0.95) : 0.35,
+          rawText: rawExtractedText
         };
         newInvoice.status = 'needs_review';
         newInvoice.extractedData = extractedData;

@@ -341,6 +341,7 @@ async def process_invoice_with_llm(file: UploadFile = File(...)):
             "ocr_date": ocr_result.get("date", ""),
             "ocr_confidence": ocr_result.get("confidence", 0.0),
             "raw_text_snippet": raw_text[:500],
+            "raw_text": ocr_result.get("raw_text") or raw_text,
             # LLM-enhanced fields (validated, supplementary)
             "llm_extracted": llm_validated,
             # Best available values

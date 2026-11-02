@@ -117,6 +117,31 @@ class TestDeterministicExtraction:
         assert res["invoice_number"] == "INV-9876"
         assert res["date"] == "2026-08-12"
 
+    def test_parse_college_fee_slip(self):
+        receipt_text = (
+            "M.KUMARASAMY COLLEGE OF ENGINEERING Existing Student\n"
+            "PAYMENT SLIP\n"
+            "Generation Date : 22/10/2026 14:30\n"
+            "Registration No : 927623BAD093 Student Name : RUTHUVARSHAN E\n"
+            "College Fees : 65000 Mess Fees : N/A\n"
+            "Email ID : ruthuvarshan18@gmail.com Amount : 65000.00\n"
+            "Amount (incl. service charges) : 65,000.00\n"
+            "Payment Date : 22/10/2026\n"
+            "URN\n"
+            "194949788Status\n"
+            "SuccessMode of Payment\n"
+            "UPI\n"
+        )
+        res = parse_page_text(receipt_text)
+        assert res["amount"] == 65000.00
+        assert res["total_amount"] == 65000.00
+        assert res["subtotal"] == 65000.00
+        assert res["tax_amount"] == 0.0
+        assert res["vendor"] == "M.KUMARASAMY COLLEGE OF ENGINEERING"
+        assert res["invoice_number"] == "194949788"
+        assert res["date"] == "2026-10-22"
+        assert res["confidence"] == 0.95
+
 
 class TestExtractionAPI:
     """Tests for the /api/extract/invoice and /api/extract/invoice/llm endpoints."""

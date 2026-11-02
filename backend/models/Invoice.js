@@ -50,7 +50,8 @@ const invoiceSchema = new mongoose.Schema({
     grandTotal: Number,
     date: Date,
     poNumber: String,
-    confidence: Number
+    confidence: Number,
+    rawText: String
   },
   findings: [{
     title: String,

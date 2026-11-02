@@ -96,10 +96,10 @@ def extract_text_from_image(file_bytes: bytes) -> str:
 def extract_date_from_text(text: str) -> str:
     """
     Extracts invoice or payment transaction date with strict format and year bounds (1990-2099).
-    Prioritizes explicit 'Invoice Date' / 'Order Date' / 'Dated' before general textual months.
+    Prioritizes explicit 'Invoice Date' / 'Payment Date' / 'Order Date' / 'Dated' before general textual months.
     """
-    # Priority 1: Explicit Invoice Date
-    inv_date = re.search(r'Invoice Date\s*[:\-]?\s*(\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}[./-]\d{1,2}[./-]\d{1,2})', text, re.IGNORECASE)
+    # Priority 1: Explicit Invoice or Payment Date
+    inv_date = re.search(r'(?:Invoice Date|Payment Date|Receipt Date|Bill Date|Generation Date|Txn Date|Transaction Date)\s*[:\-]?\s*(\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}[./-]\d{1,2}[./-]\d{1,2})', text, re.IGNORECASE)
     if inv_date:
         raw_date = inv_date.group(1).strip()
         d_parts = re.split(r'[./-]', raw_date)
@@ -113,10 +113,14 @@ def extract_date_from_text(text: str) -> str:
                 if 1990 <= y <= 2099:
                     return f"{y:04d}-{int(d_parts[1]):02d}-{int(d_parts[2]):02d}"
 
-    # Priority 2: Generic Order Date / Date / Dated
-    date_match = re.search(r'(?:Order Date|Date|Dated)\s*[:\-]?\s*(\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}[./-]\d{1,2}[./-]\d{1,2})', text, re.IGNORECASE)
-    if date_match:
-        raw_date = date_match.group(1).strip()
+    # Priority 2: Generic Order Date / Date / Dated (avoid matching DOB / Date of Birth)
+    date_matches = list(re.finditer(r'(?:^|[\r\n\s])(?:Order Date|Date|Dated)\s*[:\-]?\s*(\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}[./-]\d{1,2}[./-]\d{1,2})', text, re.IGNORECASE))
+    for dm in date_matches:
+        start_idx = max(0, dm.start() - 15)
+        prefix = text[start_idx:dm.start()].lower()
+        if 'dob' in prefix or 'birth' in prefix:
+            continue
+        raw_date = dm.group(1).strip()
         d_parts = re.split(r'[./-]', raw_date)
         if len(d_parts) == 3:
             if len(d_parts[2]) == 4:
@@ -195,16 +199,18 @@ def parse_page_text(text: str) -> dict:
             if val > 0:
                 total_amount = val
 
-    # Pattern E: Standard ERP Total / Grand Total patterns
+    # Pattern E: Standard ERP Total / Grand Total patterns & Payment / Receipt Amounts
     if total_amount == 0.0:
         total_patterns = [
-            r'(?:Grand Total|Total Amount After Tax|Total Amount|Invoice Total|Net Payable|Amount Payable|Total Invoice Value|Total Payable|Total Value)\s*[:\-]?\s*(?:Rs\.?|INR|₹|\$|USD)?\s*([\d,]+(?:\.\d{2})?)',
-            r'(?:Total)\s*[:\-]?\s*(?:Rs\.?|INR|₹|\$|USD)?\s*([\d,]+(?:\.\d{2})?)',
+            r'(?:Amount\s*\((?:incl|inclusive)[^\)]*\)|Grand Total|Total Amount After Tax|Total Amount|Invoice Total|Net Payable|Amount Payable|Total Invoice Value|Total Payable|Total Value|Total Fee[s]?|Fee[s]? Total|Amount Paid|Paid Amount|Payment Amount|Final Amount|Net Amount|Billed Amount|Gross Amount)\s*[:\-]?\s*(?:Rs\.?|INR|₹|\$|USD)?\s*([\d,]+(?:\.\d{1,2})?)',
+            r'(?:^|[\r\n\s])Amount\s*[:\-]?\s*(?:Rs\.?|INR|₹|\$|USD)?\s*([\d,]+(?:\.\d{1,2})?)',
+            r'(?:College Fees|Tuition Fees|Course Fee[s]?|Registration Fee[s]?|Admission Fee[s]?|Mess Fees|Hostel Fees|Transport Fees|Exam Fees?|Academic Fees?)\s*[:\-]?\s*(?:Rs\.?|INR|₹|\$|USD)?\s*([\d,]+(?:\.\d{1,2})?)',
+            r'(?:Total)\s*[:\-]?\s*(?:Rs\.?|INR|₹|\$|USD)?\s*([\d,]+(?:\.\d{1,2})?)',
         ]
         for pat in total_patterns:
             matches = re.findall(pat, normalized_text, re.IGNORECASE)
             if matches:
-                candidates = [float(m.replace(',', '')) for m in matches if abs(float(m.replace(',', '')) - tax_amount) > 0.01]
+                candidates = [float(m.replace(',', '')) for m in matches if abs(float(m.replace(',', '')) - tax_amount) > 0.01 and float(m.replace(',', '')) not in [2024, 2025, 2026, 2027]]
                 if candidates:
                     total_amount = max(candidates)
                     break
@@ -285,19 +291,33 @@ def parse_page_text(text: str) -> dict:
                 vendor = l[:60]
                 break
 
+    # Clean vendor by removing noise suffixes e.g. "Existing Student", "Customer Copy", etc.
+    if vendor and vendor != "Unknown Vendor":
+        vendor = re.sub(
+            r'\s+(?:Existing Students?|New Students?|Student Copy|Office Copy|Customer Copy|Original Copy|Duplicate Copy|Triplicate Copy|Original for Recipient|Duplicate for Transporter)$',
+            '',
+            vendor,
+            flags=re.IGNORECASE
+        ).strip()
+
     # Invoice Number / Transaction ID Extraction
     invoice_number = ""
     upi_txn = re.search(r'(?:UPI transaction ID|Google transaction ID|Transaction ID|Txn ID|UTR|Ref No\.?|Reference No\.?)\s*[:\-]?\s*([A-Za-z0-9_\-]+)', normalized_text, re.IGNORECASE)
     if upi_txn:
         invoice_number = upi_txn.group(1).strip()
     else:
-        inv_num_match = re.search(r'Invoice Number\s*[:\-]?\s*([A-Za-z0-9\-_/]+)', normalized_text, re.IGNORECASE)
-        if inv_num_match:
-            invoice_number = inv_num_match.group(1).strip()
+        # Check URN (Unique Reference Number) e.g. URN\n194949788Status or URN : 194949788
+        urn_match = re.search(r'(?:^|[\r\n\s])URN[\s:\-]+([A-Za-z0-9]+?)(?=[A-Z][a-z]|\s|$|[^\w])', normalized_text, re.IGNORECASE)
+        if urn_match:
+            invoice_number = urn_match.group(1).strip()
         else:
-            alt_inv = re.search(r'(?:Invoice No\.?|Inv #|Bill No\.?)\s*[:\-]?\s*([A-Za-z0-9\-_/]+)', normalized_text, re.IGNORECASE)
-            if alt_inv:
-                invoice_number = alt_inv.group(1).strip()
+            inv_num_match = re.search(r'Invoice Number\s*[:\-]?\s*([A-Za-z0-9\-_/]+)', normalized_text, re.IGNORECASE)
+            if inv_num_match:
+                invoice_number = inv_num_match.group(1).strip()
+            else:
+                alt_inv = re.search(r'(?:Invoice No\.?|Inv #|Bill No\.?|Receipt No\.?|Slip No\.?|Challan No\.?|Registration No\.?|Reg No\.?)\s*[:\-]?\s*([A-Za-z0-9\-_/]+)', normalized_text, re.IGNORECASE)
+                if alt_inv:
+                    invoice_number = alt_inv.group(1).strip()
 
     if not invoice_number:
         paper_id = re.search(r'(?:Paper ID|Order ID|Voucher No\.?)\s*[:\-]?\s*([A-Za-z0-9\-_/]+)', normalized_text, re.IGNORECASE)
@@ -318,6 +338,8 @@ def parse_page_text(text: str) -> dict:
         if abs(total_amount - subtotal) < 0.01 or total_amount < expected_total:
             total_amount = expected_total
 
+    conf = 0.95 if (total_amount > 0 and vendor != "Unknown Vendor") else (0.75 if total_amount > 0 else 0.35)
+
     return {
         "vendor": vendor,
         "invoice_number": invoice_number,
@@ -327,6 +349,7 @@ def parse_page_text(text: str) -> dict:
         "subtotal": round(subtotal, 2),
         "grand_total": round(total_amount, 2),
         "date": extract_date_from_text(normalized_text),
+        "confidence": conf,
         "raw_text": normalized_text
     }
 
@@ -343,8 +366,9 @@ def parse_multipage_pdf(file_bytes: bytes) -> dict:
     if num_pages == 1:
         text = reader.pages[0].extract_text() or ""
         result = parse_page_text(text)
-        result["confidence"] = 0.95
+        result["confidence"] = result.get("confidence", 0.95)
         result["raw_text_snippet"] = text[:4000]
+        result["raw_text"] = text
         return result
 
     # Multi-page PDF: parse each page individually
@@ -400,8 +424,9 @@ def parse_multipage_pdf(file_bytes: bytes) -> dict:
             "subtotal": subtotal,
             "grand_total": total_amount,
             "date": best_date,
-            "confidence": 0.95,
-            "raw_text_snippet": full_text[:4000]
+            "confidence": 0.95 if total_amount > 0 else 0.35,
+            "raw_text_snippet": full_text[:4000],
+            "raw_text": full_text
         }
     else:
         # Single invoice document spanning multiple pages
@@ -413,8 +438,9 @@ def parse_multipage_pdf(file_bytes: bytes) -> dict:
             single_result['subtotal'] = pages_with_amounts[-1]['subtotal']
             single_result['grand_total'] = pages_with_amounts[-1]['amount']
 
-        single_result['confidence'] = 0.95
+        single_result['confidence'] = 0.95 if single_result['amount'] > 0 else 0.35
         single_result['raw_text_snippet'] = full_text[:4000]
+        single_result['raw_text'] = full_text
         return single_result
 
 
@@ -434,8 +460,9 @@ def extract_invoice_data(file_bytes: bytes, filename: str) -> dict:
             if not extracted_text.strip():
                 extracted_text = "No text could be extracted from the document."
             result = parse_page_text(extracted_text)
-            result["confidence"] = 0.95
+            result["confidence"] = result.get("confidence", 0.95)
             result["raw_text_snippet"] = extracted_text[:4000]
+            result["raw_text"] = extracted_text
             return result
         else:
             return {
