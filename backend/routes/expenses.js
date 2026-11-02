@@ -5,6 +5,22 @@ const Expense = require('../models/Expense');
 const { syncExpense } = require('../services/neo4jSync');
 const User = require('../models/User');
 
+// GET: Benefits plans available for employee expenses
+router.get('/benefits-plans', authenticateToken, async (req, res) => {
+  try {
+    const Policy = require('../models/Policy');
+    const companyId = req.user.company_id;
+    const plans = await Policy.find({
+      companyId,
+      $or: [{ isBenefitPlan: true }, { category: 'Benefits Plan' }]
+    }).sort({ createdAt: -1 });
+
+    res.json(plans);
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to fetch benefits plans' });
+  }
+});
+
 // POST: Submit a new expense
 router.post('/', authenticateToken, async (req, res) => {
   try {
@@ -16,9 +32,12 @@ router.post('/', authenticateToken, async (req, res) => {
     const uploader = await User.findOne({ email: req.user.sub });
     if (!uploader) return res.status(404).json({ error: 'User not found' });
 
-    // Fetch company policies
+    // Fetch active company policies only (paused and stopped policies are ignored by AI)
     const Policy = require('../models/Policy');
-    const policies = await Policy.find({ companyId });
+    const policies = await Policy.find({ 
+      companyId,
+      status: 'active'
+    });
     const policyStrings = policies.map(p => `${p.name}: ${p.content}`);
 
     // Call Python ML Service

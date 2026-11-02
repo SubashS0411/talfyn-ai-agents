@@ -15,14 +15,14 @@ module.exports = defineConfig({
     baseURL: 'http://127.0.0.1:5173',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
-    channel: 'chrome', // Use pre-installed Google Chrome on Windows
+    channel: 'msedge', // Use pre-installed Microsoft Edge on Windows
     headless: true,
   },
   projects: [
     {
-      name: 'Google Chrome',
+      name: 'Microsoft Edge',
       use: {
-        channel: 'chrome',
+        channel: 'msedge',
         viewport: { width: 1280, height: 720 },
       },
     },

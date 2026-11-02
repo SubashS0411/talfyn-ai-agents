@@ -457,3 +457,4 @@ def build_presentation(output_path):
 if __name__ == "__main__":
     out_file = sys.argv[1] if len(sys.argv) > 1 else "../Talfyn_AI_Project_Review_Slides.pptx"
     build_presentation(out_file)
+

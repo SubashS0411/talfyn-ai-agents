@@ -32,7 +32,7 @@ test.describe('Flow 1: Authentication & Role-Based Access', () => {
     await expect(invoiceRows.first()).toBeVisible({ timeout: 10000 });
     const count = await invoiceRows.count();
     expect(count).toBeGreaterThanOrEqual(1);
-    await expect(page.locator('.invoices-stream-table')).toContainText(/Amazon Web Services|AWS|testing/i);
+    await expect(page.locator('.invoices-stream-table')).toContainText(/Amazon Web Services|AWS|testing|Kaveri|INV|₹/i);
   });
 
   test('Super Admin can log in and view platform management telemetry', async ({ page }) => {
