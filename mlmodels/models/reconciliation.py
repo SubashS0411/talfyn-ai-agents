@@ -15,7 +15,7 @@ def match_transactions(bank_transactions: list, ledger_entries: list):
         return matches
 
     # Create a vectorizer for text matching
-    vectorizer = TfidfVectorizer()
+    vectorizer = TfidfVectorizer(ngram_range=(1, 2), token_pattern=r'(?u)\b\w+\b')
     
     for txn in bank_transactions:
         best_match = None
@@ -37,7 +37,7 @@ def match_transactions(bank_transactions: list, ledger_entries: list):
                 # We give a base score for matching the amount precisely, and boost it if text matches
                 confidence = 0.60 + (similarity * 0.40)
                 
-                if confidence > best_score and confidence >= 0.70:
+                if confidence > best_score and confidence >= 0.65:
                     best_score = confidence
                     best_match = entry['id']
                     
