@@ -143,10 +143,12 @@ router.post('/', authenticateToken, upload.single('file'), async (req, res) => {
         console.error('Python ML Service Error:', err.message);
         newInvoice.status = 'needs_review';
         newInvoice.extractedData = { 
-          vendor: 'Uploaded Vendor Invoice', 
-          amount: 1250, 
+          vendor: 'Uploaded Document', 
+          amount: 0, 
+          grandTotal: 0,
           date: new Date(), 
-          confidence: 0.90 
+          confidence: 0.50,
+          notes: 'Automated OCR extraction failed or timed out. Please review and input details manually.'
         };
         await newInvoice.save();
         syncInvoice(newInvoice).catch(e => console.warn('[neo4j] sync invoice note:', e.message));
@@ -157,11 +159,11 @@ router.post('/', authenticateToken, upload.single('file'), async (req, res) => {
             requestedBy: uploader._id,
             entityType: 'Invoice',
             entityId: newInvoice._id.toString(),
-            title: `Invoice - ₹1,250.00`,
-            amount: 1250,
-            risk_level: 'low',
-            aiRecommendation: 'Review invoice details and approve',
-            reason: 'Uploaded invoice pending manager review',
+            title: `Invoice Verification Required - ${req.file.originalname}`,
+            amount: 0,
+            risk_level: 'medium',
+            aiRecommendation: 'Manual verification required: Document requires manager review.',
+            reason: 'Automated extraction pending manual verification',
             status: 'pending'
           });
         } catch (apprErr) {
