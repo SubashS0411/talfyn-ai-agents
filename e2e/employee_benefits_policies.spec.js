@@ -77,12 +77,12 @@ test.describe('Flow 7: Employee Benefits & Dynamic Policy Rule Governance', () =
       // 3. Reactivate
       const reactivateBtn = targetCard.locator('button:has-text("Reactivate")');
       await reactivateBtn.click();
-      await expect(targetCard.locator('text=Active')).toBeVisible();
+      await expect(targetCard.locator('.badge').filter({ hasText: 'Active' })).toBeVisible();
     } else {
       // If already stopped or paused, reactivate
       const reactivateBtn = targetCard.locator('button:has-text("Reactivate"), button:has-text("Resume")').first();
       await reactivateBtn.click();
-      await expect(targetCard.locator('text=Active')).toBeVisible();
+      await expect(targetCard.locator('.badge').filter({ hasText: 'Active' })).toBeVisible();
     }
   });
 

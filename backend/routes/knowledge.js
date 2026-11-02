@@ -118,7 +118,7 @@ router.get('/', authenticateToken, async (req, res) => {
   }
 });
 
-// GET: Benefits Plans dropdown options for the company
+// GET: Benefits Plans and Policy Rules dropdown options for the company
 router.get('/benefits-plans', authenticateToken, async (req, res) => {
   try {
     const companyId = req.user.company_id;
@@ -126,12 +126,26 @@ router.get('/benefits-plans', authenticateToken, async (req, res) => {
       await ensureDefaultBenefitsPlans(companyId);
     }
 
-    const plans = await Policy.find({
-      companyId,
-      $or: [{ isBenefitPlan: true }, { category: 'Benefits Plan' }]
-    }).sort({ createdAt: -1 });
+    // Return all active policies/rules for the company so ANY rule added in Knowledge & Policies is listed
+    const plans = await Policy.find({ companyId })
+      .sort({ isBenefitPlan: -1, createdAt: -1 });
 
-    res.json(plans);
+    const formattedPlans = plans.map(p => {
+      const pObj = p.toObject ? p.toObject() : p;
+      if (!pObj.benefitDetails || !pObj.benefitDetails.allowance) {
+        pObj.benefitDetails = {
+          planCode: pObj.benefitDetails?.planCode || `RULE-${(pObj.category || 'EXP').slice(0, 4).toUpperCase()}`,
+          allowance: pObj.benefitDetails?.allowance || 25000,
+          frequency: pObj.benefitDetails?.frequency || 'Annual',
+          coverage: pObj.benefitDetails?.coverage || pObj.content,
+          eligibility: pObj.benefitDetails?.eligibility || 'All active company employees',
+          claimProcess: pObj.benefitDetails?.claimProcess || 'Submit expense claim corresponding to this policy rule.'
+        };
+      }
+      return pObj;
+    });
+
+    res.json(formattedPlans);
   } catch (err) {
     console.error('[knowledgeRoutes] Error fetching benefits plans:', err);
     res.status(500).json({ error: 'Failed to fetch benefits plans' });
@@ -193,15 +207,15 @@ router.post('/', authenticateToken, authenticateToken.requireManagerOrAdmin, asy
       category: isBenefitPlan ? 'Benefits Plan' : category,
       status,
       isActive: status === 'active',
-      isBenefitPlan: Boolean(isBenefitPlan),
-      benefitDetails: benefitDetails || (isBenefitPlan ? {
-        planCode: `BEN-${name.replace(/[^a-zA-Z0-9]/g, '').slice(0, 4).toUpperCase()}`,
-        allowance: 25000,
-        frequency: 'Annual',
+      isBenefitPlan: Boolean(isBenefitPlan || category === 'Benefits Plan' || category === 'Expense Policy'),
+      benefitDetails: benefitDetails || {
+        planCode: `RULE-${name.replace(/[^a-zA-Z0-9]/g, '').slice(0, 4).toUpperCase()}`,
+        allowance: Number(benefitDetails?.allowance) || 25000,
+        frequency: benefitDetails?.frequency || 'Annual',
         coverage: content,
-        eligibility: 'All active company employees',
-        claimProcess: 'Submit expense report with category matching this benefit plan.'
-      } : undefined)
+        eligibility: benefitDetails?.eligibility || 'All active company employees',
+        claimProcess: benefitDetails?.claimProcess || 'Submit expense report with category matching this policy rule.'
+      }
     });
 
     await newPolicy.save();

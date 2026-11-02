@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { 
   Upload, Receipt, HeartHandshake, Eye, ShieldCheck, 
   AlertCircle, CheckCircle2, FileText, ArrowRight,
-  Search, UserCheck, Users, X
+  Search, UserCheck, Users, X, Plus
 } from 'lucide-react';
 import { Button } from '../components/Button/Button';
 import { Table } from '../components/Table/Table';
@@ -299,15 +299,30 @@ export const Expenses = () => {
         )}
       </section>
 
-      {/* ─── EXPENSES PAGE HEADER (SUBMIT EXPENSE REMOVED FROM RIGHT) ────── */}
+      {/* ─── EXPENSES PAGE HEADER & ADD EXPENSE ACTION ─────────────────── */}
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
           <h1 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '0.25rem' }}>Expenses</h1>
           <p style={{ color: 'var(--text-secondary)' }}>Employee expense reports, tracking, and reimbursement oversight</p>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', color: '#64748b', backgroundColor: '#f8fafc', padding: '6px 14px', borderRadius: '20px', border: '1px solid #e2e8f0' }}>
-          <Users size={16} color="var(--brand-primary)" />
-          <span>Tracking <strong>{expenses.length}</strong> reports across <strong>{uniqueEmployeeIds.length}</strong> employees</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', color: '#64748b', backgroundColor: '#f8fafc', padding: '6px 14px', borderRadius: '20px', border: '1px solid #e2e8f0' }}>
+            <Users size={16} color="var(--brand-primary)" />
+            <span>Tracking <strong>{expenses.length}</strong> reports across <strong>{uniqueEmployeeIds.length}</strong> employees</span>
+          </div>
+          <Button 
+            id="add-expense-btn"
+            onClick={() => {
+              setFormData({
+                category: currentPlan ? currentPlan.name : 'Travel & Accommodation',
+                amount: '',
+                date: new Date().toISOString().split('T')[0]
+              });
+              setIsModalOpen(true);
+            }}
+          >
+            <Plus size={16} style={{ marginRight: '0.4rem' }} /> Add Expense
+          </Button>
         </div>
       </header>
 
@@ -528,15 +543,44 @@ export const Expenses = () => {
         )}
       </Modal>
 
-      {/* ─── MODAL: SUBMIT NEW EXPENSE (IF TRIGGERED) ───────────────────── */}
-      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Submit New Expense">
+      {/* ─── MODAL: ADD NEW EXPENSE ─────────────────────────────────────── */}
+      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Add New Expense">
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <Input 
-            label="Category (e.g. Travel, Meals, Employee Benefits)" 
-            required 
-            value={formData.category} 
-            onChange={e => setFormData({...formData, category: e.target.value})} 
-          />
+          <div>
+            <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, marginBottom: '0.35rem', color: '#334155' }}>
+              Policy Rule / Benefit Plan Category
+            </label>
+            <select
+              id="expense-rule-select"
+              value={formData.category}
+              onChange={e => setFormData({ ...formData, category: e.target.value })}
+              style={{
+                width: '100%',
+                padding: '0.6rem 0.75rem',
+                borderRadius: 'var(--radius-md)',
+                border: '1px solid #cbd5e1',
+                backgroundColor: '#ffffff',
+                fontSize: '0.875rem',
+                marginBottom: '0.6rem',
+                cursor: 'pointer'
+              }}
+            >
+              <option value="">-- Select from Knowledge Rules & Plans --</option>
+              {benefitsPlans.map(plan => (
+                <option key={plan._id} value={plan.name}>
+                  {plan.name} {plan.benefitDetails?.allowance ? `(Cap: ₹${plan.benefitDetails.allowance.toLocaleString('en-IN')})` : ''}
+                </option>
+              ))}
+            </select>
+            <Input 
+              label="Selected Category / Purpose" 
+              required 
+              value={formData.category} 
+              onChange={e => setFormData({...formData, category: e.target.value})} 
+              placeholder="e.g. Trip Leave Allowance, Travel & Accommodation, Health Checkup"
+            />
+          </div>
+
           <Input 
             label="Amount (₹)" 
             type="number" 
@@ -544,6 +588,7 @@ export const Expenses = () => {
             required 
             value={formData.amount} 
             onChange={e => setFormData({...formData, amount: e.target.value})} 
+            placeholder="e.g. 4500"
           />
           <Input 
             label="Date" 
@@ -555,7 +600,7 @@ export const Expenses = () => {
           
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '1.5rem' }}>
             <Button variant="secondary" type="button" onClick={() => setIsModalOpen(false)} disabled={isSubmitting}>Cancel</Button>
-            <Button type="submit" disabled={isSubmitting}>{isSubmitting ? 'Submitting...' : 'Submit Expense'}</Button>
+            <Button id="submit-expense-modal-btn" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Adding...' : 'Add Expense'}</Button>
           </div>
         </form>
       </Modal>

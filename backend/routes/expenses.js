@@ -5,17 +5,30 @@ const Expense = require('../models/Expense');
 const { syncExpense } = require('../services/neo4jSync');
 const User = require('../models/User');
 
-// GET: Benefits plans available for employee expenses
+// GET: Benefits plans and rules available for employee expenses
 router.get('/benefits-plans', authenticateToken, async (req, res) => {
   try {
     const Policy = require('../models/Policy');
     const companyId = req.user.company_id;
-    const plans = await Policy.find({
-      companyId,
-      $or: [{ isBenefitPlan: true }, { category: 'Benefits Plan' }]
-    }).sort({ createdAt: -1 });
+    const plans = await Policy.find({ companyId })
+      .sort({ isBenefitPlan: -1, createdAt: -1 });
 
-    res.json(plans);
+    const formattedPlans = plans.map(p => {
+      const pObj = p.toObject ? p.toObject() : p;
+      if (!pObj.benefitDetails || !pObj.benefitDetails.allowance) {
+        pObj.benefitDetails = {
+          planCode: pObj.benefitDetails?.planCode || `RULE-${(pObj.category || 'EXP').slice(0, 4).toUpperCase()}`,
+          allowance: pObj.benefitDetails?.allowance || 25000,
+          frequency: pObj.benefitDetails?.frequency || 'Annual',
+          coverage: pObj.benefitDetails?.coverage || pObj.content,
+          eligibility: pObj.benefitDetails?.eligibility || 'All active company employees',
+          claimProcess: pObj.benefitDetails?.claimProcess || 'Submit expense claim corresponding to this policy rule.'
+        };
+      }
+      return pObj;
+    });
+
+    res.json(formattedPlans);
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch benefits plans' });
   }
@@ -48,6 +61,7 @@ router.post('/', authenticateToken, async (req, res) => {
       const aiRes = await fetch(`${process.env.ML_ENGINE_URL || 'http://127.0.0.1:8001'}/api/analyze/policy/explain`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(1500),
         body: JSON.stringify({
           category,
           amount: parseFloat(amount),
