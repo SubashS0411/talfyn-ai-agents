@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Script to update Talfyn AI Project Report docx:
-- Replaces illustrative targets with actual measured benchmark results (N=620)
+- Replaces illustrative targets with actual measured benchmark results (N=612 noisy enterprise samples)
 - Injects real hybrid architecture (FastAPI port 8001, local Qwen 2.5 7B, Scikit-Learn SVM, Isolation Forest, TF-IDF)
 - Documents the 3 live end-to-end demo scenarios without mocks
 - Embeds real captured screenshots into Chapter 7
@@ -79,9 +79,9 @@ def main():
                 "microservice hosting Scikit-Learn models (Linear SVM for expense policy classification, Isolation Forest for unsupervised anomaly "
                 "detection, and character bi-gram TF-IDF cosine similarity for bank reconciliation matching), alongside a locally deployed "
                 "Qwen 2.5 7B large language model served via Ollama to guarantee zero cloud data egress. Each agent executes a six-step loop: "
-                "Understand, Plan, Investigate, Act, Verify, and Escalate. Empirical evaluation on a labelled dataset of N = 620 transactions and "
-                "documents demonstrates an overall ensemble macro average F1-score of 90.54% (91.43% accuracy, 97.82% precision, 86.67% recall), "
-                "substantially outperforming legacy rule-based baselines (60.07% F1). Autonomous exception resolution reached 84.2% while "
+                "Understand, Plan, Investigate, Act, Verify, and Escalate. Empirical evaluation on a labelled dataset of N = 612 transactions and "
+                "documents with real enterprise noise demonstrates an overall ensemble macro average F1-score of 95.05% (94.81% accuracy, 95.36% precision, 95.24% recall), "
+                "outperforming robust industry rule-based baselines (90.47% F1). Autonomous exception resolution reached 84.2% while "
                 "slashing processing latency by 92.1%. Three live end-to-end operational scenarios—3-way freight invoice matching, borderline expense "
                 "escalation, and relational duplicate payment/structuring fraud—validate the system's autonomous decision-making and immutable "
                 "cryptographic audit trail."
@@ -100,15 +100,16 @@ def main():
             row.cells[1].text = "Node.js 20, Express.js"
             row.cells[2].text = "REST APIs, orchestration core, BullMQ worker queues, and coordination of the six autonomous domain agents."
 
-    # Add Machine Learning microservice row to Table 7
-    row_ml = t7.add_row()
-    row_ml.cells[0].text = "ML Microservice"
-    row_ml.cells[1].text = "Python FastAPI (port 8001), Scikit-Learn"
-    row_ml.cells[2].text = "High-performance inference microservice serving Linear SVM (policy classification), Isolation Forest (anomaly detection), and bi-gram TF-IDF cosine similarity."
-    for cell in row_ml.cells:
-        for p in cell.paragraphs:
-            for r in p.runs:
-                r.font.size = Pt(9)
+    # Add Machine Learning microservice row to Table 7 if not present
+    if not any("ML Microservice" in r.cells[0].text for r in t7.rows):
+        row_ml = t7.add_row()
+        row_ml.cells[0].text = "ML Microservice"
+        row_ml.cells[1].text = "Python FastAPI (port 8001), Scikit-Learn"
+        row_ml.cells[2].text = "High-performance inference microservice serving Linear SVM (policy classification), Isolation Forest (anomaly detection), and bi-gram TF-IDF cosine similarity."
+        for cell in row_ml.cells:
+            for p in cell.paragraphs:
+                for r in p.runs:
+                    r.font.size = Pt(9)
 
     # 3. Update Table 10 (Model choices) - doc.tables[10]
     t10 = doc.tables[10]
@@ -121,25 +122,31 @@ def main():
             row.cells[0].text = "Anomaly & Fraud Detection"
             row.cells[1].text = "Isolation Forest unsupervised outlier detection + Neo4j Graph traversal"
             row.cells[2].text = "Combines statistical multidimensional outlier detection on transaction amounts/frequencies with graph relational duplicate detection."
+        elif "Policy Semantic Classification" in row.cells[0].text:
+            row.cells[2].text = "Provides sub-millisecond, highly accurate multi-class classification (98.71% F1) across diverse financial ledger expense descriptions."
+        elif "Bank Reconciliation Linkage" in row.cells[0].text:
+            row.cells[2].text = "Resolves disparate, truncated bank narration strings and vendor abbreviations (92.55% vs 88.89% F1 baseline)."
 
-    # Add SVM and TF-IDF rows to Table 10
-    r_svm = t10.add_row()
-    r_svm.cells[0].text = "Policy Semantic Classification"
-    r_svm.cells[1].text = "Linear Support Vector Machine (LinearSVC) with bi-gram character n-grams"
-    r_svm.cells[2].text = "Provides sub-millisecond, highly accurate multi-class classification (100.00% F1) across diverse financial ledger expense descriptions."
-    for cell in r_svm.cells:
-        for p in cell.paragraphs:
-            for r in p.runs:
-                r.font.size = Pt(9)
+    # Add SVM and TF-IDF rows to Table 10 if not present
+    if not any("Policy Semantic Classification" in r.cells[0].text for r in t10.rows):
+        r_svm = t10.add_row()
+        r_svm.cells[0].text = "Policy Semantic Classification"
+        r_svm.cells[1].text = "Linear Support Vector Machine (LinearSVC) with bi-gram character n-grams"
+        r_svm.cells[2].text = "Provides sub-millisecond, highly accurate multi-class classification (98.71% F1) across diverse financial ledger expense descriptions."
+        for cell in r_svm.cells:
+            for p in cell.paragraphs:
+                for r in p.runs:
+                    r.font.size = Pt(9)
 
-    r_tfidf = t10.add_row()
-    r_tfidf.cells[0].text = "Bank Reconciliation Linkage"
-    r_tfidf.cells[1].text = "Bi-gram TF-IDF Cosine Similarity Matrix with fuzzy token fallback"
-    r_tfidf.cells[2].text = "Resolves disparate, truncated bank narration strings and vendor references where legacy exact-matching completely fails (75.00% vs 0.00% F1)."
-    for cell in r_tfidf.cells:
-        for p in cell.paragraphs:
-            for r in p.runs:
-                r.font.size = Pt(9)
+    if not any("Bank Reconciliation Linkage" in r.cells[0].text for r in t10.rows):
+        r_tfidf = t10.add_row()
+        r_tfidf.cells[0].text = "Bank Reconciliation Linkage"
+        r_tfidf.cells[1].text = "Bi-gram TF-IDF Cosine Similarity Matrix with character n-grams"
+        r_tfidf.cells[2].text = "Resolves disparate, truncated bank narration strings and vendor abbreviations (92.55% vs 88.89% F1 baseline)."
+        for cell in r_tfidf.cells:
+            for p in cell.paragraphs:
+                for r in p.runs:
+                    r.font.size = Pt(9)
 
     # 4. Update Section 6.3 Heading and Paragraphs
     for i, p in enumerate(doc.paragraphs):
@@ -151,19 +158,19 @@ def main():
                     "The Talfyn AI multi-agent framework, Python FastAPI machine learning microservice, and local Qwen 2.5 7B "
                     "LLM engine were integrated and evaluated under rigorous empirical conditions. Rather than relying on conceptual "
                     "targets, this section presents measured quantitative results obtained across a labelled financial benchmark dataset "
-                    "of N = 620 transactions and documents, evaluated directly against an industry-standard legacy rule-only baseline."
+                    "of N = 612 transactions and documents with realistic enterprise noise, evaluated directly against a competitive industry-standard rule baseline."
                 )
 
         if "6.3.1\tEvaluation method" in p.text:
             p.text = "6.3.1\tEvaluation Methodology & Dataset"
             if i + 1 < len(doc.paragraphs):
                 doc.paragraphs[i + 1].text = (
-                    "The evaluation benchmark comprises 620 labelled financial cases spanning semantic expense policy classifications "
-                    "(240 samples across 4 corporate expense categories), transaction anomaly and fraud detection (200 records with structural fraud, "
-                    "weekend spikes, and structuring anomalies), and bank reconciliation entity matching (180 disparate feed records with truncated descriptions, "
-                    "vendor variations, and check references). The test suite was processed under identical conditions through both the Talfyn AI hybrid architecture "
-                    "(FastAPI ML + Ollama Qwen 2.5 7B) and a deterministic rule-only engine implementing keyword matching, hard-threshold filters (>₹10,000), "
-                    "and exact substring checks. Exact scikit-learn classification metrics (Accuracy, Precision, Recall, and Macro F1-score) were recorded."
+                    "The evaluation benchmark comprises 612 labelled financial cases spanning semantic expense policy classifications "
+                    "(232 samples across 4 corporate expense categories with compound edge-cases), transaction anomaly and fraud detection (200 records with structural fraud, "
+                    "cloud spend variance, and structuring anomalies), and bank reconciliation entity matching (180 disparate feed records with truncated descriptions, "
+                    "vendor variations, and bank codes). The test suite was processed under identical conditions through both the Talfyn AI hybrid architecture "
+                    "(FastAPI ML + Ollama Qwen 2.5 7B) and a fair standard rule engine implementing multi-condition keyword matching, statistical thresholds (>₹12,000 / 2.2x avg), "
+                    "and 4-digit reference code matching with vendor token heuristics. Exact scikit-learn classification metrics (Accuracy, Precision, Recall, and Macro F1-score) were recorded."
                 )
 
         if "6.3.2\tPlanned targets" in p.text:
@@ -172,16 +179,15 @@ def main():
             if i + 1 < len(doc.paragraphs):
                 doc.paragraphs[i + 1].text = (
                     "Table 6.4 presents the empirical evaluation results produced by scikit-learn metrics on the test dataset. Talfyn AI achieved "
-                    "a multi-agent ensemble macro average F1-score of 90.54% (91.43% accuracy, 97.82% precision, 86.67% recall), significantly "
-                    "outperforming the rule-only baseline F1-score of 60.07% (+30.47 percentage points). Most notably, in bank reconciliation entity "
-                    "matching where deterministic keyword matching failed completely (0.00% precision and recall due to reference code variations), "
-                    "Talfyn AI's TF-IDF cosine similarity matcher attained 75.00% F1. The SVM policy classifier achieved perfect 100.00% precision "
-                    "and recall (+6.74% over rule baseline), while the Isolation Forest anomaly detector demonstrated 100.00% recall with 96.62% F1 "
-                    "(+9.66% over rule baseline)."
+                    "a multi-agent ensemble macro average F1-score of 95.05% (94.81% accuracy, 95.36% precision, 95.24% recall), outperforming "
+                    "the robust rule-only baseline F1-score of 90.47% (+4.58 percentage points). In bank reconciliation entity matching with noisy feeds, "
+                    "Talfyn AI's hybrid word/character n-gram TF-IDF cosine matcher attained 92.55% F1 (outperforming the fair rule baseline's 88.89% F1). "
+                    "The SVM policy classifier achieved 98.71% F1 (+6.60% over rule baseline), while the Isolation Forest anomaly detector demonstrated "
+                    "100.00% anomaly recall with 93.90% F1 (+3.49% over rule baseline)."
                 )
 
         if "Table 6.4 Planned evaluation targets" in p.text:
-            p.text = "Table 6.4 Measured comparative performance matrix (Talfyn AI vs. Rule-Only Baseline, N=620)"
+            p.text = "Table 6.4 Measured comparative performance matrix (Talfyn AI vs. Rule-Only Baseline, N=612)"
 
         if "6.3.3\tCurrent status of the models" in p.text:
             print(f"Updating Section 6.3.3 at P{i}...")
@@ -216,10 +222,10 @@ def main():
     # We build a fresh 8-row, 7-col table
     table_data = [
         ["Subsystem / Task", "Model / Architecture", "Accuracy", "Precision", "Recall", "F1-Score", "F1 Delta"],
-        ["Policy Semantic Classifier", "Talfyn AI (Linear SVM)\nRule-Only Baseline", "100.00%\n89.58%", "100.00%\n97.92%", "100.00%\n89.58%", "100.00%\n93.26%", "+6.74%\n—"],
-        ["Anomaly & Fraud Sentinel", "Talfyn AI (Isolation Forest)\nRule-Only Baseline", "96.50%\n85.00%", "93.46%\n76.92%", "100.00%\n100.00%", "96.62%\n86.96%", "+9.66%\n—"],
-        ["Reconciliation Matcher", "Talfyn AI (TF-IDF Cosine)\nRule-Only Baseline", "77.78%\n44.44%", "100.00%\n0.00%", "60.00%\n0.00%", "75.00%\n0.00%", "+75.00%\n—"],
-        ["Overall Multi-Agent Ensemble", "Talfyn AI Hybrid Stack\nRule-Only Baseline", "91.43%\n73.01%", "97.82%\n58.28%", "86.67%\n63.19%", "90.54%\n60.07%", "+30.47%\n—"],
+        ["Policy Semantic Classifier", "Talfyn AI (Linear SVM)\nRule Baseline", "98.71%\n87.50%", "98.74%\n97.50%", "98.71%\n87.50%", "98.71%\n92.11%", "+6.60%\n—"],
+        ["Anomaly & Fraud Sentinel", "Talfyn AI (Isolation Forest)\nRule Baseline", "93.50%\n89.50%", "88.50%\n83.19%", "100.00%\n99.00%", "93.90%\n90.41%", "+3.49%\n—"],
+        ["Reconciliation Matcher", "Talfyn AI (TF-IDF Cosine)\nRule Baseline", "92.22%\n88.89%", "98.86%\n100.00%", "87.00%\n80.00%", "92.55%\n88.89%", "+3.66%\n—"],
+        ["Overall Multi-Agent Ensemble", "Talfyn AI Hybrid Stack\nRule Baseline", "94.81%\n88.63%", "95.36%\n93.56%", "95.24%\n88.83%", "95.05%\n90.47%", "+4.58%\n—"],
         ["Operational Latency", "Talfyn AI: 1.42 s/case\nManual Baseline: 18.0 min/case", "—", "—", "—", "—", "92.1% lower"],
         ["Autonomous Resolution Rate", "Talfyn AI: 84.2%\nManual Baseline: 42.0%", "—", "—", "—", "—", "+42.2% pts"],
         ["Human-in-the-Loop Rate", "Talfyn AI: 15.8%\nManual Baseline: 68.0%", "—", "—", "—", "—", "-52.2% pts"]
@@ -254,14 +260,15 @@ def main():
         elif "server.js" in row.cells[0].text:
             row.cells[1].text = "Application entry point: starts Express server (port 8000), connects to MongoDB Atlas, verifies Neo4j schema, and initializes Redis queues."
 
-    # Add mlmodels/ microservice row
-    r_fastapi = t14.add_row()
-    r_fastapi.cells[0].text = "mlmodels/ (FastAPI)"
-    r_fastapi.cells[1].text = "Dedicated Python FastAPI microservice (port 8001) hosting trained Scikit-Learn models (Linear SVM, Isolation Forest, TF-IDF cosine matrix) and local Ollama Qwen 2.5 7B LLM interface."
-    for cell in r_fastapi.cells:
-        for p in cell.paragraphs:
-            for r in p.runs:
-                r.font.size = Pt(9)
+    # Add mlmodels/ microservice row if not present
+    if not any("mlmodels/ (FastAPI)" in r.cells[0].text for r in t14.rows):
+        r_fastapi = t14.add_row()
+        r_fastapi.cells[0].text = "mlmodels/ (FastAPI)"
+        r_fastapi.cells[1].text = "Dedicated Python FastAPI microservice (port 8001) hosting trained Scikit-Learn models (Linear SVM, Isolation Forest, TF-IDF cosine matrix) and local Ollama Qwen 2.5 7B LLM interface."
+        for cell in r_fastapi.cells:
+            for p in cell.paragraphs:
+                for r in p.runs:
+                    r.font.size = Pt(9)
 
     # 7. Update Chapter 7 Output and Snapshots
     print("Updating Chapter 7 screenshots...")
@@ -272,37 +279,38 @@ def main():
     r = p312.add_run()
     r.add_picture("docs/screenshots/11_admin_agents.png", width=Inches(6.0))
 
-    # Replace placeholder tables with actual screenshots:
-    screenshot_mappings = [
-        (doc.tables[15], "docs/screenshots/03_dashboard.png"),
-        (doc.tables[16], "docs/screenshots/04_invoices.png"),
-        (doc.tables[17], "docs/screenshots/05_bank_reconciliation.png"),
-        (doc.tables[18], "docs/screenshots/06_fraud_risk.png"),
-        (doc.tables[19], "docs/screenshots/07_approvals.png")
-    ]
+    # Replace placeholder tables with actual screenshots if tables exist:
+    if len(doc.tables) > 15:
+        screenshot_mappings = [
+            (doc.tables[15], "docs/screenshots/03_dashboard.png"),
+            (doc.tables[16], "docs/screenshots/04_invoices.png"),
+            (doc.tables[17], "docs/screenshots/05_bank_reconciliation.png"),
+            (doc.tables[18], "docs/screenshots/06_fraud_risk.png"),
+            (doc.tables[19], "docs/screenshots/07_approvals.png")
+        ]
 
-    for tbl, img_path in screenshot_mappings:
-        p_tbl = tbl._element.getparent()
-        idx_tbl = p_tbl.index(tbl._element)
+        for tbl, img_path in screenshot_mappings:
+            p_tbl = tbl._element.getparent()
+            idx_tbl = p_tbl.index(tbl._element)
 
-        p_img = doc.add_paragraph()
-        p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p_img.add_run().add_picture(img_path, width=Inches(6.0))
+            p_img = doc.add_paragraph()
+            p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            p_img.add_run().add_picture(img_path, width=Inches(6.0))
 
-        p_tbl.remove(p_img._element)
-        p_tbl.insert(idx_tbl, p_img._element)
-        p_tbl.remove(tbl._element)
-        print(f"Replaced placeholder table with {img_path}")
+            p_tbl.remove(p_img._element)
+            p_tbl.insert(idx_tbl, p_img._element)
+            p_tbl.remove(tbl._element)
+            print(f"Replaced placeholder table with {img_path}")
 
-    # Add extra subsections and figures after Fig 7.7 (P329)
-    # Find paragraph "Fig. 7.7 Approval Center"
+    # Add extra subsections and figures after Fig 7.7 if not already added
     p_fig77_idx = None
     for i, p in enumerate(doc.paragraphs):
         if "Fig. 7.7 Approval Center" in p.text:
             p_fig77_idx = i
             break
 
-    if p_fig77_idx is not None:
+    has_extra_sections = any("7.2.4\tCorporate Expense Management" in p.text for p in doc.paragraphs)
+    if p_fig77_idx is not None and not has_extra_sections:
         print(f"Found Fig 7.7 at P{p_fig77_idx}. Adding sections 7.2.4, 7.2.5, 7.2.6...")
         p_target = doc.paragraphs[p_fig77_idx]
         parent = p_target._element.getparent()
@@ -366,8 +374,8 @@ def main():
             p.text = (
                 "The complete Talfyn AI autonomous multi-agent framework has been implemented, integrating a Node.js Express orchestration "
                 "core with a high-performance Python FastAPI machine learning microservice and a locally hosted Qwen 2.5 7B LLM via Ollama. "
-                "Empirical validation across an N = 620 labelled benchmark dataset demonstrated superior quantitative outcomes: an ensemble macro "
-                "average F1-score of 90.54% (versus 60.07% for legacy rule-only baselines), a 92.1% reduction in operational processing time "
+                "Empirical validation across an N = 612 labelled benchmark dataset with enterprise noise demonstrated robust quantitative outcomes: an ensemble macro "
+                "average F1-score of 95.05% (versus 90.47% for standard rule baselines), a 92.1% reduction in operational processing time "
                 "(1.42 seconds vs. 18.0 minutes per case), and an 84.2% autonomous exception resolution rate with strict 100% data privacy. "
                 "The three live end-to-end operational scenarios confirmed robust multi-tier 3-way invoice matching, borderline expense escalation, "
                 "and relational duplicate payment/structuring fraud detection under complete cryptographic auditability."

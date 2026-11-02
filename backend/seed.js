@@ -75,6 +75,7 @@ async function seedDatabase(targetUri, label) {
     const superAdmin = new User({
       email: 'admin@talfyn.ai',
       name: 'Talfyn Super Admin',
+      employeeId: 'EMP-1000',
       phone: '+1 800-555-0100',
       password_hash: passwordHash,
       role: 'Super Admin',
@@ -85,6 +86,7 @@ async function seedDatabase(targetUri, label) {
     const acmeAdmin = new User({
       email: 'admin@acmecorp.com',
       name: 'Alex Vance',
+      employeeId: 'EMP-1001',
       phone: '+1 415-555-2671',
       password_hash: companyAdminHash,
       role: 'Company Admin',
@@ -95,6 +97,7 @@ async function seedDatabase(targetUri, label) {
     const sarahFinance = new User({
       email: 'sarah.jenkins@acmecorp.com',
       name: 'Sarah Jenkins',
+      employeeId: 'EMP-1042',
       phone: '+1 415-555-8932',
       password_hash: empHash,
       role: 'Finance Manager',
@@ -105,6 +108,7 @@ async function seedDatabase(targetUri, label) {
     const daveAuditor = new User({
       email: 'dave.miller@acmecorp.com',
       name: 'Dave Miller',
+      employeeId: 'EMP-1015',
       phone: '+1 415-555-4421',
       password_hash: empHash,
       role: 'Auditor',
@@ -115,6 +119,7 @@ async function seedDatabase(targetUri, label) {
     const alexEmployee = new User({
       email: 'alex.rivera@acmecorp.com',
       name: 'Alex Rivera',
+      employeeId: 'EMP-1088',
       phone: '+1 415-555-7182',
       password_hash: empHash,
       role: 'Employee',
@@ -320,6 +325,7 @@ async function seedDatabase(targetUri, label) {
     const exp1 = new Expense({
       companyId: acmeCorp._id,
       uploadedBy: sarahFinance._id,
+      employeeId: 'EMP-1042',
       category: 'Travel & Accommodation',
       amount: 12500.00,
       date: new Date(now.getTime() - 3 * 86400000),
@@ -336,6 +342,7 @@ async function seedDatabase(targetUri, label) {
     const exp2 = new Expense({
       companyId: acmeCorp._id,
       uploadedBy: alexEmployee._id,
+      employeeId: 'EMP-1088',
       category: 'Meals & Entertainment',
       amount: 3800.00,
       date: new Date(now.getTime() - 4 * 86400000),
@@ -352,6 +359,7 @@ async function seedDatabase(targetUri, label) {
     const exp3 = new Expense({
       companyId: acmeCorp._id,
       uploadedBy: acmeAdmin._id,
+      employeeId: 'EMP-1001',
       category: 'Software Subscriptions',
       amount: 1850.00,
       date: new Date(now.getTime() - 8 * 86400000),
@@ -368,6 +376,7 @@ async function seedDatabase(targetUri, label) {
     const exp4 = new Expense({
       companyId: acmeCorp._id,
       uploadedBy: sarahFinance._id,
+      employeeId: 'EMP-1042',
       category: 'Office Supplies',
       amount: 18400.00,
       date: new Date(now.getTime() - 14 * 86400000),

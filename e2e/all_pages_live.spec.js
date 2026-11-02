@@ -15,6 +15,7 @@ test.describe('Flow 5: Live Data Audit Across All Application Pages', () => {
       { url: '/dashboard', title: 'Company Dashboard', textCheck: 'Acme Corp' },
       { url: '/invoices', title: 'Invoices', textCheck: 'Amazon Web Services' },
       { url: '/expenses', title: 'Expenses', textCheck: 'Travel' },
+      { url: '/benefits-utilized', title: 'Benefits Utilized', textCheck: 'Benefits' },
       { url: '/bank-reconciliation', title: 'Bank Reconciliation', textCheck: 'AMAZON WEB SERVICES' },
       { url: '/payments', title: 'Payments', textCheck: 'Dell Technologies' },
       { url: '/fraud-risk', title: 'Fraud & Risk Control', textCheck: 'Micr0s0ft' },

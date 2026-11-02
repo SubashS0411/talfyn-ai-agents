@@ -24,6 +24,7 @@ const auditRoutes = require('./routes/audit');
 const integrationsRoutes = require('./routes/integrations');
 const documentsRoutes = require('./routes/documents');
 const emailRoutes = require('./routes/email');
+const benefitsUtilizedRoutes = require('./routes/benefitsUtilized');
 const invoiceAgentRoutes  = require('./routes/invoiceAgentRoutes');
 const expenseAgentRoutes  = require('./routes/expenseAgentRoutes');
 const bankReconAgentRoutes = require('./routes/bankReconAgentRoutes');
@@ -123,6 +124,7 @@ app.use('/api/audit', auditRoutes);
 app.use('/api/integrations', integrationsRoutes);
 app.use('/api/documents', documentsRoutes);
 app.use('/api/email', emailRoutes);
+app.use('/api/benefits-utilized', benefitsUtilizedRoutes);
 
 // ── Central Orchestrator & Agent routes ───────────────────────────────────────
 app.use('/api/orchestrator',     orchestratorRoutes);

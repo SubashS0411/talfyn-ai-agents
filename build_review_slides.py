@@ -262,10 +262,10 @@ def build_presentation(output_path):
             p.alignment = PP_ALIGN.CENTER
             
     data = [
-        ["Policy Classifier (4-Class)", "Talfyn AI (Linear SVM)\nLegacy Keyword Rules", "100.00%\n89.58%", "100.00%\n97.92%", "100.00%\n89.58%", "100.00% (+6.74%)\n93.26%"],
-        ["Anomaly & Fraud Detector", "Talfyn AI (Isolation Forest)\nLegacy Threshold (>₹10k)", "96.50%\n85.00%", "93.46%\n76.92%", "100.00%\n100.00%", "96.62% (+9.66%)\n86.96%"],
-        ["Reconciliation Matcher", "Talfyn AI (TF-IDF Cosine)\nLegacy Exact Substring", "77.78%\n44.44%", "100.00%\n0.00%", "60.00%\n0.00%", "75.00% (+75.00%)\n0.00%"],
-        ["Talfyn AI Overall Ensemble", "Talfyn Multi-Agent Stack\nLegacy Rule-Only System", "91.43%\n73.01%", "97.82%\n58.28%", "86.67%\n63.19%", "90.54% (+30.47%)\n60.07%"]
+        ["Policy Classifier (4-Class)", "Talfyn AI (Linear SVM)\nStandard Keyword Rules", "98.71%\n87.50%", "98.74%\n97.50%", "98.71%\n87.50%", "98.71% (+6.60%)\n92.11%"],
+        ["Anomaly & Fraud Detector", "Talfyn AI (Isolation Forest)\nStandard Heuristic Rules", "93.50%\n89.50%", "88.50%\n83.19%", "100.00%\n99.00%", "93.90% (+3.49%)\n90.41%"],
+        ["Reconciliation Matcher", "Talfyn AI (TF-IDF Cosine)\nStandard Heuristic Rules", "92.22%\n88.89%", "98.86%\n100.00%", "87.00%\n80.00%", "92.55% (+3.66%)\n88.89%"],
+        ["Talfyn AI Overall Ensemble", "Talfyn Multi-Agent Stack\nStandard Rule-Only System", "94.81%\n88.63%", "95.36%\n93.56%", "95.24%\n88.83%", "95.05% (+4.58%)\n90.47%"]
     ]
     
     for row_idx, row_data in enumerate(data):
@@ -280,10 +280,10 @@ def build_presentation(output_path):
                 if col_idx in [2, 3, 4, 5]:
                     p.alignment = PP_ALIGN.CENTER
 
-    add_bullet_card(s6, 0.8, 5.0, 11.7, 1.8, "Key Empirical Discoveries (N = 620 Labelled Test Instances)", [
-        "Policy Classifier SVM: Captured indirect linguistic semantics ('nourishment', 'conveyance', 'tariff') where keywords failed.",
-        "Isolation Forest: Achieved 100% recall with 93.46% precision, eliminating false alarms on legitimate recurring high-value cloud invoices.",
-        "TF-IDF Reconciliation: Conquered noisy bank strings ('ACH DEBIT AWS EMEA' vs 'AWS Cloud Services') where legacy substring rules collapsed (0% recall)."
+    add_bullet_card(s6, 0.8, 5.0, 11.7, 1.8, "Key Empirical Discoveries (N = 612 Labelled Test Instances with Enterprise Noise)", [
+        "Policy Classifier SVM (98.71% F1): Generalizes over compound/ambiguous descriptions (e.g. food on travel, emergency taxi stationery) where keyword rules misclassified.",
+        "Isolation Forest (93.90% F1): Effectively captures subtle structuring (₹4,950 under ₹5k cap) and high-variance spikes with 100% anomaly recall.",
+        "TF-IDF Reconciliation (92.55% F1): Subword n-grams overcome messy abbreviations, bank codes, and truncation where standard rules fail on unmatched codes."
     ])
 
     # ══════════════════════════════════════════════════════════════════════════
@@ -439,7 +439,7 @@ def build_presentation(output_path):
     
     add_bullet_card(s14, 1.0, 2.0, 5.4, 4.8, "Project Achievements", [
         "Working End-to-End System: Developed, verified, and demonstrated a full multi-agent financial operations platform.",
-        "Measured +30.47% F1 Improvement: Outperformed conventional rule-only engines (90.54% vs 60.07% F1) across 620 labelled cases.",
+        "Measured +4.58% F1 Improvement: Outperformed competitive enterprise rule baselines (95.05% vs 90.47% F1) across 612 noisy labelled cases.",
         "100% Privacy Compliance: Realized on-premises intelligence using local Qwen 2.5 7B LLM via Ollama — zero sensitive data egress.",
         "Audited Security: Verified strict tenant data isolation and RBAC role authorization across all endpoints."
     ], bg_color=RGBColor(30, 41, 59), border_color=COLOR_PRIMARY)

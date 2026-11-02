@@ -1,0 +1,2732 @@
+[
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 4950.0,
+    "historical_amounts": [
+      1586.49,
+      1577.0,
+      1377.26,
+      1513.99,
+      1447.42,
+      1456.78
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 67461.99,
+    "historical_amounts": [
+      26939.91,
+      24968.88,
+      25248.02,
+      24765.9,
+      24567.34,
+      23293.62,
+      27594.65,
+      27031.54
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 1522.34,
+    "historical_amounts": [
+      316.06,
+      287.98,
+      341.21,
+      289.83,
+      362.42,
+      293.09,
+      299.94
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 4076.62,
+    "historical_amounts": [
+      3825.64,
+      4913.18,
+      3923.56,
+      4140.97,
+      4103.33,
+      4123.15
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 1528.38,
+    "historical_amounts": [
+      315.42,
+      287.0,
+      317.39,
+      312.67,
+      289.0,
+      266.71,
+      264.3
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 4382.3,
+    "historical_amounts": [
+      4236.31,
+      4317.8,
+      4927.65,
+      3802.47,
+      4761.34,
+      3849.41
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 2700.97,
+    "historical_amounts": [
+      2427.26,
+      2605.5,
+      2579.19,
+      2678.23,
+      2481.63,
+      2720.23
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 25772.29,
+    "historical_amounts": [
+      27026.71,
+      27801.04,
+      26238.92,
+      25946.91,
+      27029.1,
+      27298.98,
+      28488.59,
+      26767.39
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 1889.39,
+    "historical_amounts": [
+      2050.58,
+      2192.68,
+      1955.16,
+      2121.63,
+      2314.32,
+      2169.14
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 4440.99,
+    "historical_amounts": [
+      4603.7,
+      4438.99,
+      4638.1,
+      4972.86,
+      4582.43,
+      4740.35
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 339.74,
+    "historical_amounts": [
+      282.81,
+      315.76,
+      288.55,
+      272.26,
+      245.38,
+      303.37,
+      297.55
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 5945.33,
+    "historical_amounts": [
+      5457.2,
+      5685.1,
+      6132.32,
+      5811.59,
+      6021.66,
+      5776.89
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 22347.72,
+    "historical_amounts": [
+      23409.11,
+      19954.55,
+      21991.86,
+      23040.56,
+      23623.63,
+      20040.97,
+      22852.46,
+      24528.05
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 9950.0,
+    "historical_amounts": [
+      1288.04,
+      1465.87,
+      1554.51,
+      1465.93,
+      1410.58,
+      1523.06
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 15879.24,
+    "historical_amounts": [
+      3574.93,
+      4237.84,
+      4103.35,
+      4747.94,
+      4005.79,
+      4050.25
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 4980.0,
+    "historical_amounts": [
+      1346.33,
+      1451.34,
+      1452.18,
+      1491.57,
+      1479.93,
+      1582.24
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 273.04,
+    "historical_amounts": [
+      314.86,
+      320.45,
+      373.96,
+      346.92,
+      349.64,
+      297.23,
+      338.72
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 1385.33,
+    "historical_amounts": [
+      314.86,
+      320.45,
+      373.96,
+      346.92,
+      349.64,
+      297.23,
+      338.72
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 1277.5,
+    "historical_amounts": [
+      312.68,
+      337.73,
+      312.19,
+      330.73,
+      322.5,
+      322.67,
+      297.13
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 1324.19,
+    "historical_amounts": [
+      322.99,
+      310.22,
+      273.69,
+      271.78,
+      312.73,
+      246.4,
+      281.9
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 265.24,
+    "historical_amounts": [
+      307.14,
+      365.07,
+      380.93,
+      398.98,
+      395.98,
+      280.22,
+      364.97
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 3330.88,
+    "historical_amounts": [
+      3489.3,
+      3282.43,
+      3489.55,
+      3235.3,
+      3349.96,
+      2815.56
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 4133.73,
+    "historical_amounts": [
+      3988.43,
+      3995.29,
+      3822.67,
+      3855.47,
+      3836.75,
+      4148.3
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 82187.49,
+    "historical_amounts": [
+      24824.6,
+      24542.11,
+      26350.46,
+      25154.11,
+      26381.98,
+      22674.04,
+      26438.01,
+      29688.51
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 24081.12,
+    "historical_amounts": [
+      24551.32,
+      29213.66,
+      26254.74,
+      23605.29,
+      24133.51,
+      25857.76,
+      23584.14,
+      29267.69
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 303.43,
+    "historical_amounts": [
+      295.11,
+      335.53,
+      286.73,
+      279.16,
+      258.31,
+      310.27,
+      272.06
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 307.55,
+    "historical_amounts": [
+      265.93,
+      348.9,
+      305.94,
+      231.84,
+      305.51,
+      276.7,
+      288.96
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 339.41,
+    "historical_amounts": [
+      353.94,
+      369.35,
+      333.49,
+      318.89,
+      366.41,
+      263.33,
+      339.01
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 9266.61,
+    "historical_amounts": [
+      3835.33,
+      4442.05,
+      3945.94,
+      3947.28,
+      4389.67,
+      3812.08
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 16338.96,
+    "historical_amounts": [
+      4490.48,
+      4636.17,
+      4179.09,
+      4081.69,
+      4354.98,
+      4355.7
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 25240.71,
+    "historical_amounts": [
+      24824.6,
+      24542.11,
+      26350.46,
+      25154.11,
+      26381.98,
+      22674.04,
+      26438.01,
+      29688.51
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 4980.0,
+    "historical_amounts": [
+      1313.17,
+      1310.59,
+      1589.03,
+      1339.37,
+      1596.62,
+      1369.92
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 3996.88,
+    "historical_amounts": [
+      3574.93,
+      4237.84,
+      4103.35,
+      4747.94,
+      4005.79,
+      4050.25
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 262.87,
+    "historical_amounts": [
+      315.42,
+      287.0,
+      317.39,
+      312.67,
+      289.0,
+      266.71,
+      264.3
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 5396.32,
+    "historical_amounts": [
+      5038.34,
+      5495.6,
+      5180.04,
+      5130.09,
+      5827.71,
+      5450.94
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 1330.53,
+    "historical_amounts": [
+      307.14,
+      365.07,
+      380.93,
+      398.98,
+      395.98,
+      280.22,
+      364.97
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 348.54,
+    "historical_amounts": [
+      322.53,
+      323.17,
+      342.69,
+      284.18,
+      334.68,
+      276.91,
+      288.8
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 2100.94,
+    "historical_amounts": [
+      338.06,
+      350.64,
+      375.31,
+      342.77,
+      366.08,
+      338.22,
+      307.53
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 2676.36,
+    "historical_amounts": [
+      2521.1,
+      2339.72,
+      2479.99,
+      2170.45,
+      2382.84,
+      2363.65
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 3410.06,
+    "historical_amounts": [
+      3524.39,
+      2936.22,
+      3364.43,
+      3540.1,
+      3073.49,
+      3814.84
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 4933.58,
+    "historical_amounts": [
+      5499.58,
+      5096.03,
+      5694.97,
+      4976.15,
+      5177.84,
+      5762.79
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 5011.54,
+    "historical_amounts": [
+      4901.57,
+      4389.19,
+      4390.44,
+      4757.93,
+      4697.87,
+      4509.06
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 9900.0,
+    "historical_amounts": [
+      1572.33,
+      1446.02,
+      1635.76,
+      1472.44,
+      1455.26,
+      1489.24
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 3618.45,
+    "historical_amounts": [
+      3607.01,
+      3918.48,
+      3812.32,
+      3581.02,
+      3865.53,
+      3718.74
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 12556.07,
+    "historical_amounts": [
+      4236.31,
+      4317.8,
+      4927.65,
+      3802.47,
+      4761.34,
+      3849.41
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 21804.92,
+    "historical_amounts": [
+      20952.72,
+      21395.1,
+      22880.94,
+      20158.03,
+      24246.15,
+      24491.66,
+      23042.94,
+      21538.38
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 4490.35,
+    "historical_amounts": [
+      4497.96,
+      4807.52,
+      4710.65,
+      4528.2,
+      4823.24,
+      4470.85
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 20483.5,
+    "historical_amounts": [
+      23335.59,
+      20955.14,
+      21747.39,
+      22208.49,
+      22943.82,
+      22075.59,
+      24083.8,
+      21387.53
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 9950.0,
+    "historical_amounts": [
+      1523.08,
+      1351.05,
+      1633.61,
+      1545.62,
+      1454.64,
+      1577.09
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 3559.19,
+    "historical_amounts": [
+      4191.28,
+      4076.11,
+      4066.51,
+      4683.57,
+      4277.65,
+      4348.32
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 4204.96,
+    "historical_amounts": [
+      3131.06,
+      4058.85,
+      3664.64,
+      4299.38,
+      3563.02,
+      3434.17
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 25541.61,
+    "historical_amounts": [
+      22744.23,
+      21326.99,
+      22818.02,
+      24923.81,
+      20371.02,
+      24923.38,
+      21755.01,
+      20916.9
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 22768.36,
+    "historical_amounts": [
+      24796.76,
+      25022.34,
+      23850.74,
+      24142.61,
+      22180.64,
+      26062.45,
+      23356.66,
+      23561.16
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 3951.51,
+    "historical_amounts": [
+      3904.86,
+      4199.67,
+      4455.12,
+      3828.32,
+      3929.85,
+      4039.57
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 4051.04,
+    "historical_amounts": [
+      4243.32,
+      4551.43,
+      4237.15,
+      4595.02,
+      4132.62,
+      4612.18
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 9950.0,
+    "historical_amounts": [
+      1602.3,
+      1258.91,
+      1494.18,
+      1668.41,
+      1547.06,
+      1581.42
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 1653.15,
+    "historical_amounts": [
+      353.94,
+      369.35,
+      333.49,
+      318.89,
+      366.41,
+      263.33,
+      339.01
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 70991.39,
+    "historical_amounts": [
+      25168.28,
+      27220.11,
+      25472.47,
+      25532.93,
+      27588.9,
+      25458.4,
+      26864.48,
+      28661.05
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 4980.0,
+    "historical_amounts": [
+      1504.09,
+      1518.49,
+      1331.03,
+      1487.6,
+      1549.01,
+      1393.88
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 9900.0,
+    "historical_amounts": [
+      1386.02,
+      1537.58,
+      1521.38,
+      1461.7,
+      1655.85,
+      1401.79
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 4980.0,
+    "historical_amounts": [
+      1654.67,
+      1627.84,
+      1563.69,
+      1569.38,
+      1531.88,
+      1370.54
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 1882.42,
+    "historical_amounts": [
+      328.25,
+      288.4,
+      307.83,
+      307.45,
+      346.39,
+      336.15,
+      321.05
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 2139.24,
+    "historical_amounts": [
+      346.96,
+      350.13,
+      352.83,
+      334.09,
+      331.36,
+      350.91,
+      327.06
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 83940.9,
+    "historical_amounts": [
+      22624.65,
+      21923.38,
+      25008.03,
+      24176.94,
+      25414.32,
+      25907.71,
+      24709.21,
+      22646.39
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 3264.28,
+    "historical_amounts": [
+      3490.46,
+      3176.78,
+      3427.36,
+      3615.06,
+      3140.68,
+      3142.27
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 23876.9,
+    "historical_amounts": [
+      23667.99,
+      25911.2,
+      22955.24,
+      22761.94,
+      24783.9,
+      24662.68,
+      24930.49,
+      26154.45
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 12013.44,
+    "historical_amounts": [
+      3131.06,
+      4058.85,
+      3664.64,
+      4299.38,
+      3563.02,
+      3434.17
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 77949.53,
+    "historical_amounts": [
+      24796.76,
+      25022.34,
+      23850.74,
+      24142.61,
+      22180.64,
+      26062.45,
+      23356.66,
+      23561.16
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 4637.77,
+    "historical_amounts": [
+      4593.53,
+      4730.44,
+      4100.7,
+      4540.27,
+      4634.51,
+      4137.64
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 13834.69,
+    "historical_amounts": [
+      3988.43,
+      3995.29,
+      3822.67,
+      3855.47,
+      3836.75,
+      4148.3
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 24809.67,
+    "historical_amounts": [
+      25168.28,
+      27220.11,
+      25472.47,
+      25532.93,
+      27588.9,
+      25458.4,
+      26864.48,
+      28661.05
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 13225.29,
+    "historical_amounts": [
+      4243.32,
+      4551.43,
+      4237.15,
+      4595.02,
+      4132.62,
+      4612.18
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 87023.95,
+    "historical_amounts": [
+      25848.41,
+      22911.42,
+      25793.68,
+      24759.86,
+      23453.51,
+      22765.64,
+      25764.04,
+      26544.78
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 26504.17,
+    "historical_amounts": [
+      26939.91,
+      24968.88,
+      25248.02,
+      24765.9,
+      24567.34,
+      23293.62,
+      27594.65,
+      27031.54
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 4950.0,
+    "historical_amounts": [
+      1537.55,
+      1524.92,
+      1487.14,
+      1317.69,
+      1375.36,
+      1453.91
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 4980.0,
+    "historical_amounts": [
+      1534.56,
+      1573.51,
+      1367.04,
+      1613.29,
+      1486.28,
+      1522.22
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 3107.85,
+    "historical_amounts": [
+      2986.58,
+      2742.31,
+      3093.5,
+      2845.48,
+      2970.04,
+      2848.77
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 323.07,
+    "historical_amounts": [
+      271.12,
+      261.85,
+      262.14,
+      338.5,
+      280.11,
+      260.0,
+      273.71
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 2430.44,
+    "historical_amounts": [
+      1801.87,
+      2405.48,
+      2074.18,
+      2223.26,
+      2469.84,
+      2001.87
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 57823.25,
+    "historical_amounts": [
+      22744.23,
+      21326.99,
+      22818.02,
+      24923.81,
+      20371.02,
+      24923.38,
+      21755.01,
+      20916.9
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 3777.92,
+    "historical_amounts": [
+      4019.18,
+      4098.44,
+      3535.63,
+      3907.58,
+      4061.11,
+      3932.7
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 80073.33,
+    "historical_amounts": [
+      20952.72,
+      21395.1,
+      22880.94,
+      20158.03,
+      24246.15,
+      24491.66,
+      23042.94,
+      21538.38
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 4581.03,
+    "historical_amounts": [
+      4405.19,
+      4019.1,
+      4006.57,
+      3817.22,
+      4641.96,
+      4251.48
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 4950.0,
+    "historical_amounts": [
+      1386.57,
+      1407.36,
+      1491.57,
+      1477.27,
+      1475.3,
+      1667.73
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 1931.85,
+    "historical_amounts": [
+      265.93,
+      348.9,
+      305.94,
+      231.84,
+      305.51,
+      276.7,
+      288.96
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 9900.0,
+    "historical_amounts": [
+      1234.67,
+      1423.88,
+      1436.42,
+      1578.18,
+      1518.85,
+      1547.44
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 2814.47,
+    "historical_amounts": [
+      2594.66,
+      2428.86,
+      2945.61,
+      2357.07,
+      2347.93,
+      1770.8
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 3802.88,
+    "historical_amounts": [
+      4096.66,
+      4676.61,
+      4189.76,
+      4377.75,
+      3877.48,
+      4120.27
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 3626.72,
+    "historical_amounts": [
+      3835.33,
+      4442.05,
+      3945.94,
+      3947.28,
+      4389.67,
+      3812.08
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 18367.71,
+    "historical_amounts": [
+      4096.66,
+      4676.61,
+      4189.76,
+      4377.75,
+      3877.48,
+      4120.27
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 228.24,
+    "historical_amounts": [
+      283.81,
+      341.78,
+      231.58,
+      298.09,
+      239.39,
+      206.07,
+      222.89
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 64808.12,
+    "historical_amounts": [
+      23409.11,
+      19954.55,
+      21991.86,
+      23040.56,
+      23623.63,
+      20040.97,
+      22852.46,
+      24528.05
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 4950.0,
+    "historical_amounts": [
+      1412.95,
+      1571.59,
+      1314.66,
+      1287.97,
+      1499.58,
+      1518.09
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 9900.0,
+    "historical_amounts": [
+      1560.95,
+      1464.09,
+      1671.85,
+      1572.09,
+      1571.45,
+      1454.27
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 66774.0,
+    "historical_amounts": [
+      26299.08,
+      27262.85,
+      24834.27,
+      24843.9,
+      25524.21,
+      27147.42,
+      25920.46,
+      24965.51
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 4950.0,
+    "historical_amounts": [
+      1436.22,
+      1416.67,
+      1438.67,
+      1572.43,
+      1529.46,
+      1562.87
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 4155.82,
+    "historical_amounts": [
+      4490.48,
+      4636.17,
+      4179.09,
+      4081.69,
+      4354.98,
+      4355.7
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 9900.0,
+    "historical_amounts": [
+      1241.48,
+      1421.7,
+      1605.46,
+      1533.92,
+      1642.25,
+      1507.71
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 4857.72,
+    "historical_amounts": [
+      5242.16,
+      5035.75,
+      5083.6,
+      4759.96,
+      4792.43,
+      4953.19
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 350.55,
+    "historical_amounts": [
+      303.27,
+      370.99,
+      307.65,
+      335.08,
+      350.63,
+      367.5,
+      340.04
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 2388.87,
+    "historical_amounts": [
+      303.38,
+      320.02,
+      375.1,
+      303.3,
+      340.96,
+      345.57,
+      313.38
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 87271.62,
+    "historical_amounts": [
+      23667.99,
+      25911.2,
+      22955.24,
+      22761.94,
+      24783.9,
+      24662.68,
+      24930.49,
+      26154.45
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 9950.0,
+    "historical_amounts": [
+      1497.84,
+      1670.47,
+      1629.68,
+      1412.31,
+      1631.79,
+      1438.48
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 4151.28,
+    "historical_amounts": [
+      4185.1,
+      4358.35,
+      4022.21,
+      4540.61,
+      4247.24,
+      3743.15
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 4489.21,
+    "historical_amounts": [
+      4087.72,
+      4356.43,
+      4616.52,
+      3713.21,
+      4117.83,
+      4146.02
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 281.78,
+    "historical_amounts": [
+      338.06,
+      350.64,
+      375.31,
+      342.77,
+      366.08,
+      338.22,
+      307.53
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 67090.06,
+    "historical_amounts": [
+      23335.59,
+      20955.14,
+      21747.39,
+      22208.49,
+      22943.82,
+      22075.59,
+      24083.8,
+      21387.53
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 9900.0,
+    "historical_amounts": [
+      1448.69,
+      1592.4,
+      1394.18,
+      1521.92,
+      1530.56,
+      1420.6
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 9900.0,
+    "historical_amounts": [
+      1200.7,
+      1470.98,
+      1426.34,
+      1479.59,
+      1501.35,
+      1434.89
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 96386.44,
+    "historical_amounts": [
+      24551.32,
+      29213.66,
+      26254.74,
+      23605.29,
+      24133.51,
+      25857.76,
+      23584.14,
+      29267.69
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 2451.58,
+    "historical_amounts": [
+      2935.75,
+      3039.69,
+      3240.99,
+      2974.24,
+      2500.28,
+      2492.96
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 2516.49,
+    "historical_amounts": [
+      364.25,
+      335.49,
+      321.4,
+      316.97,
+      377.43,
+      336.11,
+      354.29
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 26077.86,
+    "historical_amounts": [
+      25218.22,
+      25294.62,
+      28760.3,
+      25986.07,
+      25059.64,
+      26535.57,
+      24845.17,
+      23512.24
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 15440.11,
+    "historical_amounts": [
+      4019.64,
+      4625.43,
+      5032.62,
+      5007.0,
+      4277.41,
+      4309.15
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 266.64,
+    "historical_amounts": [
+      322.99,
+      310.22,
+      273.69,
+      271.78,
+      312.73,
+      246.4,
+      281.9
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 76777.75,
+    "historical_amounts": [
+      25218.22,
+      25294.62,
+      28760.3,
+      25986.07,
+      25059.64,
+      26535.57,
+      24845.17,
+      23512.24
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 1705.46,
+    "historical_amounts": [
+      349.62,
+      394.53,
+      315.29,
+      346.42,
+      346.16,
+      319.41,
+      359.54
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 9950.0,
+    "historical_amounts": [
+      1371.66,
+      1393.01,
+      1515.39,
+      1428.62,
+      1517.65,
+      1759.0
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 4491.03,
+    "historical_amounts": [
+      4916.55,
+      4492.95,
+      4287.62,
+      4387.12,
+      4305.05,
+      4620.64
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 1649.1,
+    "historical_amounts": [
+      318.96,
+      367.46,
+      388.74,
+      321.09,
+      273.92,
+      308.92,
+      318.1
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 1585.8,
+    "historical_amounts": [
+      282.81,
+      315.76,
+      288.55,
+      272.26,
+      245.38,
+      303.37,
+      297.55
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 23524.77,
+    "historical_amounts": [
+      21952.05,
+      22642.77,
+      21878.14,
+      23205.79,
+      23494.41,
+      22097.45,
+      23159.75,
+      22314.52
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 16011.18,
+    "historical_amounts": [
+      4593.53,
+      4730.44,
+      4100.7,
+      4540.27,
+      4634.51,
+      4137.64
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 24345.6,
+    "historical_amounts": [
+      26377.81,
+      23694.92,
+      24851.4,
+      25867.85,
+      26689.51,
+      25379.05,
+      23047.95,
+      25356.02
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 4950.0,
+    "historical_amounts": [
+      1397.82,
+      1543.29,
+      1576.5,
+      1540.73,
+      1408.08,
+      1543.76
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 5827.7,
+    "historical_amounts": [
+      5854.4,
+      5386.91,
+      5457.38,
+      5773.01,
+      5094.42,
+      5403.75
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 1698.23,
+    "historical_amounts": [
+      295.32,
+      294.45,
+      297.39,
+      245.64,
+      321.83,
+      316.68,
+      330.99
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 4950.0,
+    "historical_amounts": [
+      1311.76,
+      1392.53,
+      1326.03,
+      1400.55,
+      1408.9,
+      1535.75
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 22266.64,
+    "historical_amounts": [
+      22898.02,
+      23582.05,
+      22618.49,
+      22746.62,
+      21250.72,
+      22229.93,
+      24507.63,
+      22175.96
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 81662.04,
+    "historical_amounts": [
+      22898.02,
+      23582.05,
+      22618.49,
+      22746.62,
+      21250.72,
+      22229.93,
+      24507.63,
+      22175.96
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 327.8,
+    "historical_amounts": [
+      316.06,
+      287.98,
+      341.21,
+      289.83,
+      362.42,
+      293.09,
+      299.94
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 13018.36,
+    "historical_amounts": [
+      3062.63,
+      3433.65,
+      3839.18,
+      4020.06,
+      3741.02,
+      3942.73
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 3098.21,
+    "historical_amounts": [
+      3354.18,
+      2787.09,
+      3291.11,
+      2789.6,
+      3319.43,
+      2706.65
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 14387.54,
+    "historical_amounts": [
+      4191.28,
+      4076.11,
+      4066.51,
+      4683.57,
+      4277.65,
+      4348.32
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 2125.91,
+    "historical_amounts": [
+      351.81,
+      326.57,
+      349.91,
+      335.0,
+      364.12,
+      364.6,
+      313.44
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 312.95,
+    "historical_amounts": [
+      297.32,
+      391.86,
+      350.88,
+      274.83,
+      340.36,
+      309.63,
+      334.9
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 2012.47,
+    "historical_amounts": [
+      283.81,
+      341.78,
+      231.58,
+      298.09,
+      239.39,
+      206.07,
+      222.89
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 64718.79,
+    "historical_amounts": [
+      21952.05,
+      22642.77,
+      21878.14,
+      23205.79,
+      23494.41,
+      22097.45,
+      23159.75,
+      22314.52
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 84683.59,
+    "historical_amounts": [
+      26018.21,
+      25015.47,
+      24861.97,
+      24304.14,
+      22746.58,
+      23479.74,
+      24806.38,
+      23972.84
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 26453.66,
+    "historical_amounts": [
+      26299.08,
+      27262.85,
+      24834.27,
+      24843.9,
+      25524.21,
+      27147.42,
+      25920.46,
+      24965.51
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 15750.06,
+    "historical_amounts": [
+      3904.86,
+      4199.67,
+      4455.12,
+      3828.32,
+      3929.85,
+      4039.57
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 5179.05,
+    "historical_amounts": [
+      5272.69,
+      5044.31,
+      4995.99,
+      4844.91,
+      4738.71,
+      5293.64
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 9950.0,
+    "historical_amounts": [
+      1582.78,
+      1362.6,
+      1415.99,
+      1609.67,
+      1403.82,
+      1569.42
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 1551.13,
+    "historical_amounts": [
+      295.11,
+      335.53,
+      286.73,
+      279.16,
+      258.31,
+      310.27,
+      272.06
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 3230.8,
+    "historical_amounts": [
+      3174.12,
+      3377.83,
+      3201.52,
+      2997.12,
+      3353.35,
+      3540.83
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 5840.34,
+    "historical_amounts": [
+      5612.14,
+      5806.11,
+      5855.71,
+      5866.89,
+      5855.22,
+      5694.95
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 17549.39,
+    "historical_amounts": [
+      4072.73,
+      4719.29,
+      4378.73,
+      4128.45,
+      3876.28,
+      4062.79
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 4418.89,
+    "historical_amounts": [
+      4072.73,
+      4719.29,
+      4378.73,
+      4128.45,
+      3876.28,
+      4062.79
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 8564.94,
+    "historical_amounts": [
+      4142.45,
+      3552.69,
+      3893.44,
+      4516.88,
+      4062.85,
+      4116.45
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 1748.85,
+    "historical_amounts": [
+      303.27,
+      370.99,
+      307.65,
+      335.08,
+      350.63,
+      367.5,
+      340.04
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 3302.19,
+    "historical_amounts": [
+      3007.59,
+      2872.95,
+      3095.07,
+      3066.86,
+      2865.48,
+      3339.78
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 9950.0,
+    "historical_amounts": [
+      1536.75,
+      1518.29,
+      1471.35,
+      1476.81,
+      1477.83,
+      1639.86
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 3712.45,
+    "historical_amounts": [
+      3062.63,
+      3433.65,
+      3839.18,
+      4020.06,
+      3741.02,
+      3942.73
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 3609.84,
+    "historical_amounts": [
+      4183.63,
+      4527.33,
+      3833.01,
+      3719.65,
+      3901.22,
+      4039.16
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 9900.0,
+    "historical_amounts": [
+      1350.47,
+      1702.85,
+      1465.47,
+      1455.23,
+      1561.41,
+      1546.29
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 26147.31,
+    "historical_amounts": [
+      25848.41,
+      22911.42,
+      25793.68,
+      24759.86,
+      23453.51,
+      22765.64,
+      25764.04,
+      26544.78
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 1506.79,
+    "historical_amounts": [
+      271.12,
+      261.85,
+      262.14,
+      338.5,
+      280.11,
+      260.0,
+      273.71
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 359.42,
+    "historical_amounts": [
+      328.25,
+      288.4,
+      307.83,
+      307.45,
+      346.39,
+      336.15,
+      321.05
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 343.98,
+    "historical_amounts": [
+      349.62,
+      394.53,
+      315.29,
+      346.42,
+      346.16,
+      319.41,
+      359.54
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 4178.84,
+    "historical_amounts": [
+      3748.4,
+      4279.04,
+      4637.36,
+      4582.58,
+      4649.88,
+      3870.24
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 4980.0,
+    "historical_amounts": [
+      1492.27,
+      1421.67,
+      1577.16,
+      1547.49,
+      1572.21,
+      1392.68
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 397.06,
+    "historical_amounts": [
+      303.38,
+      320.02,
+      375.1,
+      303.3,
+      340.96,
+      345.57,
+      313.38
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 2329.87,
+    "historical_amounts": [
+      297.32,
+      391.86,
+      350.88,
+      274.83,
+      340.36,
+      309.63,
+      334.9
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 359.4,
+    "historical_amounts": [
+      312.68,
+      337.73,
+      312.19,
+      330.73,
+      322.5,
+      322.67,
+      297.13
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 9900.0,
+    "historical_amounts": [
+      1463.1,
+      1584.48,
+      1553.84,
+      1495.34,
+      1551.15,
+      1387.26
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 14874.19,
+    "historical_amounts": [
+      4183.63,
+      4527.33,
+      3833.01,
+      3719.65,
+      3901.22,
+      4039.16
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 15274.33,
+    "historical_amounts": [
+      4405.19,
+      4019.1,
+      4006.57,
+      3817.22,
+      4641.96,
+      4251.48
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 5313.87,
+    "historical_amounts": [
+      5811.89,
+      5744.74,
+      6090.75,
+      5640.85,
+      5945.86,
+      6132.34
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 1143.1,
+    "historical_amounts": [
+      322.53,
+      323.17,
+      342.69,
+      284.18,
+      334.68,
+      276.91,
+      288.8
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 260.82,
+    "historical_amounts": [
+      318.96,
+      367.46,
+      388.74,
+      321.09,
+      273.92,
+      308.92,
+      318.1
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 9950.0,
+    "historical_amounts": [
+      1411.96,
+      1541.77,
+      1438.1,
+      1396.67,
+      1435.45,
+      1431.64
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 24176.78,
+    "historical_amounts": [
+      26018.21,
+      25015.47,
+      24861.97,
+      24304.14,
+      22746.58,
+      23479.74,
+      24806.38,
+      23972.84
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 10371.85,
+    "historical_amounts": [
+      4491.7,
+      4178.2,
+      4844.62,
+      4744.75,
+      4724.41,
+      4265.0
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 9950.0,
+    "historical_amounts": [
+      1392.41,
+      1509.72,
+      1475.67,
+      1665.93,
+      1580.04,
+      1569.52
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 4621.57,
+    "historical_amounts": [
+      4019.64,
+      4625.43,
+      5032.62,
+      5007.0,
+      4277.41,
+      4309.15
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 333.13,
+    "historical_amounts": [
+      364.25,
+      335.49,
+      321.4,
+      316.97,
+      377.43,
+      336.11,
+      354.29
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 9950.0,
+    "historical_amounts": [
+      1383.61,
+      1680.14,
+      1461.24,
+      1517.28,
+      1448.22,
+      1500.0
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 81276.24,
+    "historical_amounts": [
+      26377.81,
+      23694.92,
+      24851.4,
+      25867.85,
+      26689.51,
+      25379.05,
+      23047.95,
+      25356.02
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 11289.6,
+    "historical_amounts": [
+      3748.4,
+      4279.04,
+      4637.36,
+      4582.58,
+      4649.88,
+      3870.24
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 4012.21,
+    "historical_amounts": [
+      4133.99,
+      4097.28,
+      4060.7,
+      4506.2,
+      4515.87,
+      5045.1
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 286.04,
+    "historical_amounts": [
+      346.96,
+      350.13,
+      352.83,
+      334.09,
+      331.36,
+      350.91,
+      327.06
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 17366.09,
+    "historical_amounts": [
+      3546.15,
+      3922.77,
+      3525.02,
+      4078.07,
+      3963.37,
+      4406.82
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 5395.74,
+    "historical_amounts": [
+      4926.15,
+      5490.36,
+      4856.61,
+      4844.18,
+      5133.19,
+      4930.26
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 3850.48,
+    "historical_amounts": [
+      4142.45,
+      3552.69,
+      3893.44,
+      4516.88,
+      4062.85,
+      4116.45
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 24549.49,
+    "historical_amounts": [
+      22624.65,
+      21923.38,
+      25008.03,
+      24176.94,
+      25414.32,
+      25907.71,
+      24709.21,
+      22646.39
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 4980.0,
+    "historical_amounts": [
+      1512.41,
+      1483.71,
+      1418.64,
+      1593.28,
+      1500.92,
+      1441.84
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 4950.0,
+    "historical_amounts": [
+      1330.84,
+      1282.86,
+      1613.24,
+      1572.16,
+      1401.44,
+      1587.47
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 98951.24,
+    "historical_amounts": [
+      27886.15,
+      25013.91,
+      32812.85,
+      24891.7,
+      26214.67,
+      25689.73,
+      29412.58,
+      27481.94
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 4749.65,
+    "historical_amounts": [
+      4986.74,
+      4928.55,
+      4840.37,
+      4996.69,
+      5286.3,
+      5028.21
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 387.06,
+    "historical_amounts": [
+      295.32,
+      294.45,
+      297.39,
+      245.64,
+      321.83,
+      316.68,
+      330.99
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 24811.58,
+    "historical_amounts": [
+      27886.15,
+      25013.91,
+      32812.85,
+      24891.7,
+      26214.67,
+      25689.73,
+      29412.58,
+      27481.94
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "AWS Cloud Infrastructure",
+    "amount": 74890.84,
+    "historical_amounts": [
+      27026.71,
+      27801.04,
+      26238.92,
+      25946.91,
+      27029.1,
+      27298.98,
+      28488.59,
+      26767.39
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Marketing Contractor",
+    "amount": 4980.0,
+    "historical_amounts": [
+      1551.84,
+      1654.65,
+      1571.13,
+      1518.55,
+      1567.24,
+      1560.98
+    ],
+    "label": 1
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 321.82,
+    "historical_amounts": [
+      351.81,
+      326.57,
+      349.91,
+      335.0,
+      364.12,
+      364.6,
+      313.44
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 5772.52,
+    "historical_amounts": [
+      5592.35,
+      5813.52,
+      5913.57,
+      5972.78,
+      6058.41,
+      5860.14
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 4311.91,
+    "historical_amounts": [
+      4491.7,
+      4178.2,
+      4844.62,
+      4744.75,
+      4724.41,
+      4265.0
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 314.51,
+    "historical_amounts": [
+      264.34,
+      316.93,
+      281.17,
+      272.37,
+      280.64,
+      307.48,
+      236.45
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "DevOps Consultant",
+    "amount": 4168.82,
+    "historical_amounts": [
+      3546.15,
+      3922.77,
+      3525.02,
+      4078.07,
+      3963.37,
+      4406.82
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Hardware Vendor",
+    "amount": 5566.43,
+    "historical_amounts": [
+      5773.05,
+      5429.01,
+      5345.99,
+      5685.06,
+      5460.64,
+      5606.17
+    ],
+    "label": 0
+  },
+  {
+    "vendor": "Office Supplies Co",
+    "amount": 2024.15,
+    "historical_amounts": [
+      264.34,
+      316.93,
+      281.17,
+      272.37,
+      280.64,
+      307.48,
+      236.45
+    ],
+    "label": 1
+  }
+]

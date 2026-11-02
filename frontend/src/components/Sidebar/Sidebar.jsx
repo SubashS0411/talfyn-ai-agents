@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Inbox, FileText, CreditCard, 
   ShieldAlert, Settings, LogOut, Users,
   Landmark, Banknote, PieChart, CheckSquare,
-  FileStack, BookOpen, Cable, ListOrdered
+  FileStack, BookOpen, Cable, ListOrdered, HeartHandshake
 } from 'lucide-react';
 import './Sidebar.css';
 
@@ -14,6 +14,7 @@ const navItems = [
   { name: 'Approvals', path: '/approvals', icon: <CheckSquare size={20} /> },
   { name: 'Invoices', path: '/invoices', icon: <FileText size={20} /> },
   { name: 'Expenses', path: '/expenses', icon: <CreditCard size={20} /> },
+  { name: 'Benefits Utilized', path: '/benefits-utilized', icon: <HeartHandshake size={20} /> },
   { name: 'Payments', path: '/payments', icon: <Banknote size={20} /> },
   { name: 'Bank Recon', path: '/bank-reconciliation', icon: <Landmark size={20} /> },
   { name: 'Reports', path: '/reports', icon: <PieChart size={20} /> },

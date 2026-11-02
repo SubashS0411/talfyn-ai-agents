@@ -7,6 +7,11 @@ const expenseSchema = new mongoose.Schema({
     required: false
   },
   uploadedBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    required: false
+  },
+  employeeId: {
     type: String,
     required: false
   },

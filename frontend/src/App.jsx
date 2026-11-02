@@ -9,6 +9,7 @@ import { InvoiceReview } from './pages/InvoiceReview';
 import { Inbox } from './pages/Inbox';
 import { Expenses } from './pages/Expenses';
 import { ExpenseReview } from './pages/ExpenseReview';
+import { BenefitsUtilized } from './pages/BenefitsUtilized';
 import { FraudRisk } from './pages/FraudRisk';
 import { Settings } from './pages/Settings';
 import { Team } from './pages/Team';
@@ -54,6 +55,7 @@ function App() {
         <Route path="/invoices/:id" element={<InvoiceReview />} />
         <Route path="/expenses" element={<Expenses />} />
         <Route path="/expenses/:id" element={<ExpenseReview />} />
+        <Route path="/benefits-utilized" element={<BenefitsUtilized />} />
         <Route path="/fraud-risk" element={<FraudRisk />} />
         <Route path="/bank-reconciliation" element={<BankReconciliation />} />
         <Route path="/payments" element={<Payments />} />

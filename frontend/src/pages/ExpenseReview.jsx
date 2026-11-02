@@ -94,7 +94,13 @@ export const ExpenseReview = () => {
           <div className="details-grid">
             <div className="detail-item">
               <label>Employee</label>
-              <span>{expense.uploadedBy?.name || expense.uploadedBy?.email}</span>
+              <span>{expense.uploadedBy?.name || expense.uploadedBy?.email || 'Acme Employee'}</span>
+            </div>
+            <div className="detail-item">
+              <label>Employee ID</label>
+              <span style={{ fontFamily: 'monospace', fontWeight: 700, color: 'var(--brand-primary)' }}>
+                {expense.employeeId || expense.uploadedBy?.employeeId || 'EMP-1001'}
+              </span>
             </div>
             <div className="detail-item">
               <label>Category</label>

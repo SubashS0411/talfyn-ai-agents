@@ -67,9 +67,12 @@ router.post('/', authenticateToken, async (req, res) => {
       if (amount > 10000) aiResult.violations.push("Amount exceeds 10,000 limit (fallback)");
     }
 
+    const empId = uploader.employeeId || `EMP-${String(uploader._id).slice(-4).toUpperCase()}`;
+
     const newExpense = new Expense({
       companyId: companyId,
       uploadedBy: uploader._id,
+      employeeId: empId,
       category,
       amount,
       date,
@@ -108,21 +111,38 @@ router.post('/', authenticateToken, async (req, res) => {
 router.get('/', authenticateToken, async (req, res) => {
   try {
     const companyId = req.user.company_id;
+    const { employeeId } = req.query;
     
     // STRICT ISOLATION: Query filters by req.user.company_id
     const expenses = await Expense.find({ companyId: companyId })
-      .populate('uploadedBy', 'name')
+      .populate('uploadedBy', 'name email employeeId')
       .sort({ createdAt: -1 });
       
-    // Map to the format the frontend expects temporarily
-    const formattedExpenses = expenses.map(exp => ({
-      id: exp._id,
-      employee: exp.uploadedBy ? exp.uploadedBy.name : 'Unknown',
-      category: exp.category,
-      amount: `₹${exp.amount.toFixed(2)}`,
-      date: new Date(exp.date).toLocaleDateString(),
-      status: exp.status.charAt(0).toUpperCase() + exp.status.slice(1).replace('_', ' ')
-    }));
+    // Map to the format the frontend expects with employeeId tracking
+    let formattedExpenses = expenses.map(exp => {
+      const emp = exp.uploadedBy;
+      const empId = exp.employeeId || emp?.employeeId || (emp ? `EMP-${String(emp._id || exp.uploadedBy).slice(-4).toUpperCase()}` : 'EMP-1001');
+      const empName = emp?.name || (typeof exp.uploadedBy === 'string' ? 'Acme Employee' : 'Unknown');
+
+      return {
+        id: exp._id,
+        employee: empName,
+        employeeId: empId,
+        category: exp.category,
+        amount: `₹${Number(exp.amount || 0).toFixed(2)}`,
+        rawAmount: exp.amount,
+        date: new Date(exp.date).toLocaleDateString(),
+        status: (exp.status || 'pending').charAt(0).toUpperCase() + (exp.status || 'pending').slice(1).replace('_', ' ')
+      };
+    });
+
+    if (employeeId && employeeId.trim()) {
+      const filterId = employeeId.trim().toLowerCase();
+      formattedExpenses = formattedExpenses.filter(e => 
+        (e.employeeId && e.employeeId.toLowerCase().includes(filterId)) ||
+        (e.employee && e.employee.toLowerCase().includes(filterId))
+      );
+    }
 
     res.json(formattedExpenses);
   } catch (err) {
@@ -135,10 +155,14 @@ router.get('/', authenticateToken, async (req, res) => {
 router.get('/:id', authenticateToken, async (req, res) => {
   try {
     const expense = await Expense.findOne({ _id: req.params.id, companyId: req.user.company_id })
-      .populate('uploadedBy', 'name email');
+      .populate('uploadedBy', 'name email employeeId');
     
     if (!expense) return res.status(404).json({ error: 'Expense not found' });
-    res.json(expense);
+    const expenseObj = expense.toObject();
+    if (!expenseObj.employeeId) {
+      expenseObj.employeeId = expense.uploadedBy?.employeeId || (expense.uploadedBy ? `EMP-${String(expense.uploadedBy._id || expense.uploadedBy).slice(-4).toUpperCase()}` : 'EMP-1001');
+    }
+    res.json(expenseObj);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to fetch expense' });

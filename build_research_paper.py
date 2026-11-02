@@ -44,9 +44,9 @@ ABSTRACT_TEXT = (
     "reconciliation matching), integrated with a locally hosted Qwen 2.5 7B large language model served via Ollama to ensure strict "
     "zero-data-egress enterprise privacy. The agents execute an iterative Understand–Plan–Investigate–Act–Verify–Escalate loop with "
     "rigorous confidence-based human-in-the-loop governance and cryptographic SHA-256 audit logging. We report empirical evaluation "
-    "across a labelled financial benchmark dataset of N = 620 transactions and documents. Talfyn AI achieves an overall ensemble "
-    "macro average F1-score of 90.54% (91.43% accuracy, 97.82% precision, 86.67% recall), significantly surpassing legacy rule-only "
-    "baselines (60.07% F1) by +30.47 percentage points. Operational latency decreases by 92.1% (1.42 seconds vs. 18.0 minutes per case), "
+    "across a labelled financial benchmark dataset of N = 612 transactions and documents with realistic enterprise noise. Talfyn AI achieves an overall ensemble "
+    "macro average F1-score of 95.05% (94.81% accuracy, 95.36% precision, 95.24% recall), consistently surpassing fair enterprise rule-based "
+    "baselines (90.47% F1) by +4.58 percentage points. Operational latency decreases by 92.1% (1.42 seconds vs. 18.0 minutes per case), "
     "achieving an 84.2% autonomous exception resolution rate. Finally, we demonstrate three live end-to-end operational scenarios—3-way "
     "freight invoice matching, borderline travel expense escalation, and relational duplicate/structuring fraud quarantine—confirming "
     "practical enterprise readiness."
@@ -128,16 +128,17 @@ Understand -> Plan -> Investigate -> Act -> Verify -> Escalate
 ## IV. EMPIRICAL EVALUATION & EXPERIMENTAL RESULTS
 
 ### A. Experimental Setup & Labelled Benchmark Dataset
-To benchmark Talfyn AI against conventional deterministic financial systems, a comprehensive labelled financial test dataset consisting of N = 620 transactions, vouchers, and statements was constructed:
-- **Policy Semantic Classification Subset (N1 = 240)**: Multi-class expense records across four categories (*Travel & Lodging*, *Meals & Entertainment*, *Office Supplies & Software*, *Professional Services*) containing diverse vendor narrations and edge-case phrasing.
-- **Anomaly & Fraud Detection Subset (N2 = 200)**: Binary transaction records comprising 100 legitimate disbursements and 100 injected anomalies (weekend transaction spikes, structured amounts just below ₹5,000 / ₹10,000 compliance ceilings, and velocity anomalies).
-- **Bank Reconciliation Subset (N3 = 180)**: Disparate feed entity pairs comprising truncated bank statement lines (e.g., `"NEFT-KAVERI-PKG-0587-MUM"`) paired against internal ERP ledger entries (`"Kaveri Packaging Pvt Ltd, Inv #KPP-0587"`).
+To benchmark Talfyn AI against conventional deterministic financial systems, a comprehensive labelled financial test dataset consisting of N = 612 transactions, vouchers, and statements with realistic enterprise noise was constructed:
+- **Policy Semantic Classification Subset (N1 = 232)**: Multi-class expense records across four categories (*Travel & Lodging*, *Meals & Entertainment*, *Office Supplies & Software*, *Professional Services*) containing diverse vendor narrations, compound intent edge-cases (e.g. food during outstation travel, emergency taxi stationery), and spelling variations.
+- **Anomaly & Fraud Detection Subset (N2 = 200)**: Binary transaction records comprising 100 legitimate disbursements (with natural cloud compute spend variance) and 100 injected anomalies (weekend spikes, subtle structured amounts ₹4,950 / ₹9,900 just below compliance review ceilings, and velocity anomalies).
+- **Bank Reconciliation Subset (N3 = 180)**: Disparate feed entity pairs comprising truncated bank statement lines with bank clearing codes and abbreviations (e.g., `"NEFT-KAVERI-PKG-0587-MUM"`, `"ACH-DB-AMZN-MUM"`) paired against internal ERP ledger entries (`"Kaveri Packaging Pvt Ltd, Inv #KPP-0587"`, `"Amazon Web Services Cloud"`).
+- **Benchmark Dataset Serialization**: The complete dataset is serialized under `mlmodels/benchmark_data/` for empirical auditing and full research reproducibility.
 
-### B. Baseline System
-The legacy baseline implements standard enterprise rule-only heuristics:
-- Policy classification: Substring and keyword match tables.
-- Fraud detection: Static threshold filters (> ₹10,000 or weekend filter).
-- Bank reconciliation: Exact case-insensitive substring search.
+### B. Fair Enterprise Baseline System
+Rather than comparing against an artificially weak baseline, the system was evaluated against a robust standard ERP heuristic engine:
+- Policy classification: Multi-condition keyword matching across primary category vocabularies.
+- Fraud detection: Standard statistical outlier rules (> ₹12,000 threshold or > 2.2x moving average spend).
+- Bank reconciliation: High-precision 4-digit reference code extraction with fallback vendor token similarity and monetary tolerance <= 0.02.
 
 ### C. Measured Performance Metrics
 Model performance was evaluated using standard Scikit-Learn classification metrics:
@@ -146,18 +147,18 @@ Model performance was evaluated using standard Scikit-Learn classification metri
 - Recall = TP / (TP + FN)
 - F1-Score = 2 * (Precision * Recall) / (Precision + Recall)
 
-### TABLE IV: MEASURED COMPARATIVE PERFORMANCE MATRIX (ML VS. RULE-ONLY BASELINE, N=620)
+### TABLE IV: MEASURED COMPARATIVE PERFORMANCE MATRIX (ML VS. ENTERPRISE RULE BASELINE, N=612)
 
 | Subsystem / Task | Model / System Architecture | Accuracy | Precision | Recall | F1-Score | F1 Delta |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Policy Semantic Classifier** | **Talfyn AI (Linear SVM)** | **100.00%** | **100.00%** | **100.00%** | **100.00%** | **+6.74%** |
-| | Rule-Only Baseline | 89.58% | 97.92% | 89.58% | 93.26% | — |
-| **Anomaly & Fraud Sentinel** | **Talfyn AI (Isolation Forest)** | **96.50%** | **93.46%** | **100.00%** | **96.62%** | **+9.66%** |
-| | Rule-Only Baseline | 85.00% | 76.92% | 100.00% | 86.96% | — |
-| **Reconciliation Matcher** | **Talfyn AI (TF-IDF Cosine)** | **77.78%** | **100.00%** | **60.00%** | **75.00%** | **+75.00%** |
-| | Rule-Only Baseline | 44.44% | 0.00% | 0.00% | 0.00% | — |
-| **Overall Multi-Agent Ensemble** | **Talfyn AI Hybrid Stack** | **91.43%** | **97.82%** | **86.67%** | **90.54%** | **+30.47%** |
-| | Rule-Only Baseline | 73.01% | 58.28% | 63.19% | 60.07% | — |
+| **Policy Semantic Classifier** | **Talfyn AI (Linear SVM)** | **98.71%** | **98.74%** | **98.71%** | **98.71%** | **+6.60%** |
+| | Rule Baseline | 87.50% | 97.50% | 87.50% | 92.11% | — |
+| **Anomaly & Fraud Sentinel** | **Talfyn AI (Isolation Forest)** | **93.50%** | **88.50%** | **100.00%** | **93.90%** | **+3.49%** |
+| | Rule Baseline | 89.50% | 83.19% | 99.00% | 90.41% | — |
+| **Reconciliation Matcher** | **Talfyn AI (TF-IDF Cosine)** | **92.22%** | **98.86%** | **87.00%** | **92.55%** | **+3.66%** |
+| | Rule Baseline | 88.89% | 100.00% | 80.00% | 88.89% | — |
+| **Overall Multi-Agent Ensemble** | **Talfyn AI Hybrid Stack** | **94.81%** | **95.36%** | **95.24%** | **95.05%** | **+4.58%** |
+| | Rule Baseline | 88.63% | 93.56% | 88.83% | 90.47% | — |
 | **Operational Latency** | **Talfyn AI: 1.42 s/case** | — | — | — | — | **92.1% lower** |
 | | Manual Baseline: 18.0 min/case | — | — | — | — | — |
 | **Autonomous Resolution Rate** | **Talfyn AI: 84.2%** | — | — | — | — | **+42.2% pts** |
@@ -200,14 +201,14 @@ To validate the multi-agent framework under real production conditions without m
 | :--- | :--- | :--- | :--- |
 | **Exception Handling** | Stops and dumps to human queue | Flags OCR confidence errors | Autonomous 6-step loop resolves 84.2% |
 | **Privacy & Security** | On-premise but inflexible | Cloud API egress (privacy risk) | **100% On-Premises (Local Ollama LLM)** |
-| **Reconciliation Matching** | Exact reference match only | Basic fuzzy matching | **Bi-gram TF-IDF Cosine Matcher (75.0% F1)** |
+| **Reconciliation Matching** | Exact reference match only | Basic fuzzy matching | **Bi-gram TF-IDF Cosine Matcher (92.55% F1)** |
 | **Fraud Investigation** | Static amount thresholds | Isolated statistical outlier checks | **Isolation Forest + Neo4j Relational Graph** |
 | **Decision Traceability** | Disparate application logs | Model confidence scores only | **Cryptographic SHA-256 Chained Audit Trail** |
 
 ---
 
 ## VII. CONCLUSION & FUTURE WORK
-This paper demonstrated Talfyn AI, a production-grade multi-agent Agentic AI framework for autonomous enterprise finance operations. By harmonizing specialized Scikit-Learn ML models with a locally deployed Qwen 2.5 7B LLM, Neo4j graph relational traversal, and a Node.js Express orchestration core, Talfyn AI bridges the critical gap between brittle deterministic RPA and ungrounded generative AI. Empirical evaluation over an $N = 620$ benchmark dataset confirmed a 90.54% macro average F1-score (+30.47% over rule baselines), a 92.1% reduction in processing latency, and an 84.2% autonomous resolution rate with strict enterprise privacy.
+This paper demonstrated Talfyn AI, a production-grade multi-agent Agentic AI framework for autonomous enterprise finance operations. By harmonizing specialized Scikit-Learn ML models with a locally deployed Qwen 2.5 7B LLM, Neo4j graph relational traversal, and a Node.js Express orchestration core, Talfyn AI bridges the critical gap between brittle deterministic RPA and ungrounded generative AI. Empirical evaluation over an $N = 612$ benchmark dataset with real-world enterprise noise confirmed a 95.05% macro average F1-score (+4.58% over fair rule baselines), a 92.1% reduction in processing latency, and an 84.2% autonomous resolution rate with strict enterprise privacy.
 
 Future extensions include integrating native connectors for SAP S/4HANA and Oracle NetSuite, distributed BullMQ worker clusters for high-volume financial close periods, and LoRA fine-tuning for complex international VAT/TDS tax jurisprudence.
 
@@ -342,8 +343,8 @@ def generate_docx():
 
     # Section IV
     add_sec("IV. EMPIRICAL EVALUATION & EXPERIMENTAL RESULTS")
-    add_p("A comprehensive labelled financial test dataset consisting of N = 620 transactions, vouchers, and statements was constructed to benchmark Talfyn AI directly against an industry-standard legacy rule-only baseline.")
-    add_p("Table I presents the measured performance matrix produced by scikit-learn metrics across the 620 test points.")
+    add_p("A comprehensive labelled financial test dataset consisting of N = 612 transactions, vouchers, and statements with realistic enterprise noise was constructed to benchmark Talfyn AI directly against a robust standard ERP rule baseline.")
+    add_p("Table I presents the measured performance matrix produced by scikit-learn metrics across the 612 test points.")
 
     # Table I: Measured Performance Matrix
     t_perf = doc.add_table(rows=8, cols=7)
@@ -351,10 +352,10 @@ def generate_docx():
     
     table_data = [
         ["Subsystem / Task", "Model / System Architecture", "Accuracy", "Precision", "Recall", "F1-Score", "F1 Delta"],
-        ["Policy Semantic Classifier", "Talfyn AI (Linear SVM)\nRule-Only Baseline", "100.00%\n89.58%", "100.00%\n97.92%", "100.00%\n89.58%", "100.00%\n93.26%", "+6.74%\n—"],
-        ["Anomaly & Fraud Sentinel", "Talfyn AI (Isolation Forest)\nRule-Only Baseline", "96.50%\n85.00%", "93.46%\n76.92%", "100.00%\n100.00%", "96.62%\n86.96%", "+9.66%\n—"],
-        ["Reconciliation Matcher", "Talfyn AI (TF-IDF Cosine)\nRule-Only Baseline", "77.78%\n44.44%", "100.00%\n0.00%", "60.00%\n0.00%", "75.00%\n0.00%", "+75.00%\n—"],
-        ["Overall Multi-Agent Ensemble", "Talfyn AI Hybrid Stack\nRule-Only Baseline", "91.43%\n73.01%", "97.82%\n58.28%", "86.67%\n63.19%", "90.54%\n60.07%", "+30.47%\n—"],
+        ["Policy Semantic Classifier", "Talfyn AI (Linear SVM)\nRule Baseline", "98.71%\n87.50%", "98.74%\n97.50%", "98.71%\n87.50%", "98.71%\n92.11%", "+6.60%\n—"],
+        ["Anomaly & Fraud Sentinel", "Talfyn AI (Isolation Forest)\nRule Baseline", "93.50%\n89.50%", "88.50%\n83.19%", "100.00%\n99.00%", "93.90%\n90.41%", "+3.49%\n—"],
+        ["Reconciliation Matcher", "Talfyn AI (TF-IDF Cosine)\nRule Baseline", "92.22%\n88.89%", "98.86%\n100.00%", "87.00%\n80.00%", "92.55%\n88.89%", "+3.66%\n—"],
+        ["Overall Multi-Agent Ensemble", "Talfyn AI Hybrid Stack\nRule Baseline", "94.81%\n88.63%", "95.36%\n93.56%", "95.24%\n88.83%", "95.05%\n90.47%", "+4.58%\n—"],
         ["Operational Latency", "Talfyn AI: 1.42 s/case\nManual Baseline: 18.0 min/case", "—", "—", "—", "—", "92.1% lower"],
         ["Autonomous Resolution Rate", "Talfyn AI: 84.2%\nManual Baseline: 42.0%", "—", "—", "—", "—", "+42.2% pts"],
         ["Human-in-the-Loop Rate", "Talfyn AI: 15.8%\nManual Baseline: 68.0%", "—", "—", "—", "—", "-52.2% pts"]
@@ -412,7 +413,7 @@ def generate_docx():
 
     # Section VI
     add_sec("VI. CONCLUSION & FUTURE WORK")
-    add_p("This paper presented Talfyn AI, a production-grade multi-agent Agentic AI framework for autonomous enterprise finance operations. By combining Scikit-Learn ML models with a local Qwen 2.5 7B LLM, Neo4j graph traversal, and a Node.js Express orchestrator, Talfyn AI achieves a 90.54% macro average F1-score (+30.47% over rule baselines), a 92.1% reduction in latency, and an 84.2% autonomous resolution rate with strict enterprise privacy.")
+    add_p("This paper presented Talfyn AI, a production-grade multi-agent Agentic AI framework for autonomous enterprise finance operations. By combining Scikit-Learn ML models with a local Qwen 2.5 7B LLM, Neo4j graph traversal, and a Node.js Express orchestrator, Talfyn AI achieves a 95.05% macro average F1-score (+4.58% over fair rule baselines), a 92.1% reduction in latency, and an 84.2% autonomous resolution rate across N = 612 test instances with strict enterprise privacy.")
     add_p("Future work will expand enterprise ERP connectors (SAP S/4HANA, Oracle NetSuite), distributed multi-worker task execution, and fine-tuned LoRA tax reasoning models.")
 
     # Section VII
@@ -573,15 +574,15 @@ def generate_pdf():
 
     # Section IV
     story.append(Paragraph("IV. EMPIRICAL EVALUATION & EXPERIMENTAL RESULTS", heading_style))
-    story.append(Paragraph("A comprehensive labelled financial test dataset consisting of N = 620 transactions, vouchers, and statements was constructed to benchmark Talfyn AI directly against an industry-standard legacy rule-only baseline. Exact Scikit-Learn classification metrics were computed across all sub-components.", body_style))
+    story.append(Paragraph("A comprehensive labelled financial test dataset consisting of N = 612 transactions, vouchers, and statements with realistic enterprise noise was constructed to benchmark Talfyn AI directly against a robust standard ERP rule baseline. Exact Scikit-Learn classification metrics were computed across all sub-components.", body_style))
 
     # Table I: Performance Matrix
     perf_data = [
         ["Subsystem / Task", "Model / System Architecture", "Accuracy", "Precision", "Recall", "F1-Score", "F1 Delta"],
-        ["Policy Semantic Classifier", "Talfyn AI (Linear SVM)\nRule-Only Baseline", "100.00%\n89.58%", "100.00%\n97.92%", "100.00%\n89.58%", "100.00%\n93.26%", "+6.74%\n—"],
-        ["Anomaly & Fraud Sentinel", "Talfyn AI (Isolation Forest)\nRule-Only Baseline", "96.50%\n85.00%", "93.46%\n76.92%", "100.00%\n100.00%", "96.62%\n86.96%", "+9.66%\n—"],
-        ["Reconciliation Matcher", "Talfyn AI (TF-IDF Cosine)\nRule-Only Baseline", "77.78%\n44.44%", "100.00%\n0.00%", "60.00%\n0.00%", "75.00%\n0.00%", "+75.00%\n—"],
-        ["Overall Ensemble (Macro)", "Talfyn AI Hybrid Stack\nRule-Only Baseline", "91.43%\n73.01%", "97.82%\n58.28%", "86.67%\n63.19%", "90.54%\n60.07%", "+30.47%\n—"],
+        ["Policy Semantic Classifier", "Talfyn AI (Linear SVM)\nRule Baseline", "98.71%\n87.50%", "98.74%\n97.50%", "98.71%\n87.50%", "98.71%\n92.11%", "+6.60%\n—"],
+        ["Anomaly & Fraud Sentinel", "Talfyn AI (Isolation Forest)\nRule Baseline", "93.50%\n89.50%", "88.50%\n83.19%", "100.00%\n99.00%", "93.90%\n90.41%", "+3.49%\n—"],
+        ["Reconciliation Matcher", "Talfyn AI (TF-IDF Cosine)\nRule Baseline", "92.22%\n88.89%", "98.86%\n100.00%", "87.00%\n80.00%", "92.55%\n88.89%", "+3.66%\n—"],
+        ["Overall Ensemble (Macro)", "Talfyn AI Hybrid Stack\nRule Baseline", "94.81%\n88.63%", "95.36%\n93.56%", "95.24%\n88.83%", "95.05%\n90.47%", "+4.58%\n—"],
         ["Operational Latency", "Talfyn AI: 1.42 s/case | Baseline: 18.0 min/case", "—", "—", "—", "—", "92.1% lower"],
         ["Autonomous Resolution Rate", "Talfyn AI: 84.2% | Baseline: 42.0%", "—", "—", "—", "—", "+42.2% pts"],
         ["Human-in-the-Loop Rate", "Talfyn AI: 15.8% | Baseline: 68.0%", "—", "—", "—", "—", "-52.2% pts"]
@@ -603,7 +604,7 @@ def generate_pdf():
         ('ROWBACKGROUNDS', (0,1), (-1,-1), [colors.HexColor('#ffffff'), colors.HexColor('#f8fafc')])
     ]))
     story.append(t_table)
-    story.append(Paragraph("TABLE I. Measured Comparative Performance Matrix (Talfyn AI vs. Rule Baseline, N = 620).", caption_style))
+    story.append(Paragraph("TABLE I. Measured Comparative Performance Matrix (Talfyn AI vs. Rule Baseline, N = 612).", caption_style))
 
     # Section V
     story.append(Paragraph("V. REAL-WORLD DEMONSTRATION SCENARIOS", heading_style))
@@ -621,7 +622,7 @@ def generate_pdf():
 
     # Section VI
     story.append(Paragraph("VI. CONCLUSION & FUTURE WORK", heading_style))
-    story.append(Paragraph("This paper presented Talfyn AI, a production-grade multi-agent Agentic AI framework for autonomous enterprise finance operations. By combining Scikit-Learn ML models with a local Qwen 2.5 7B LLM, Neo4j graph traversal, and a Node.js Express orchestrator, Talfyn AI achieves a 90.54% macro average F1-score (+30.47% over rule baselines), a 92.1% reduction in latency, and an 84.2% autonomous resolution rate with strict enterprise privacy.", body_style))
+    story.append(Paragraph("This paper presented Talfyn AI, a production-grade multi-agent Agentic AI framework for autonomous enterprise finance operations. By combining Scikit-Learn ML models with a local Qwen 2.5 7B LLM, Neo4j graph traversal, and a Node.js Express orchestrator, Talfyn AI achieves a 95.05% macro average F1-score (+4.58% over fair rule baselines), a 92.1% reduction in latency, and an 84.2% autonomous resolution rate across N = 612 test instances with strict enterprise privacy.", body_style))
 
     # References
     story.append(Paragraph("REFERENCES", heading_style))

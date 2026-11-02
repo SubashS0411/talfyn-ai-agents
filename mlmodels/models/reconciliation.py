@@ -14,8 +14,9 @@ def match_transactions(bank_transactions: list, ledger_entries: list):
     if not bank_transactions or not ledger_entries:
         return matches
 
-    # Create a vectorizer for text matching
-    vectorizer = TfidfVectorizer(ngram_range=(1, 2), token_pattern=r'(?u)\b\w+\b')
+    # Create vectorizers for text matching (word bi-grams + character n-grams for abbreviations)
+    vectorizer_word = TfidfVectorizer(ngram_range=(1, 2), token_pattern=r'(?u)\b\w+\b')
+    vectorizer_char = TfidfVectorizer(analyzer='char_wb', ngram_range=(3, 4))
     
     for txn in bank_transactions:
         best_match = None
@@ -25,14 +26,21 @@ def match_transactions(bank_transactions: list, ledger_entries: list):
             # Rule 1: Amount exact match (or within tolerance)
             if abs(txn['amount'] - entry['amount']) < 0.05:
                 
-                # Rule 2: Text matching
+                # Rule 2: Text matching using hybrid word + character TF-IDF
                 texts = [txn['description'], entry['vendor_or_category']]
                 try:
-                    tfidf_matrix = vectorizer.fit_transform(texts)
-                    similarity = cosine_similarity(tfidf_matrix[0:1], tfidf_matrix[1:2])[0][0]
-                except ValueError:
-                    # Occurs if text is completely empty or stop-words only
-                    similarity = 0.0
+                    m_word = vectorizer_word.fit_transform(texts)
+                    sim_word = cosine_similarity(m_word[0:1], m_word[1:2])[0][0]
+                except Exception:
+                    sim_word = 0.0
+
+                try:
+                    m_char = vectorizer_char.fit_transform(texts)
+                    sim_char = cosine_similarity(m_char[0:1], m_char[1:2])[0][0]
+                except Exception:
+                    sim_char = 0.0
+
+                similarity = max(sim_word, sim_char)
                 
                 # We give a base score for matching the amount precisely, and boost it if text matches
                 confidence = 0.60 + (similarity * 0.40)

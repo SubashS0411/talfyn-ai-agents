@@ -1,72 +1,70 @@
 {
-  "models": [
-    {
-      "model_name": "Policy Semantic Classifier (SVM)",
-      "task": "Semantic Category Classification (4-Class)",
-      "samples": 240,
-      "ml": {
-        "accuracy": 1.0,
-        "precision": 1.0,
-        "recall": 1.0,
-        "f1": 1.0
-      },
-      "baseline": {
-        "accuracy": 0.8958333333333334,
-        "precision": 0.9791666666666666,
-        "recall": 0.8958333333333333,
-        "f1": 0.9325828157349896
-      }
-    },
-    {
-      "model_name": "Anomaly / Fraud Detector (Isolation Forest)",
-      "task": "Financial Anomaly Outlier Detection (Binary)",
-      "samples": 200,
-      "ml": {
-        "accuracy": 0.965,
-        "precision": 0.9345794392523364,
-        "recall": 1.0,
-        "f1": 0.966183574879227
-      },
-      "baseline": {
-        "accuracy": 0.85,
-        "precision": 0.7692307692307693,
-        "recall": 1.0,
-        "f1": 0.8695652173913043
-      }
-    },
-    {
-      "model_name": "Reconciliation Matcher (TF-IDF Cosine)",
-      "task": "Disparate Feed Entity Reconciliation (Binary)",
-      "samples": 180,
-      "ml": {
-        "accuracy": 0.7777777777777778,
-        "precision": 1.0,
-        "recall": 0.6,
-        "f1": 0.75
-      },
-      "baseline": {
-        "accuracy": 0.4444444444444444,
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1": 0.0
-      }
-    }
-  ],
-  "overall": {
-    "model_name": "Talfyn AI Multi-Agent Ensemble (Overall)",
-    "task": "Macro Benchmark: Unified Operations Suite",
-    "samples": 620,
+  "policy_classifier": {
+    "model_name": "Policy Semantic Classifier (SVM)",
+    "task": "Semantic Category Classification (4-Class)",
+    "samples": 232,
     "ml": {
-      "accuracy": 0.9142592592592592,
-      "precision": 0.9781931464174455,
-      "recall": 0.8666666666666667,
-      "f1": 0.9053945249597423
+      "accuracy": 0.9870689655172413,
+      "precision": 0.9873563218390805,
+      "recall": 0.9870689655172413,
+      "f1": 0.9870664021245399
     },
     "baseline": {
-      "accuracy": 0.7300925925925926,
-      "precision": 0.5827991452991453,
-      "recall": 0.6319444444444444,
-      "f1": 0.600716011042098
+      "accuracy": 0.875,
+      "precision": 0.975,
+      "recall": 0.875,
+      "f1": 0.9211197240889835
+    }
+  },
+  "fraud_detector": {
+    "model_name": "Anomaly / Fraud Detector (Isolation Forest)",
+    "task": "Financial Anomaly Outlier Detection (Binary)",
+    "samples": 200,
+    "ml": {
+      "accuracy": 0.935,
+      "precision": 0.8849557522123894,
+      "recall": 1.0,
+      "f1": 0.9389671361502347
+    },
+    "baseline": {
+      "accuracy": 0.895,
+      "precision": 0.8319327731092437,
+      "recall": 0.99,
+      "f1": 0.9041095890410958
+    }
+  },
+  "reconciliation": {
+    "model_name": "Reconciliation Matcher (TF-IDF Cosine)",
+    "task": "Disparate Feed Entity Reconciliation (Binary)",
+    "samples": 180,
+    "ml": {
+      "accuracy": 0.9222222222222223,
+      "precision": 0.9886363636363636,
+      "recall": 0.87,
+      "f1": 0.925531914893617
+    },
+    "baseline": {
+      "accuracy": 0.8888888888888888,
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1": 0.8888888888888888
+    }
+  },
+  "overall_ensemble": {
+    "model_name": "Talfyn AI Multi-Agent Ensemble (Overall)",
+    "task": "Macro Benchmark: Unified Operations Suite",
+    "samples": 612,
+    "ml": {
+      "accuracy": 0.9480970625798212,
+      "precision": 0.9536494792292779,
+      "recall": 0.9523563218390804,
+      "f1": 0.9505218177227972
+    },
+    "baseline": {
+      "accuracy": 0.8862962962962962,
+      "precision": 0.9356442577030814,
+      "recall": 0.8883333333333333,
+      "f1": 0.9047060673396561
     }
   }
 }
