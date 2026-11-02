@@ -99,14 +99,14 @@ services:
     networks:
       - talfyn-net
 
-  # Ollama Local LLM Serving
+  # Ollama Local LLM Serving (uses external container & persistent volume with Qwen models)
   ollama:
     image: ollama/ollama:latest
-    container_name: talfyn-ollama
+    container_name: ollama
     ports:
       - "11434:11434"
     volumes:
-      - ollama-data:/root/.ollama
+      - ollama:/root/.ollama
     networks:
       - talfyn-net
 
@@ -129,4 +129,5 @@ volumes:
   mongo-data:
   redis-data:
   neo4j-data:
-  ollama-data:
+  ollama:
+    external: true
