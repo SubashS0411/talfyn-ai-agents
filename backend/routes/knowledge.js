@@ -30,7 +30,7 @@ router.post('/', authenticateToken, async (req, res) => {
         const existingStrings = existingPolicies.map(p => `${p.name}: ${p.content}`);
         
         const fetch = (await import('node-fetch')).default;
-        const aiRes = await fetch('http://localhost:8001/api/analyze/policy_conflict', {
+        const aiRes = await fetch(`${process.env.ML_ENGINE_URL || 'http://127.0.0.1:8001'}/api/analyze/policy_conflict`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({

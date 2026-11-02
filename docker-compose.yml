@@ -1,34 +1,41 @@
-version: '3.8'
-
 services:
-  # ─────────────────────────────────────────────
-  # Your app containers (built from your own code)
-  # ─────────────────────────────────────────────
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Application Services
+  # ─────────────────────────────────────────────────────────────────────────────
+
+  # Node.js Express Core Gateway
   backend:
     build: ./backend
     container_name: talfyn-backend
     ports:
+      - "8000:8000"
       - "5000:5000"
     env_file:
       - .env
     environment:
-      - PORT=5000
-      - MONGO_URI=${MONGO_URI}
+      - PORT=8000
+      - MONGO_URI=mongodb://mongo:27017/talfynai
+      - MONGODB_URL=mongodb://mongo:27017/talfynai
+      - LOCAL_MONGO_URI=mongodb://mongo:27017/talfynai
+      - ATLAS_MONGO_URI=${ATLAS_MONGO_URI}
       - REDIS_URL=redis://redis:6379
       - NEO4J_URI=bolt://neo4j:7687
       - NEO4J_USER=neo4j
-      - NEO4J_PASSWORD=${NEO4J_PASSWORD}
+      - NEO4J_PASSWORD=${NEO4J_PASSWORD:-talfyn_neo4j_password_2026}
       - OLLAMA_URL=http://ollama:11434
+      - ML_ENGINE_URL=http://mlengine:8001
       - MINIO_ENDPOINT=minio
       - MINIO_PORT=9000
+      - JWT_SECRET=${JWT_SECRET:-your_super_secret_jwt_key_here}
     depends_on:
+      - mongo
       - redis
       - neo4j
-      - ollama
-      - minio
+      - mlengine
     networks:
       - talfyn-net
 
+  # React 19 Client Dashboard
   frontend:
     build: ./frontend
     container_name: talfyn-frontend
@@ -39,31 +46,35 @@ services:
     networks:
       - talfyn-net
 
-  # ─────────────────────────────────────────────
-  # Core infrastructure — all prebuilt official images
-  # ─────────────────────────────────────────────
-
-  # LLM serving — swap for your existing Qwen container
-  # if you've already built one, as long as it exposes an HTTP API.
-  ollama:
-    image: ollama/ollama:latest
-    container_name: talfyn-ollama
+  # Python FastAPI Machine Learning & OCR Engine
+  mlengine:
+    build: ./mlmodels
+    container_name: talfyn-mlengine
     ports:
-      - "11434:11434"
-    volumes:
-      - ollama-data:/root/.ollama
+      - "8001:8001"
+    environment:
+      - OLLAMA_URL=http://ollama:11434
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-talfyn-qwen}
     networks:
       - talfyn-net
-    # Uncomment below if you have an NVIDIA GPU + nvidia-container-toolkit:
-    # deploy:
-    #   resources:
-    #     reservations:
-    #       devices:
-    #         - driver: nvidia
-    #           count: 1
-    #           capabilities: [gpu]
 
-  # Task queue for BullMQ (async agent task execution, retries, SLA tracking)
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Core Infrastructure Databases & Services
+  # ─────────────────────────────────────────────────────────────────────────────
+
+  # Primary MongoDB Database
+  mongo:
+    image: mongo:latest
+    container_name: talfyn-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - talfyn-net
+
+  # Task Queue & Async Dispatcher (BullMQ)
   redis:
     image: redis:7-alpine
     container_name: talfyn-redis
@@ -74,83 +85,48 @@ services:
     networks:
       - talfyn-net
 
-  # Web UI to inspect Redis / BullMQ job queues — handy for your Monitor Agent demo
-  redis-commander:
-    image: rediscommander/redis-commander:latest
-    container_name: talfyn-redis-ui
-    environment:
-      - REDIS_HOSTS=local:redis:6379
-    ports:
-      - "8081:8081"
-    depends_on:
-      - redis
-    networks:
-      - talfyn-net
-
-  # Graph DB — scoped to Fraud Investigation + Bank Reconciliation agents
+  # Neo4j Graph Database (Financial Entity Graph & Fraud Investigation)
   neo4j:
     image: neo4j:latest
     container_name: talfyn-neo4j
     ports:
-      - "7474:7474"   # browser UI — http://localhost:7474
-      - "7687:7687"   # bolt protocol (used by your backend)
+      - "7474:7474"   # Web Browser UI
+      - "7687:7687"   # Bolt Protocol
     environment:
-      - NEO4J_AUTH=neo4j/${NEO4J_PASSWORD}
+      - NEO4J_AUTH=neo4j/${NEO4J_PASSWORD:-talfyn_neo4j_password_2026}
     volumes:
       - neo4j-data:/data
     networks:
       - talfyn-net
 
-  # Self-hosted S3-compatible storage for invoice/receipt files
-  minio:
-    image: minio/minio:latest
-    container_name: talfyn-minio
-    command: server /data --console-address ":9001"
+  # Ollama Local LLM Serving
+  ollama:
+    image: ollama/ollama:latest
+    container_name: talfyn-ollama
     ports:
-      - "9000:9000"   # API
-      - "9001:9001"   # Web console — http://localhost:9001
-    environment:
-      - MINIO_ROOT_USER=${MINIO_ROOT_USER}
-      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD}
+      - "11434:11434"
     volumes:
-      - minio-data:/data
+      - ollama-data:/root/.ollama
     networks:
       - talfyn-net
 
-  # ─────────────────────────────────────────────
-  # OPTIONAL: local MongoDB fallback for offline testing
-  # (your real DB is Atlas — uncomment this only if you
-  # want a no-internet-needed stand-in during dev/testing)
-  # ─────────────────────────────────────────────
-  # mongo-local:
-  #   image: mongo:7
-  #   container_name: talfyn-mongo-local
-  #   ports:
-  #     - "27017:27017"
-  #   volumes:
-  #     - mongo-data:/data/db
-  #   networks:
-  #     - talfyn-net
-  #
-  # mongo-express:
-  #   image: mongo-express:latest
-  #   container_name: talfyn-mongo-ui
-  #   environment:
-  #     - ME_CONFIG_MONGODB_SERVER=mongo-local
-  #   ports:
-  #     - "8082:8081"
-  #   depends_on:
-  #     - mongo-local
-  #   networks:
-  #     - talfyn-net
+  # Mailpit Mock SMTP & Web Inbox
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: talfyn-mailpit
+    restart: unless-stopped
+    ports:
+      - "8025:8025"   # Web UI
+      - "1025:1025"   # SMTP
+    networks:
+      - talfyn-net
 
 networks:
   talfyn-net:
     driver: bridge
 
 volumes:
-  ollama-data:
+  mongo-data:
   redis-data:
   neo4j-data:
-  minio-data:
-  # mongo-data:
+  ollama-data:

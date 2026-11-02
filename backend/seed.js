@@ -1,4 +1,5 @@
-require('dotenv').config({ path: '../.env' });
+const path = require('path');
+require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const User = require('./models/User');
@@ -6,10 +7,11 @@ const Company = require('./models/Company');
 
 async function seed() {
   try {
-    console.log('Connecting to MongoDB...');
-    await mongoose.connect(process.env.MONGODB_URL);
+    const mongoUri = process.env.MONGO_URI || process.env.MONGODB_URL || process.env.ATLAS_MONGO_URI || 'mongodb://127.0.0.1:27017/talfynai';
+    console.log(`Connecting to MongoDB at: ${mongoUri.includes('mongodb.net') ? 'Atlas Cloud' : mongoUri}...`);
+    await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 5000 });
     
-    console.log('Clearing existing data...');
+    console.log('Clearing existing user & company records...');
     await User.deleteMany({});
     await Company.deleteMany({});
     
@@ -39,15 +41,18 @@ async function seed() {
     });
 
     await User.insertMany([superAdmin, companyAdmin]);
-    console.log('\nDatabase successfully seeded!');
+    console.log('\n Database successfully seeded!');
     console.log('---------------------------------');
-    console.log('Super Admin Login: admin@talfyn.ai / superadmin123');
+    console.log('Super Admin Login:   admin@talfyn.ai   / superadmin123');
     console.log('Company Admin Login: admin@acmecorp.com / companyadmin123');
+    console.log('---------------------------------\n');
+    process.exit(0);
 
   } catch (error) {
-    console.error('Seeding error:', error);
+    console.error('Seeding error:', error.message);
+    process.exit(1);
   } finally {
-    mongoose.disconnect();
+    await mongoose.disconnect().catch(() => {});
   }
 }
 

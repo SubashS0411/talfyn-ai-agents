@@ -26,7 +26,7 @@ router.post('/', authenticateToken, async (req, res) => {
     
     try {
       const fetch = (await import('node-fetch')).default;
-      const aiRes = await fetch('http://localhost:8001/api/analyze/policy/explain', {
+      const aiRes = await fetch(`${process.env.ML_ENGINE_URL || 'http://127.0.0.1:8001'}/api/analyze/policy/explain`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

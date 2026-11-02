@@ -56,26 +56,30 @@ app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static('uploads'));
 
 // Connect to MongoDB with multi-target resilience and auto-reconnect
-const primaryMongoUri = process.env.MONGO_URI || process.env.MONGODB_URL || 'mongodb://127.0.0.1:27017/talfynai';
-const localMongoUri = process.env.LOCAL_MONGO_URI || 'mongodb://127.0.0.1:27017/talfynai';
 const atlasMongoUri = process.env.ATLAS_MONGO_URI;
+const primaryMongoUri = process.env.MONGO_URI || process.env.MONGODB_URL;
+const localMongoUri = process.env.LOCAL_MONGO_URI || 'mongodb://127.0.0.1:27017/talfynai';
 
 async function connectDatabase() {
   const targets = [];
-  if (primaryMongoUri) targets.push(primaryMongoUri);
-  if (!targets.includes(localMongoUri)) targets.push(localMongoUri);
-  if (atlasMongoUri && !targets.includes(atlasMongoUri)) targets.push(atlasMongoUri);
+  // Prioritize Atlas Cloud if configured in environment variables
+  if (atlasMongoUri) targets.push(atlasMongoUri);
+  if (primaryMongoUri && !targets.includes(primaryMongoUri)) targets.push(primaryMongoUri);
+  if (localMongoUri && !targets.includes(localMongoUri)) targets.push(localMongoUri);
 
   for (const uri of targets) {
     try {
-        const isAtlas = uri.includes('mongodb.net');
+      const isAtlas = uri.includes('mongodb.net');
       const targetLabel = isAtlas ? 'Atlas Cloud' : 'Local 127.0.0.1:27017';
       console.log('Connecting to MongoDB (' + targetLabel + ')...');
-      await mongoose.connect(uri, { serverSelectionTimeoutMS: 3000 });
+      const timeoutMs = isAtlas ? 5000 : 3000;
+      await mongoose.connect(uri, { serverSelectionTimeoutMS: timeoutMs });
       console.log('Connected to MongoDB (' + targetLabel + ')');
       return;
     } catch (err) {
-      console.warn('[db] Connection to ' + uri.substring(0, 30) + '... failed (' + err.message + '). Trying next target...');
+      const isAtlas = uri.includes('mongodb.net');
+      const label = isAtlas ? 'Atlas Cloud' : 'Local MongoDB';
+      console.warn('[db] Connection to ' + label + ' failed (' + err.message + '). Trying next target...');
     }
   }
   console.error('[db] All MongoDB connection attempts failed.');
@@ -101,6 +105,7 @@ connectDatabase().then(() => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/health', healthRoute);
 app.use('/api/health', healthRoute);
 app.use('/api/admin', adminRoutes);
 app.use('/api/company', companyRoutes);
