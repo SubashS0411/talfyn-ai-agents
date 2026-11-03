@@ -3,12 +3,15 @@ import {
   HeartHandshake, TrendingUp, Calendar, Users, 
   Download, Filter, Search, Award, ShieldCheck, 
   ChevronRight, BarChart3, PieChart as PieChartIcon, 
-  ArrowUpRight, IndianRupee, Layers, CheckCircle2
+  ArrowUpRight, IndianRupee, Layers, CheckCircle2,
+  Plus, Upload, FileText, CheckCircle, AlertTriangle, X, Paperclip
 } from 'lucide-react';
 import { Button } from '../components/Button/Button';
 import { Badge } from '../components/Badge/Badge';
 import { Table } from '../components/Table/Table';
 import { EmptyState } from '../components/EmptyState/EmptyState';
+import { Modal } from '../components/Modal/Modal';
+import { showToast } from '../components/Toast/Toast';
 import './BenefitsUtilized.css';
 
 export const BenefitsUtilized = () => {
@@ -23,6 +26,21 @@ export const BenefitsUtilized = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [hoveredBar, setHoveredBar] = useState(null);
   const [hoveredDonutSlice, setHoveredDonutSlice] = useState(null);
+
+  // Benefit Claim Submission Modal State
+  const [isClaimModalOpen, setIsClaimModalOpen] = useState(false);
+  const [isSubmittingClaim, setIsSubmittingClaim] = useState(false);
+  const [claimForm, setClaimForm] = useState({
+    employeeId: 'EMP-1042',
+    employeeName: 'Sarah Jenkins',
+    planName: 'Professional Upskilling & Certification Grant',
+    amount: '',
+    date: new Date().toISOString().split('T')[0],
+    description: ''
+  });
+  const [claimReceiptFile, setClaimReceiptFile] = useState(null);
+  const [claimReceiptName, setClaimReceiptName] = useState('');
+  const [allBenefitsPlans, setAllBenefitsPlans] = useState([]);
 
   const fetchAnalytics = async () => {
     try {
@@ -45,9 +63,92 @@ export const BenefitsUtilized = () => {
     }
   };
 
+  const fetchPlans = async () => {
+    try {
+      const token = localStorage.getItem('token') || localStorage.getItem('talfyn_token');
+      const res = await fetch('http://localhost:8000/api/knowledge/benefits-plans', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setAllBenefitsPlans(data);
+        if (data.length > 0 && !claimForm.planName) {
+          setClaimForm(prev => ({ ...prev, planName: data[0].name }));
+        }
+      }
+    } catch (e) {
+      console.warn('Could not fetch benefits plans:', e.message);
+    }
+  };
+
   useEffect(() => {
     fetchAnalytics();
+    fetchPlans();
   }, []);
+
+  const handleSubmitBenefitClaim = async (e) => {
+    e.preventDefault();
+    if (!claimForm.employeeId.trim()) {
+      showToast('error', 'Employee ID Required', 'Please provide a valid Employee ID (e.g. EMP-1042).');
+      return;
+    }
+    if (!claimForm.amount || parseFloat(claimForm.amount) <= 0) {
+      showToast('error', 'Valid Amount Required', 'Please enter a valid claim amount in ₹.');
+      return;
+    }
+    if (!claimReceiptFile) {
+      showToast('error', 'Receipt / Invoice Required', 'Please attach an official payment receipt or invoice document for automated verification.');
+      return;
+    }
+
+    setIsSubmittingClaim(true);
+    try {
+      const token = localStorage.getItem('token') || localStorage.getItem('talfyn_token');
+      const formData = new FormData();
+      formData.append('employeeId', claimForm.employeeId.trim());
+      formData.append('category', claimForm.planName || 'Professional Upskilling & Certification Grant');
+      formData.append('amount', claimForm.amount);
+      formData.append('date', claimForm.date);
+      formData.append('description', claimForm.description || claimForm.planName);
+      formData.append('isBenefitClaim', 'true');
+      formData.append('receipt', claimReceiptFile);
+
+      const res = await fetch('http://localhost:8000/api/benefits-utilized/claim', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        },
+        body: formData
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to submit benefit claim');
+      }
+
+      if (data.verified || data.claim?.status === 'approved') {
+        showToast('success', 'Benefit Claim Approved!', `Verified Employee ID ${claimForm.employeeId}. ₹${Number(claimForm.amount).toLocaleString('en-IN')} approved under "${claimForm.planName}".`);
+      } else {
+        showToast('warning', 'Claim Submitted for Review', data.message || 'Benefit claim flagged for manager review.');
+      }
+
+      setIsClaimModalOpen(false);
+      setClaimForm(prev => ({
+        ...prev,
+        amount: '',
+        description: ''
+      }));
+      setClaimReceiptFile(null);
+      setClaimReceiptName('');
+      
+      // Refresh telemetry so the new claim immediately appears in KPIs and tables
+      fetchAnalytics();
+    } catch (err) {
+      showToast('error', 'Claim Submission Failed', err.message);
+    } finally {
+      setIsSubmittingClaim(false);
+    }
+  };
 
   const exportToCSV = () => {
     if (!analyticsData) return;
@@ -189,6 +290,9 @@ export const BenefitsUtilized = () => {
         </div>
 
         <div className="benefits-header-actions">
+          <Button id="submit-benefit-claim-btn" onClick={() => setIsClaimModalOpen(true)} variant="primary">
+            <Plus size={16} style={{ marginRight: '0.4rem' }} /> Submit Benefit Claim
+          </Button>
           <Button onClick={exportToCSV} variant="secondary">
             <Download size={16} style={{ marginRight: '0.4rem' }} /> Export CSV Report
           </Button>
@@ -818,6 +922,206 @@ export const BenefitsUtilized = () => {
           </div>
         )}
       </div>
+
+      {/* ─── MODAL: SUBMIT EMPLOYEE BENEFIT CLAIM ─────────────────────────── */}
+      <Modal
+        isOpen={isClaimModalOpen}
+        onClose={() => setIsClaimModalOpen(false)}
+        title="Submit Employee Benefit Claim"
+        maxWidth="620px"
+      >
+        {(() => {
+          const currentBenefitPlans = allBenefitsPlans.length > 0 ? allBenefitsPlans : (planDistribution || []);
+          const selectedPlanDetails = currentBenefitPlans.find(p => p.name === claimForm.planName) || currentBenefitPlans[0];
+          const selectedPlanAllowance = selectedPlanDetails?.benefitDetails?.allowance || selectedPlanDetails?.allowance || 25000;
+          const claimAmountNum = parseFloat(claimForm.amount) || 0;
+          const isWithinAllowance = claimAmountNum > 0 && claimAmountNum <= selectedPlanAllowance;
+          const isExceedingAllowance = claimAmountNum > selectedPlanAllowance;
+
+          return (
+            <form onSubmit={handleSubmitBenefitClaim} className="benefit-claim-form">
+              
+              {/* Employee ID input & quick selection */}
+              <div className="benefit-form-group">
+                <label>
+                  <span>Employee ID <strong style={{ color: '#ef4444' }}>*</strong></span>
+                  <span style={{ fontSize: '0.75rem', color: '#64748b' }}>Select below or enter custom ID</span>
+                </label>
+                <input
+                  id="benefit-employee-id-input"
+                  type="text"
+                  required
+                  className="benefit-form-input"
+                  placeholder="e.g. EMP-1042"
+                  value={claimForm.employeeId}
+                  onChange={e => setClaimForm({ ...claimForm, employeeId: e.target.value })}
+                />
+                {/* Quick-pick Employee ID chips */}
+                <div className="emp-chips-container">
+                  {employeeUtilization.slice(0, 6).map(emp => (
+                    <button
+                      type="button"
+                      key={emp.employeeId}
+                      className={`emp-chip ${claimForm.employeeId === emp.employeeId ? 'selected' : ''}`}
+                      onClick={() => setClaimForm({ ...claimForm, employeeId: emp.employeeId, employeeName: emp.name })}
+                    >
+                      {emp.employeeId} ({emp.name.split(' ')[0]})
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Benefit Plan / Category */}
+              <div className="benefit-form-group">
+                <label>
+                  <span>Benefit Plan / Policy Category <strong style={{ color: '#ef4444' }}>*</strong></span>
+                  <span style={{ fontSize: '0.75rem', color: '#0284c7', fontWeight: 600 }}>
+                    Cap: ₹{selectedPlanAllowance.toLocaleString('en-IN')}
+                  </span>
+                </label>
+                <select
+                  id="benefit-plan-select"
+                  required
+                  className="benefit-form-select"
+                  value={claimForm.planName}
+                  onChange={e => setClaimForm({ ...claimForm, planName: e.target.value })}
+                >
+                  {currentBenefitPlans.map(plan => (
+                    <option key={plan.id || plan._id || plan.name} value={plan.name}>
+                      {plan.name} (Allowance: ₹{(plan.benefitDetails?.allowance || plan.allowance || 25000).toLocaleString('en-IN')})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Amount input with live compliance feedback */}
+              <div className="benefit-form-group">
+                <label>
+                  <span>Claim Amount (₹) <strong style={{ color: '#ef4444' }}>*</strong></span>
+                  <span style={{ fontSize: '0.75rem', color: '#64748b' }}>Payment total from receipt</span>
+                </label>
+                <input
+                  id="benefit-amount-input"
+                  type="number"
+                  step="0.01"
+                  required
+                  min="1"
+                  className="benefit-form-input"
+                  placeholder={`e.g. ${Math.round(selectedPlanAllowance * 0.5)}`}
+                  value={claimForm.amount}
+                  onChange={e => setClaimForm({ ...claimForm, amount: e.target.value })}
+                />
+                {/* Live rule verification badge */}
+                {isWithinAllowance && (
+                  <div className="compliance-badge success">
+                    <CheckCircle2 size={16} />
+                    <span>✓ Amount ₹{claimAmountNum.toLocaleString('en-IN')} is within policy allowance cap (₹{selectedPlanAllowance.toLocaleString('en-IN')}). Will be automatically approved.</span>
+                  </div>
+                )}
+                {isExceedingAllowance && (
+                  <div className="compliance-badge warning">
+                    <AlertTriangle size={16} />
+                    <span>⚠️ Amount ₹{claimAmountNum.toLocaleString('en-IN')} exceeds policy allowance cap (₹{selectedPlanAllowance.toLocaleString('en-IN')}). Will require manager review.</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Date & Description */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '1rem' }}>
+                <div className="benefit-form-group">
+                  <label>Claim Date <strong style={{ color: '#ef4444' }}>*</strong></label>
+                  <input
+                    id="benefit-date-input"
+                    type="date"
+                    required
+                    className="benefit-form-input"
+                    value={claimForm.date}
+                    onChange={e => setClaimForm({ ...claimForm, date: e.target.value })}
+                  />
+                </div>
+                <div className="benefit-form-group">
+                  <label>Description / Item Purpose</label>
+                  <input
+                    id="benefit-description-input"
+                    type="text"
+                    className="benefit-form-input"
+                    placeholder="e.g. Certification exam registration fee"
+                    value={claimForm.description}
+                    onChange={e => setClaimForm({ ...claimForm, description: e.target.value })}
+                  />
+                </div>
+              </div>
+
+              {/* Invoice or Payment Receipt File Upload (REQUIRED) */}
+              <div className="benefit-form-group">
+                <label>
+                  <span>Invoice or Payment Receipt <strong style={{ color: '#ef4444' }}>*</strong></span>
+                  <span style={{ fontSize: '0.75rem', color: '#64748b' }}>PDF, JPG, PNG, WEBP</span>
+                </label>
+
+                <input
+                  type="file"
+                  id="benefit-receipt-file-input"
+                  accept=".pdf,image/png,image/jpeg,image/jpg,image/webp"
+                  style={{ display: 'none' }}
+                  onChange={e => {
+                    if (e.target.files && e.target.files[0]) {
+                      setClaimReceiptFile(e.target.files[0]);
+                      setClaimReceiptName(e.target.files[0].name);
+                    }
+                  }}
+                />
+
+                {!claimReceiptFile ? (
+                  <div
+                    id="receipt-dropzone-click"
+                    className="receipt-dropzone"
+                    onClick={() => document.getElementById('benefit-receipt-file-input').click()}
+                  >
+                    <Upload size={24} color="#0284c7" />
+                    <div style={{ fontSize: '0.875rem', fontWeight: 600, color: '#0f172a' }}>
+                      Click to Upload Invoice or Payment Receipt
+                    </div>
+                    <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                      Official receipt, bill, or UPI payment screenshot required for automated AI policy verification.
+                    </div>
+                  </div>
+                ) : (
+                  <div className="receipt-file-badge">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', overflow: 'hidden' }}>
+                      <FileText size={18} color="#0284c7" />
+                      <span style={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+                        {claimReceiptName} ({Math.round(claimReceiptFile.size / 1024)} KB)
+                      </span>
+                      <span style={{ fontSize: '0.7rem', backgroundColor: '#dcfce7', color: '#15803d', padding: '1px 6px', borderRadius: '4px', fontWeight: 600 }}>
+                        Attached ✓
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => { setClaimReceiptFile(null); setClaimReceiptName(''); }}
+                      style={{ border: 'none', background: 'transparent', color: '#0369a1', cursor: 'pointer', padding: '2px 6px', fontWeight: 'bold' }}
+                      title="Remove file"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Form Actions */}
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '0.5rem', paddingTop: '0.75rem', borderTop: '1px solid #e2e8f0' }}>
+                <Button variant="secondary" type="button" onClick={() => setIsClaimModalOpen(false)} disabled={isSubmittingClaim}>
+                  Cancel
+                </Button>
+                <Button id="submit-benefit-form-btn" variant="primary" type="submit" disabled={isSubmittingClaim}>
+                  {isSubmittingClaim ? 'AI Verifying & Approving...' : 'Verify & Approve Benefit Claim'}
+                </Button>
+              </div>
+            </form>
+          );
+        })()}
+      </Modal>
 
     </div>
   );

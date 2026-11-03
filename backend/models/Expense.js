@@ -31,6 +31,30 @@ const expenseSchema = new mongoose.Schema({
     type: String, // Path or URL to uploaded receipt
     required: false
   },
+  receiptFileName: {
+    type: String,
+    required: false
+  },
+  receiptExtractedAmount: {
+    type: Number,
+    required: false
+  },
+  receiptVerified: {
+    type: Boolean,
+    default: false
+  },
+  isBenefitClaim: {
+    type: Boolean,
+    default: false
+  },
+  description: {
+    type: String,
+    required: false
+  },
+  planCode: {
+    type: String,
+    required: false
+  },
   status: {
     type: String,
     enum: ['pending', 'processing', 'needs_review', 'approved', 'rejected', 'escalated'],

@@ -47,6 +47,21 @@ function extractLimitFromPolicy(policyText) {
   return null;
 }
 
+function isPolicyRelevant(policy, expenseCategory) {
+  if (!expenseCategory) return true;
+  const cat = expenseCategory.toLowerCase().trim();
+  const name = (policy.name || '').toLowerCase();
+  const pCat = (policy.category || '').toLowerCase();
+  const content = (policy.content || '').toLowerCase();
+  
+  if (name.includes(cat) || cat.includes(name)) return true;
+  if (pCat && (pCat.includes(cat) || cat.includes(pCat))) return true;
+  
+  // Word level check for multi-word categories (e.g. "Travel & Accommodation" vs "Travel")
+  const catWords = cat.split(/[\s,&/]+/).filter(w => w.length > 3);
+  return catWords.some(w => name.includes(w) || pCat.includes(w) || content.includes(w));
+}
+
 /**
  * Perform rule-based pre-screening before hitting the LLM.
  * Returns list of pre-check findings (not decisions).
@@ -54,15 +69,21 @@ function extractLimitFromPolicy(policyText) {
 function preScreen(expense, policies) {
   const findings = [];
 
-  // 1. High-value unconditional flag
-  if (expense.amount >= HIGH_VALUE_THRESHOLD) {
-    findings.push(`Amount ₹${expense.amount} exceeds high-value threshold (₹${HIGH_VALUE_THRESHOLD})`);
+  // Filter policies relevant to this expense category
+  const relevantPolicies = policies.filter(p => isPolicyRelevant(p, expense.category));
+  const activeRelevant = relevantPolicies.length > 0 ? relevantPolicies : policies;
+
+  // 1. High-value unconditional flag (unless explicitly allowed by an approved benefit cap)
+  const maxAllowedCap = Math.max(0, ...activeRelevant.map(p => p.benefitDetails?.allowance || extractLimitFromPolicy(p.content) || 0));
+  const effectiveHighValue = Math.max(HIGH_VALUE_THRESHOLD, maxAllowedCap);
+  if (expense.amount > effectiveHighValue) {
+    findings.push(`Amount ₹${expense.amount} exceeds high-value threshold (₹${effectiveHighValue})`);
   }
 
-  // 2. Scan each policy for a detectable numeric limit
-  for (const p of policies) {
-    const limit = extractLimitFromPolicy(p.content);
-    if (limit === null) continue;
+  // 2. Scan relevant policies for a detectable numeric limit
+  for (const p of activeRelevant) {
+    const limit = p.benefitDetails?.allowance || extractLimitFromPolicy(p.content);
+    if (limit === null || limit <= 0) continue;
 
     if (expense.amount > limit) {
       findings.push(`Exceeds limit in policy "${p.name}" (limit: ₹${limit}, claimed: ₹${expense.amount})`);
@@ -85,7 +106,7 @@ async function policyReasoning(expense, category) {
   // ── 1. Load active policies for this company ────────────────────────────────
   const policies = await Policy.find({
     companyId: expense.companyId,
-    isActive:  true
+    $or: [{ status: 'active' }, { isActive: true }]
   });
 
   const policiesUsed = policies.map(p => p.name);

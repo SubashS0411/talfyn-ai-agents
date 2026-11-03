@@ -20,7 +20,9 @@ export const Expenses = () => {
   // Submit Expense Modal State (for benefit claims)
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [formData, setFormData] = useState({ category: '', amount: '', date: '' });
+  const [formData, setFormData] = useState({ category: '', amount: '', date: '', employeeId: 'EMP-1042', description: '' });
+  const [receiptFile, setReceiptFile] = useState(null);
+  const [receiptFileName, setReceiptFileName] = useState('');
 
   // Employee Benefits Section State
   const [benefitsPlans, setBenefitsPlans] = useState([]);
@@ -99,23 +101,52 @@ export const Expenses = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!formData.employeeId || !formData.employeeId.trim()) {
+      showToast('error', 'Employee ID Required', 'Please provide a valid Employee ID (e.g. EMP-1042).');
+      return;
+    }
+    if (!formData.amount || parseFloat(formData.amount) <= 0) {
+      showToast('error', 'Valid Amount Required', 'Please enter a valid amount.');
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       const token = localStorage.getItem('token') || localStorage.getItem('talfyn_token');
+      const submitData = new FormData();
+      submitData.append('employeeId', formData.employeeId.trim());
+      submitData.append('category', formData.category);
+      submitData.append('amount', formData.amount);
+      submitData.append('date', formData.date || new Date().toISOString().split('T')[0]);
+      submitData.append('description', formData.description || formData.category);
+      submitData.append('isBenefitClaim', /benefit|wellness|grant|allowance|certification|ergonomic|meal/i.test(formData.category) ? 'true' : 'false');
+      
+      if (receiptFile) {
+        submitData.append('receipt', receiptFile);
+      }
+
       const res = await fetch('http://localhost:8000/api/expenses', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify(formData)
+        body: submitData
       });
       
-      if (!res.ok) throw new Error('Failed to submit expense');
+      const resData = await res.json();
+      if (!res.ok) throw new Error(resData.error || 'Failed to submit expense');
       
       setIsModalOpen(false);
-      setFormData({ category: '', amount: '', date: '' });
-      showToast('success', 'Expense Submitted', 'Expense report submitted and queued for policy verification.');
+      setFormData({ category: '', amount: '', date: '', employeeId: 'EMP-1042', description: '' });
+      setReceiptFile(null);
+      setReceiptFileName('');
+
+      if (resData.verified || resData.expense?.status === 'approved') {
+        showToast('success', 'Benefit / Expense Approved!', resData.expense?.policyCheck?.explanation || 'Verified Employee ID, rules, and payment receipt. Claim approved.');
+      } else {
+        showToast('warning', 'Submitted for Review', resData.expense?.policyCheck?.explanation || 'Expense submitted and queued for manager verification.');
+      }
+      
       fetchExpenses();
     } catch (err) {
       showToast('error', 'Submission Failed', err.message);
@@ -266,8 +297,29 @@ export const Expenses = () => {
               id="view-benefits-btn"
               onClick={handleOpenBenefitModal}
               disabled={benefitsPlans.length === 0}
+              variant="secondary"
             >
               <Eye size={16} style={{ marginRight: '0.4rem' }} /> View Benefits
+            </Button>
+            <Button 
+              id="claim-benefits-btn"
+              onClick={() => {
+                const plan = benefitsPlans.find(p => p._id === selectedPlanId) || benefitsPlans[0];
+                setFormData({
+                  employeeId: 'EMP-1042',
+                  category: plan ? plan.name : 'Professional Upskilling & Certification Grant',
+                  amount: '',
+                  date: new Date().toISOString().split('T')[0],
+                  description: ''
+                });
+                setReceiptFile(null);
+                setReceiptFileName('');
+                setIsModalOpen(true);
+              }}
+              disabled={benefitsPlans.length === 0}
+              variant="primary"
+            >
+              <HeartHandshake size={16} style={{ marginRight: '0.4rem' }} /> Claim Benefit
             </Button>
           </div>
         </div>
@@ -543,66 +595,225 @@ export const Expenses = () => {
         )}
       </Modal>
 
-      {/* ─── MODAL: ADD NEW EXPENSE ─────────────────────────────────────── */}
-      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Add New Expense">
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <div>
-            <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, marginBottom: '0.35rem', color: '#334155' }}>
-              Policy Rule / Benefit Plan Category
-            </label>
-            <select
-              id="expense-rule-select"
-              value={formData.category}
-              onChange={e => setFormData({ ...formData, category: e.target.value })}
-              style={{
-                width: '100%',
-                padding: '0.6rem 0.75rem',
-                borderRadius: 'var(--radius-md)',
-                border: '1px solid #cbd5e1',
-                backgroundColor: '#ffffff',
-                fontSize: '0.875rem',
-                marginBottom: '0.6rem',
-                cursor: 'pointer'
-              }}
-            >
-              <option value="">-- Select from Knowledge Rules & Plans --</option>
-              {benefitsPlans.map(plan => (
-                <option key={plan._id} value={plan.name}>
-                  {plan.name} {plan.benefitDetails?.allowance ? `(Cap: ₹${plan.benefitDetails.allowance.toLocaleString('en-IN')})` : ''}
-                </option>
-              ))}
-            </select>
-            <Input 
-              label="Selected Category / Purpose" 
-              required 
-              value={formData.category} 
-              onChange={e => setFormData({...formData, category: e.target.value})} 
-              placeholder="e.g. Trip Leave Allowance, Travel & Accommodation, Health Checkup"
-            />
-          </div>
+      {/* ─── MODAL: ADD NEW EXPENSE OR BENEFIT CLAIM ───────────────────── */}
+      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Submit Expense or Benefit Claim" maxWidth="600px">
+        {(() => {
+          const selectedPlan = benefitsPlans.find(p => p.name === formData.category);
+          const planCap = selectedPlan?.benefitDetails?.allowance || 25000;
+          const enteredAmt = parseFloat(formData.amount) || 0;
+          const isBenefit = /benefit|wellness|grant|allowance|certification|ergonomic|meal/i.test(formData.category) || selectedPlan?.isBenefitPlan;
+          const isWithin = enteredAmt > 0 && enteredAmt <= planCap;
+          const isOver = enteredAmt > planCap;
 
-          <Input 
-            label="Amount (₹)" 
-            type="number" 
-            step="0.01" 
-            required 
-            value={formData.amount} 
-            onChange={e => setFormData({...formData, amount: e.target.value})} 
-            placeholder="e.g. 4500"
-          />
-          <Input 
-            label="Date" 
-            type="date" 
-            required 
-            value={formData.date} 
-            onChange={e => setFormData({...formData, date: e.target.value})} 
-          />
-          
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '1.5rem' }}>
-            <Button variant="secondary" type="button" onClick={() => setIsModalOpen(false)} disabled={isSubmitting}>Cancel</Button>
-            <Button id="submit-expense-modal-btn" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Adding...' : 'Add Expense'}</Button>
-          </div>
-        </form>
+          return (
+            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              
+              {/* Employee ID */}
+              <div>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '0.35rem', color: '#334155' }}>
+                  Employee ID <strong style={{ color: '#ef4444' }}>*</strong>
+                </label>
+                <input
+                  id="expense-employee-id"
+                  type="text"
+                  required
+                  placeholder="e.g. EMP-1042"
+                  value={formData.employeeId}
+                  onChange={e => setFormData({ ...formData, employeeId: e.target.value })}
+                  style={{
+                    width: '100%',
+                    padding: '0.6rem 0.75rem',
+                    borderRadius: 'var(--radius-md)',
+                    border: '1px solid #cbd5e1',
+                    fontSize: '0.875rem',
+                    boxSizing: 'border-box'
+                  }}
+                />
+                <div style={{ display: 'flex', gap: '0.4rem', marginTop: '0.35rem', flexWrap: 'wrap' }}>
+                  {['EMP-1001', 'EMP-1042', 'EMP-1015', 'EMP-1088'].map(id => (
+                    <button
+                      type="button"
+                      key={id}
+                      onClick={() => setFormData({ ...formData, employeeId: id })}
+                      style={{
+                        padding: '2px 8px',
+                        borderRadius: '4px',
+                        fontSize: '0.75rem',
+                        fontFamily: 'monospace',
+                        fontWeight: 600,
+                        backgroundColor: formData.employeeId === id ? '#0284c7' : '#f1f5f9',
+                        color: formData.employeeId === id ? '#ffffff' : '#334155',
+                        border: '1px solid #cbd5e1',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {id}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Policy Rule / Benefit Plan Category */}
+              <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
+                  <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>
+                    Policy Rule / Benefit Plan <strong style={{ color: '#ef4444' }}>*</strong>
+                  </label>
+                  {isBenefit && (
+                    <span style={{ fontSize: '0.75rem', color: '#0284c7', fontWeight: 600 }}>
+                      Allowance Cap: ₹{planCap.toLocaleString('en-IN')}
+                    </span>
+                  )}
+                </div>
+                <select
+                  id="expense-rule-select"
+                  value={formData.category}
+                  onChange={e => setFormData({ ...formData, category: e.target.value })}
+                  style={{
+                    width: '100%',
+                    padding: '0.6rem 0.75rem',
+                    borderRadius: 'var(--radius-md)',
+                    border: '1px solid #cbd5e1',
+                    backgroundColor: '#ffffff',
+                    fontSize: '0.875rem',
+                    marginBottom: '0.6rem',
+                    cursor: 'pointer',
+                    boxSizing: 'border-box'
+                  }}
+                >
+                  <option value="">-- Select from Knowledge Rules & Plans --</option>
+                  {benefitsPlans.map(plan => (
+                    <option key={plan._id} value={plan.name}>
+                      {plan.name} {plan.benefitDetails?.allowance ? `(Cap: ₹${plan.benefitDetails.allowance.toLocaleString('en-IN')})` : ''}
+                    </option>
+                  ))}
+                </select>
+                <Input 
+                  label="Category Name / Purpose" 
+                  required 
+                  value={formData.category} 
+                  onChange={e => setFormData({...formData, category: e.target.value})} 
+                  placeholder="e.g. Professional Upskilling & Certification Grant, Trip Leave Allowance"
+                />
+              </div>
+
+              {/* Amount with live verification indicator */}
+              <div>
+                <Input 
+                  label="Claim Amount (₹)" 
+                  type="number" 
+                  step="0.01" 
+                  required 
+                  min="1"
+                  value={formData.amount} 
+                  onChange={e => setFormData({...formData, amount: e.target.value})} 
+                  placeholder={`e.g. ${Math.round(planCap * 0.5)}`}
+                />
+                {isBenefit && isWithin && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 10px', backgroundColor: '#dcfce7', color: '#15803d', borderRadius: '6px', fontSize: '0.8rem', fontWeight: 600, marginTop: '4px' }}>
+                    <CheckCircle2 size={15} />
+                    <span>✓ Amount ₹{enteredAmt.toLocaleString('en-IN')} is within policy allowance cap (₹{planCap.toLocaleString('en-IN')}). Will be auto-approved.</span>
+                  </div>
+                )}
+                {isBenefit && isOver && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 10px', backgroundColor: '#fef3c7', color: '#b45309', borderRadius: '6px', fontSize: '0.8rem', fontWeight: 600, marginTop: '4px' }}>
+                    <AlertCircle size={15} />
+                    <span>⚠️ Amount ₹{enteredAmt.toLocaleString('en-IN')} exceeds policy allowance cap (₹{planCap.toLocaleString('en-IN')}). Requires manager review.</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Date & Description */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '0.75rem' }}>
+                <Input 
+                  label="Claim Date" 
+                  type="date" 
+                  required 
+                  value={formData.date} 
+                  onChange={e => setFormData({...formData, date: e.target.value})} 
+                />
+                <Input
+                  label="Description / Item Purpose"
+                  placeholder="e.g. AWS Certification Voucher / Diagnostic bills"
+                  value={formData.description}
+                  onChange={e => setFormData({...formData, description: e.target.value})}
+                />
+              </div>
+
+              {/* Invoice or Payment Receipt Upload */}
+              <div>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '0.35rem', color: '#334155' }}>
+                  Invoice or Payment Receipt Document <strong style={{ color: '#ef4444' }}>*</strong>
+                </label>
+                <input
+                  type="file"
+                  id="expense-receipt-file-input"
+                  accept=".pdf,image/png,image/jpeg,image/jpg,image/webp"
+                  style={{ display: 'none' }}
+                  onChange={e => {
+                    if (e.target.files && e.target.files[0]) {
+                      setReceiptFile(e.target.files[0]);
+                      setReceiptFileName(e.target.files[0].name);
+                    }
+                  }}
+                />
+
+                {!receiptFile ? (
+                  <div
+                    onClick={() => document.getElementById('expense-receipt-file-input').click()}
+                    style={{
+                      border: '2px dashed #94a3b8',
+                      borderRadius: '8px',
+                      padding: '1rem',
+                      textAlign: 'center',
+                      backgroundColor: '#f8fafc',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      gap: '0.35rem'
+                    }}
+                  >
+                    <Upload size={22} color="#0284c7" />
+                    <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#0f172a' }}>
+                      Click to Attach Invoice or Payment Receipt (PDF / Image)
+                    </span>
+                    <span style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                      Required for automated AI verification and instant approval
+                    </span>
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.6rem 0.85rem', backgroundColor: '#e0f2fe', border: '1px solid #bae6fd', borderRadius: '8px', fontSize: '0.85rem', color: '#0369a1', fontWeight: 500 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', overflow: 'hidden' }}>
+                      <FileText size={18} color="#0284c7" />
+                      <span style={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+                        {receiptFileName} ({Math.round(receiptFile.size / 1024)} KB)
+                      </span>
+                      <span style={{ fontSize: '0.7rem', backgroundColor: '#dcfce7', color: '#15803d', padding: '1px 6px', borderRadius: '4px', fontWeight: 600 }}>
+                        Attached ✓
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => { setReceiptFile(null); setReceiptFileName(''); }}
+                      style={{ border: 'none', background: 'transparent', color: '#0369a1', cursor: 'pointer', padding: '2px 6px', fontWeight: 'bold' }}
+                      title="Remove file"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                )}
+              </div>
+              
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '1rem', paddingTop: '0.75rem', borderTop: '1px solid #e2e8f0' }}>
+                <Button variant="secondary" type="button" onClick={() => setIsModalOpen(false)} disabled={isSubmitting}>Cancel</Button>
+                <Button id="submit-expense-modal-btn" type="submit" disabled={isSubmitting}>
+                  {isSubmitting ? 'AI Verifying...' : 'Verify & Approve Claim'}
+                </Button>
+              </div>
+            </form>
+          );
+        })()}
       </Modal>
     </div>
   );

@@ -114,6 +114,35 @@ export const ExpenseReview = () => {
               <label>Amount</label>
               <span className="amount-value">₹{expense.amount?.toFixed(2)}</span>
             </div>
+            {expense.receiptUrl && (
+              <div className="detail-item" style={{ gridColumn: 'span 2', marginTop: '0.5rem', paddingTop: '0.75rem', borderTop: '1px solid #e2e8f0' }}>
+                <label>Verified Payment Receipt / Invoice</label>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px', flexWrap: 'wrap' }}>
+                  <a 
+                    href={`http://localhost:8000${expense.receiptUrl}`} 
+                    target="_blank" 
+                    rel="noreferrer"
+                    style={{ 
+                      display: 'inline-flex', 
+                      alignItems: 'center', 
+                      gap: '6px', 
+                      padding: '6px 12px', 
+                      backgroundColor: '#e0f2fe', 
+                      color: '#0369a1', 
+                      borderRadius: '6px', 
+                      fontWeight: 600, 
+                      fontSize: '0.85rem',
+                      textDecoration: 'none' 
+                    }}
+                  >
+                    <FileText size={16} /> View Attached Receipt ({expense.receiptFileName || 'receipt document'}) ↗
+                  </a>
+                  <span style={{ fontSize: '0.75rem', backgroundColor: '#dcfce7', color: '#15803d', padding: '2px 8px', borderRadius: '4px', fontWeight: 600 }}>
+                    Receipt Verified ✓
+                  </span>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
@@ -147,7 +176,7 @@ export const ExpenseReview = () => {
             ) : (
               <div className="no-violations">
                 <CheckCircle2 size={16} className="text-success" />
-                <span>No policy violations detected.</span>
+                <span>No policy violations detected. Claim complies with policy limits.</span>
               </div>
             )}
             

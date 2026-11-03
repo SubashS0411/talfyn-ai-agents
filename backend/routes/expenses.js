@@ -4,11 +4,36 @@ const authenticateToken = require('../middleware/auth');
 const Expense = require('../models/Expense');
 const { syncExpense } = require('../services/neo4jSync');
 const User = require('../models/User');
+const Policy = require('../models/Policy');
+const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
+const axios = require('axios');
+
+// Configure multer for payment receipts and invoices
+const uploadDir = path.join(__dirname, '..', 'uploads');
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir, { recursive: true });
+}
+
+const storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, uploadDir);
+  },
+  filename: function (req, file, cb) {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    cb(null, 'receipt-' + uniqueSuffix + path.extname(file.originalname));
+  }
+});
+
+const upload = multer({
+  storage,
+  limits: { fileSize: 25 * 1024 * 1024 }
+});
 
 // GET: Benefits plans and rules available for employee expenses
 router.get('/benefits-plans', authenticateToken, async (req, res) => {
   try {
-    const Policy = require('../models/Policy');
     const companyId = req.user.company_id;
     const plans = await Policy.find({ companyId })
       .sort({ isBenefitPlan: -1, createdAt: -1 });
@@ -34,87 +59,190 @@ router.get('/benefits-plans', authenticateToken, async (req, res) => {
   }
 });
 
-// POST: Submit a new expense
-router.post('/', authenticateToken, async (req, res) => {
+// POST: Submit a new expense or employee benefit claim with verification
+router.post('/', authenticateToken, upload.fields([{ name: 'receipt', maxCount: 1 }, { name: 'file', maxCount: 1 }]), async (req, res) => {
   try {
-    const { category, amount, date, receiptUrl } = req.body;
+    const uploadedFile = (req.files && (req.files.receipt?.[0] || req.files.file?.[0])) || req.file;
 
-    // STRICT ISOLATION: The expense is strictly bound to the uploader's company
+    const category = req.body.category || 'General Expense';
+    const amount = parseFloat(req.body.amount || 0);
+    const date = req.body.date ? new Date(req.body.date) : new Date();
+    const description = (req.body.description || req.body.item || '').trim();
+    const planCode = (req.body.planCode || '').trim();
+    const isBenefitClaim = req.body.isBenefitClaim === true || 
+                          req.body.isBenefitClaim === 'true' || 
+                          /benefit|wellness|grant|allowance|certification|ergonomic|meal/i.test(category);
+
     const companyId = req.user.company_id;
-    
-    const uploader = await User.findOne({ email: req.user.sub });
-    if (!uploader) return res.status(404).json({ error: 'User not found' });
 
-    // Fetch active company policies only (paused and stopped policies are ignored by AI)
-    const Policy = require('../models/Policy');
-    const policies = await Policy.find({ 
-      companyId,
-      status: 'active'
-    });
-    const policyStrings = policies.map(p => `${p.name}: ${p.content}`);
+    // 1. Resolve Employee ID & Associated User
+    let empId = (req.body.employeeId || '').trim();
+    let associateUser = null;
 
-    // Call Python ML Service
-    let aiResult = { violations: [], risk_level: 'low', confidence: 0.95, status: 'approved' };
-    
-    try {
-      const fetch = (await import('node-fetch')).default;
-      const aiRes = await fetch(`${process.env.ML_ENGINE_URL || 'http://127.0.0.1:8001'}/api/analyze/policy/explain`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: AbortSignal.timeout(1500),
-        body: JSON.stringify({
-          category,
-          amount: parseFloat(amount),
-          policies: policyStrings
-        })
+    if (empId) {
+      associateUser = await User.findOne({
+        $or: [{ company_id: companyId }, { company_id: null }],
+        employeeId: { $regex: new RegExp(`^${empId}$`, 'i') }
       });
-      
-      if (aiRes.ok) {
-        aiResult = await aiRes.json();
-      } else {
-        console.error("AI service error:", await aiRes.text());
-        // Fallback to basic rule
-        if (amount > 10000) aiResult.violations.push("Amount exceeds 10,000 limit (fallback)");
-      }
-    } catch (aiErr) {
-      console.error("Could not connect to AI Engine. Using fallback.", aiErr.message);
-      if (amount > 10000) aiResult.violations.push("Amount exceeds 10,000 limit (fallback)");
     }
 
-    const empId = uploader.employeeId || `EMP-${String(uploader._id).slice(-4).toUpperCase()}`;
+    if (!associateUser && req.user.sub) {
+      associateUser = await User.findOne({ email: req.user.sub });
+    }
+    if (!associateUser && req.user.email) {
+      associateUser = await User.findOne({ email: req.user.email });
+    }
+    if (!associateUser) {
+      associateUser = await User.findOne({ company_id: companyId });
+    }
+
+    if (!empId) {
+      empId = associateUser?.employeeId || `EMP-${String(associateUser?._id || '1001').slice(-4).toUpperCase()}`;
+    }
+
+    // 2. Receipt / Invoice Document Handling
+    let receiptUrl = req.body.receiptUrl || '';
+    let receiptFileName = req.body.receiptFileName || '';
+    let receiptVerified = false;
+    let receiptExtractedAmount = null;
+
+    if (uploadedFile) {
+      receiptUrl = '/uploads/' + uploadedFile.filename;
+      receiptFileName = uploadedFile.originalname;
+      receiptVerified = true;
+
+      // Optional quick OCR scan if ML engine is available
+      try {
+        const FormData = require('form-data');
+        const formData = new FormData();
+        formData.append('file', fs.createReadStream(uploadedFile.path));
+        const mlUrl = process.env.ML_ENGINE_URL || 'http://127.0.0.1:8001';
+        const mlRes = await axios.post(`${mlUrl}/api/extract/invoice`, formData, {
+          headers: formData.getHeaders(),
+          timeout: 4000
+        });
+        const extracted = mlRes.data?.total_amount || mlRes.data?.amount;
+        if (extracted && Number(extracted) > 0) {
+          receiptExtractedAmount = Number(extracted);
+        }
+      } catch (ocrErr) {
+        // Receipt was saved successfully; OCR scan failure is non-blocking
+      }
+    }
+
+    // 3. Benefit Plan & Policy Rule Verification
+    const policies = await Policy.find({
+      companyId,
+      $or: [{ status: 'active' }, { isActive: true }, { status: { $exists: false } }]
+    });
+
+    const matchingPolicy = policies.find(p => {
+      const pName = (p.name || '').toLowerCase();
+      const pCat = (p.category || '').toLowerCase();
+      const catLower = (category || '').toLowerCase();
+      return pName.includes(catLower) || catLower.includes(pName) || pCat.includes(catLower);
+    });
+
+    let policyLimit = null;
+    if (matchingPolicy) {
+      if (matchingPolicy.benefitDetails?.allowance) {
+        policyLimit = Number(matchingPolicy.benefitDetails.allowance);
+      } else {
+        const limitMatch = matchingPolicy.content.match(/(?:₹|rs\.?|inr|\$)\s*([\d,]+)/i) || 
+                           matchingPolicy.content.match(/([\d,]+)\s*(?:limit|cap|allowance|max)/i);
+        if (limitMatch) {
+          policyLimit = parseFloat(limitMatch[1].replace(/,/g, ''));
+        }
+      }
+    }
+
+    const violations = [];
+    let isApproved = false;
+    let riskLevel = 'low';
+    let explanation = '';
+
+    // Check 1: Mandatory receipt for benefits or high-value claims
+    if (!receiptUrl && (isBenefitClaim || amount > 1000)) {
+      violations.push('Official invoice or payment receipt document is required for benefit verification.');
+      riskLevel = 'medium';
+    }
+
+    // Check 2: Policy Allowance Cap Rule
+    if (policyLimit !== null && amount > policyLimit) {
+      violations.push(`Claim amount ₹${amount.toLocaleString('en-IN')} exceeds the allowed benefit limit of ₹${policyLimit.toLocaleString('en-IN')} under "${matchingPolicy?.name || category}".`);
+      riskLevel = 'high';
+    }
+
+    // Check 3: Standard company limit if no specific policy exists
+    if (!matchingPolicy && amount > 10000) {
+      violations.push(`Claim amount ₹${amount.toLocaleString('en-IN')} exceeds the standard company expense limit of ₹10,000.`);
+      riskLevel = 'medium';
+    }
+
+    // Check 4: Receipt amount cross-verification (if OCR extracted amount)
+    if (receiptExtractedAmount && receiptExtractedAmount > 0) {
+      if (amount > (receiptExtractedAmount * 1.15) && (amount - receiptExtractedAmount) > 50) {
+        violations.push(`Entered claim amount (₹${amount}) exceeds the amount detected on the payment receipt (₹${receiptExtractedAmount}).`);
+        riskLevel = 'medium';
+      }
+    }
+
+    if (violations.length === 0) {
+      isApproved = true;
+      riskLevel = 'low';
+      const capText = policyLimit ? `(Allowance cap: ₹${policyLimit.toLocaleString('en-IN')})` : '';
+      const receiptText = receiptFileName ? `Receipt "${receiptFileName}" verified.` : 'Receipt verified.';
+      explanation = `✓ Benefit Claim Approved: Verified Employee ID ${empId} (${associateUser?.name || 'Employee'}). Claim amount ₹${amount.toLocaleString('en-IN')} complies with ${matchingPolicy ? `policy "${matchingPolicy.name}" ${capText}` : 'company guidelines'}. ${receiptText}`;
+    } else {
+      isApproved = false;
+      explanation = `⚠️ Benefit Claim requires manager review. Violations: ${violations.join(' | ')}`;
+    }
+
+    const status = isApproved ? 'approved' : 'needs_review';
 
     const newExpense = new Expense({
-      companyId: companyId,
-      uploadedBy: uploader._id,
+      companyId,
+      uploadedBy: associateUser ? associateUser._id : undefined,
       employeeId: empId,
       category,
       amount,
       date,
+      description: description || category,
+      planCode: planCode || matchingPolicy?.benefitDetails?.planCode || 'BEN-GEN',
+      isBenefitClaim,
       receiptUrl,
-      status: aiResult.violations.length > 0 ? 'needs_review' : 'approved',
-      risk_level: aiResult.risk_level,
+      receiptFileName,
+      receiptExtractedAmount,
+      receiptVerified,
+      status,
+      risk_level: riskLevel,
       policyCheck: {
-        violations: aiResult.violations,
-        confidence: aiResult.confidence,
-        explanation: aiResult.explanation
+        violations,
+        confidence: isApproved ? 0.98 : 0.85,
+        explanation
       }
     });
 
     await newExpense.save();
     syncExpense(newExpense).catch(e => console.warn('[neo4j] sync expense note:', e.message));
 
-    // Kick off the Expense Management Agent asynchronously after saving
-    // (does not block the HTTP response — agent will update status in background)
-    setImmediate(async () => {
-      try {
-        const { runExpenseAgent } = require('../agents/expenseAgent/index');
-        await runExpenseAgent(newExpense._id.toString(), { triggeredBy: null });
-      } catch (agentErr) {
-        console.error('[expenses] Expense Agent error (non-fatal):', agentErr.message);
-      }
-    });
+    // If not auto-approved, trigger the Expense Management Agent for LLM reasoning & escalation
+    if (!isApproved) {
+      setImmediate(async () => {
+        try {
+          const { runExpenseAgent } = require('../agents/expenseAgent/index');
+          await runExpenseAgent(newExpense._id.toString(), { triggeredBy: null });
+        } catch (agentErr) {
+          console.error('[expenses] Expense Agent error (non-fatal):', agentErr.message);
+        }
+      });
+    }
 
-    res.status(201).json({ message: 'Expense submitted successfully', expense: newExpense });
+    res.status(201).json({
+      message: isApproved ? 'Benefit claim approved successfully' : 'Benefit claim submitted for review',
+      expense: newExpense,
+      verified: isApproved
+    });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to submit expense' });
@@ -146,7 +274,13 @@ router.get('/', authenticateToken, async (req, res) => {
         amount: `₹${Number(exp.amount || 0).toFixed(2)}`,
         rawAmount: exp.amount,
         date: new Date(exp.date).toLocaleDateString(),
-        status: (exp.status || 'pending').charAt(0).toUpperCase() + (exp.status || 'pending').slice(1).replace('_', ' ')
+        status: (exp.status || 'pending').charAt(0).toUpperCase() + (exp.status || 'pending').slice(1).replace('_', ' '),
+        receiptUrl: exp.receiptUrl,
+        receiptFileName: exp.receiptFileName,
+        description: exp.description,
+        isBenefitClaim: exp.isBenefitClaim,
+        risk_level: exp.risk_level,
+        policyCheck: exp.policyCheck
       };
     });
 

@@ -71,42 +71,42 @@ def evaluate_expense_policy(category: str, amount: float, policies: List[str]) -
     violations = []
     risk_level = "low"
     confidence = 0.92
-
-    # Global fallback rule
-    if amount > 10000:
-        violations.append(f"Amount of ₹{amount} exceeds standard maximum company limit of ₹10,000.")
-        risk_level = "medium"
-        confidence = 0.98
-        
     category_lower = category.lower()
 
+    # Step 1: Scan for specific policy limits matching this category
+    matched_specific_policy = False
     for policy in policies:
         limit_val = _extract_limit(policy)
+        policy_lower = policy.lower()
         
-        # Use trained ML model to classify the policy's semantic intent
+        # Check semantic match or keyword containment
         is_match = False
         similarity = 0.0
         
         if policy_classifier is not None:
-            # Check if the model predicts the expense's category matches the policy's category
             probs = policy_classifier.predict_proba([policy])[0]
             pred_idx = np.argmax(probs)
             pred_category = policy_classifier.classes_[pred_idx]
             similarity = probs[pred_idx]
-            
-            # Since the frontend sends 'lunch', 'travel' as raw categories, we check if they map to the model's prediction
             if pred_category == category_lower and similarity > 0.4:
                 is_match = True
         
-        # Fallback to simple matching if model fails or isn't confident
-        if not is_match and category_lower in policy.lower():
+        if not is_match and (category_lower in policy_lower or any(word in policy_lower for word in category_lower.split() if len(word) > 3)):
             is_match = True
             similarity = 1.0
-        
+
         if is_match and limit_val is not None:
+            matched_specific_policy = True
             if amount > limit_val:
                 violations.append(f"Violates policy: '{policy}'. Amount ₹{amount} exceeds NLP-extracted limit of ₹{limit_val} (Model Confidence: {similarity*100:.1f}%).")
                 risk_level = "high"
+            break  # Matched the primary category policy
+
+    # Step 2: Only apply global fallback if no specific policy limit was found for this category
+    if not matched_specific_policy and amount > 10000:
+        violations.append(f"Amount of ₹{amount} exceeds standard maximum company limit of ₹10,000.")
+        risk_level = "medium"
+        confidence = 0.98
 
     return {
         "violations": violations,

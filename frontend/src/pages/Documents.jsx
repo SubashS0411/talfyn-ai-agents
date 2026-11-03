@@ -10,6 +10,7 @@ import { Badge } from '../components/Badge/Badge';
 import { Modal } from '../components/Modal/Modal';
 import { Input } from '../components/Input/Input';
 import { showToast } from '../components/Toast/Toast';
+import { DocumentIntelligenceViewer } from '../components/DocumentIntelligenceViewer/DocumentIntelligenceViewer';
 
 export const Documents = () => {
   const [data, setData] = useState([]);
@@ -459,18 +460,26 @@ export const Documents = () => {
                 </div>
 
                 {selectedDoc.fileUrl ? (
-                  <div style={{ border: '1px solid #e2e8f0', borderRadius: '8px', overflow: 'hidden', height: '480px', backgroundColor: '#525659' }}>
-                    <object 
-                      data={`http://localhost:8000${selectedDoc.fileUrl}`} 
-                      type={selectedDoc.type === 'pdf' ? 'application/pdf' : 'text/plain'} 
-                      style={{ width: '100%', height: '100%' }}
-                    >
-                      <iframe 
+                  <div style={{ border: '1px solid #e2e8f0', borderRadius: '8px', overflow: 'hidden', height: '480px', backgroundColor: '#1e293b', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    {((selectedDoc.name || selectedDoc.fileName || selectedDoc.fileUrl || selectedDoc.type || '').match(/\.(jpe?g|png|webp|gif)$/i) || ['jpg', 'jpeg', 'png', 'webp'].includes(selectedDoc.type?.toLowerCase())) ? (
+                      <img 
                         src={`http://localhost:8000${selectedDoc.fileUrl}`} 
-                        title="Document Viewer" 
-                        style={{ width: '100%', height: '100%', border: 'none' }}
+                        alt={selectedDoc.name || 'Document Preview'} 
+                        style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', padding: '0.5rem' }}
                       />
-                    </object>
+                    ) : (
+                      <object 
+                        data={`http://localhost:8000${selectedDoc.fileUrl}`} 
+                        type={selectedDoc.type === 'pdf' ? 'application/pdf' : 'text/plain'} 
+                        style={{ width: '100%', height: '100%' }}
+                      >
+                        <iframe 
+                          src={`http://localhost:8000${selectedDoc.fileUrl}`} 
+                          title="Document Viewer" 
+                          style={{ width: '100%', height: '100%', border: 'none' }}
+                        />
+                      </object>
+                    )}
                   </div>
                 ) : (
                   /* Stylized Digital Document Sheet for corporate docs */
@@ -581,10 +590,14 @@ export const Documents = () => {
                     </div>
 
                     {/* AI Risk / Findings */}
-                    {selectedDoc.explanation && (
-                      <div style={{ marginTop: '0.75rem', padding: '0.65rem', backgroundColor: '#fff', borderRadius: '6px', border: '1px solid #e2e8f0', fontSize: '0.775rem' }}>
-                        <div style={{ fontWeight: 600, color: '#475569', marginBottom: '2px' }}>Qwen AI Risk Analysis:</div>
-                        <div style={{ color: '#64748b' }}>{selectedDoc.explanation}</div>
+                    {(selectedDoc.detailedAnalysis || selectedDoc.explanation) && (
+                      <div style={{ marginTop: '1rem' }}>
+                        <DocumentIntelligenceViewer 
+                          analysis={selectedDoc.detailedAnalysis || selectedDoc.explanation}
+                          compact={true}
+                          title="Qwen Document Intelligence"
+                          subtitle="Multi-dimensional Forensic Audit"
+                        />
                       </div>
                     )}
                   </div>

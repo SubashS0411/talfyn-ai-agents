@@ -134,32 +134,36 @@ router.get('/', authenticateToken, async (req, res) => {
         .sort({ createdAt: -1 })
         .lean();
 
-      invoiceDocs = invoices.map(inv => ({
-        id: inv._id.toString(),
-        companyId: companyId,
-        name: inv.fileName || `Invoice_${inv._id}.pdf`,
-        type: 'pdf',
-        category: 'Invoices',
-        size: '1.2 MB',
-        date: inv.createdAt,
-        uploadedBy: inv.uploadedBy?.name || 'Accounts Payable',
-        archived: inv.status === 'rejected' || inv.status === 'archived',
-        fileUrl: inv.fileUrl,
-        status: inv.status,
-        risk_level: inv.risk_level || 'low',
-        extractedData: inv.extractedData || {},
-        findings: inv.findings || [],
-        aiRecommendation: inv.aiRecommendation || null,
-        explanation: inv.explanation || '',
-        data: {
-          vendor: inv.extractedData?.vendor || 'Unknown Vendor',
-          invoiceNumber: inv.extractedData?.invoiceNumber || `INV-${String(inv._id).slice(-6).toUpperCase()}`,
-          amount: inv.extractedData?.amount || inv.extractedData?.grandTotal || 0,
-          date: inv.extractedData?.date || inv.createdAt,
-          poNumber: inv.extractedData?.poNumber || 'N/A'
-        },
-        isInvoice: true
-      }));
+      invoiceDocs = invoices.map(inv => {
+        const ext = path.extname(inv.fileName || inv.fileUrl || '').replace('.', '').toLowerCase();
+        return {
+          id: inv._id.toString(),
+          companyId: companyId,
+          name: inv.fileName || `Invoice_${inv._id}.pdf`,
+          type: ext || 'pdf',
+          category: 'Invoices',
+          size: '1.2 MB',
+          date: inv.createdAt,
+          uploadedBy: inv.uploadedBy?.name || 'Accounts Payable',
+          archived: inv.status === 'rejected' || inv.status === 'archived',
+          fileUrl: inv.fileUrl,
+          status: inv.status,
+          risk_level: inv.risk_level || 'low',
+          extractedData: inv.extractedData || {},
+          findings: inv.findings || [],
+          aiRecommendation: inv.aiRecommendation || null,
+          explanation: inv.explanation || '',
+          detailedAnalysis: inv.detailedAnalysis || '',
+          data: {
+            vendor: inv.extractedData?.vendor || 'Unknown Vendor',
+            invoiceNumber: inv.extractedData?.invoiceNumber || `INV-${String(inv._id).slice(-6).toUpperCase()}`,
+            amount: inv.extractedData?.amount || inv.extractedData?.grandTotal || 0,
+            date: inv.extractedData?.date || inv.createdAt,
+            poNumber: inv.extractedData?.poNumber || 'N/A'
+          },
+          isInvoice: true
+        };
+      });
     }
 
     res.json([...formattedDocs, ...invoiceDocs]);
