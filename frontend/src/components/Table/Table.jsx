@@ -8,7 +8,18 @@ export const Table = ({ columns, data, onRowClick }) => {
         <thead>
           <tr>
             {columns.map((col, index) => (
-              <th key={index} style={{ width: col.width }}>{col.header}</th>
+              <th 
+                key={index} 
+                style={{ 
+                  width: col.width, 
+                  minWidth: col.minWidth, 
+                  textAlign: col.align || 'left',
+                  ...col.headerStyle 
+                }}
+                className={col.className}
+              >
+                {col.header}
+              </th>
             ))}
           </tr>
         </thead>
@@ -27,7 +38,16 @@ export const Table = ({ columns, data, onRowClick }) => {
                 className={onRowClick ? 'clickable-row' : ''}
               >
                 {columns.map((col, colIndex) => (
-                  <td key={colIndex}>
+                  <td 
+                    key={colIndex}
+                    style={{ 
+                      width: col.width, 
+                      minWidth: col.minWidth, 
+                      textAlign: col.align || 'left',
+                      ...col.cellStyle 
+                    }}
+                    className={col.className}
+                  >
                     {col.accessor ? row[col.accessor] : col.render(row)}
                   </td>
                 ))}

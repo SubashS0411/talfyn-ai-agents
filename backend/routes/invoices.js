@@ -240,16 +240,39 @@ router.get('/', authenticateToken, async (req, res) => {
       if (sub > 0 && tax > 0 && (Math.abs(displayAmount - sub) < 0.01 || displayAmount < sub + tax)) {
         displayAmount = Number((sub + tax).toFixed(2));
       }
+
+      // Generate clean AI Feedback Summary
+      const aiAction = inv.aiRecommendation?.action || 
+        (inv.status === 'approved' ? 'Approved' : 
+        (inv.status === 'rejected' ? 'Rejected' : 
+        (inv.risk_level === 'high' || inv.risk_level === 'critical' ? 'High Risk Audit' : 'Review & Verify')));
+
+      const aiFeedback = inv.aiRecommendation?.reason || 
+        (inv.findings && inv.findings.length > 0 ? inv.findings[0].description : null) ||
+        (inv.explanation ? (inv.explanation.length > 180 ? inv.explanation.slice(0, 180).trim() + '...' : inv.explanation) : null) ||
+        'Autonomous OCR extraction completed; awaiting manager verification.';
+
       return {
         id: inv._id,
+        invoiceNumber: inv.extractedData?.invoiceNumber || `INV-${String(inv._id).slice(-6).toUpperCase()}`,
         supplier: inv.extractedData?.vendor || 'Processing...',
         date: inv.createdAt.toLocaleDateString(),
-        amount: displayAmount ? `₹${displayAmount.toFixed(2)}` : 'Processing...',
-        status: inv.status === 'needs_review' ? 'Pending Approval' : (inv.status === 'pending' ? 'Processing' : inv.status),
-        risk: inv.risk_level === 'low' ? 'Low' : (inv.risk_level === 'high' ? 'High' : 'Medium'),
+        rawDate: inv.createdAt,
+        rawAmount: displayAmount,
+        amount: displayAmount ? `₹${displayAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : 'Processing...',
+        status: inv.status === 'needs_review' ? 'Pending Approval' : (inv.status === 'pending' ? 'Processing' : (inv.status === 'approved' ? 'Approved' : (inv.status === 'rejected' ? 'Rejected' : inv.status))),
+        risk: inv.risk_level === 'low' ? 'Low' : (inv.risk_level === 'high' ? 'High' : (inv.risk_level === 'critical' ? 'Critical' : 'Medium')),
         source: inv.source || 'upload',
         senderEmail: inv.emailMetadata?.from || null,
-        emailSubject: inv.emailMetadata?.subject || null
+        emailSubject: inv.emailMetadata?.subject || null,
+        confidence: inv.extractedData?.confidence ? Math.round(inv.extractedData.confidence * 100) : 95,
+        aiRecommendation: inv.aiRecommendation || { action: aiAction, reason: aiFeedback },
+        aiFeedback: aiFeedback,
+        aiAction: aiAction,
+        explanation: inv.explanation || null,
+        detailedAnalysis: inv.detailedAnalysis || null,
+        findingsCount: (inv.findings || []).length,
+        findings: inv.findings || []
       };
     });
 

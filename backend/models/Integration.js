@@ -7,7 +7,7 @@ const integrationSchema = new mongoose.Schema({
     ref: 'Company',
     default: null
   },
-  // Unique key like 'quickbooks', 'xero', 'sap'
+  // Unique key like 'quickbooks', 'xero', 'sap', 'stripe', 'plaid'
   key: {
     type: String,
     required: true
@@ -16,10 +16,39 @@ const integrationSchema = new mongoose.Schema({
     type: String,
     required: true
   },
+  description: {
+    type: String,
+    default: ''
+  },
+  category: {
+    type: String,
+    default: 'Accounting & ERP'
+  },
   status: {
     type: String,
-    enum: ['future_work', 'planned', 'connected', 'disconnected'],
-    default: 'future_work'
+    enum: ['connected', 'disconnected', 'syncing', 'error'],
+    default: 'disconnected'
+  },
+  environment: {
+    type: String,
+    enum: ['sandbox', 'production'],
+    default: 'sandbox'
+  },
+  syncedRecords: {
+    type: Number,
+    default: 0
+  },
+  apiKeyMasked: {
+    type: String,
+    default: null
+  },
+  realmId: {
+    type: String,
+    default: null
+  },
+  syncFrequency: {
+    type: String,
+    default: 'Every 6 Hours'
   },
   lastSync: {
     type: Date,
