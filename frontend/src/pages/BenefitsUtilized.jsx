@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { NavLink } from 'react-router-dom';
 import { 
   HeartHandshake, TrendingUp, Calendar, Users, 
   Download, Filter, Search, Award, ShieldCheck, 
@@ -32,7 +33,7 @@ export const BenefitsUtilized = () => {
   const [isSubmittingClaim, setIsSubmittingClaim] = useState(false);
   const [claimForm, setClaimForm] = useState({
     employeeId: 'EMP-1042',
-    employeeName: 'Sarah Jenkins',
+    employeeName: 'Bodhi',
     planName: 'Professional Upskilling & Certification Grant',
     amount: '',
     date: new Date().toISOString().split('T')[0],
@@ -290,6 +291,24 @@ export const BenefitsUtilized = () => {
         </div>
 
         <div className="benefits-header-actions">
+          <NavLink 
+            to="/escalations" 
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.45rem',
+              backgroundColor: '#fffbeb',
+              border: '1px solid #fde68a',
+              color: '#b45309',
+              padding: '0.45rem 0.9rem',
+              borderRadius: 'var(--radius-md)',
+              fontSize: '0.85rem',
+              fontWeight: 600,
+              textDecoration: 'none'
+            }}
+          >
+            <AlertTriangle size={15} color="#d97706" /> View Escalations
+          </NavLink>
           <Button id="submit-benefit-claim-btn" onClick={() => setIsClaimModalOpen(true)} variant="primary">
             <Plus size={16} style={{ marginRight: '0.4rem' }} /> Submit Benefit Claim
           </Button>

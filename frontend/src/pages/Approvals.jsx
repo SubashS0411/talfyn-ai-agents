@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { CheckSquare, ThumbsUp, ThumbsDown, ArrowRight, User } from 'lucide-react';
+import { NavLink } from 'react-router-dom';
+import { CheckSquare, ThumbsUp, ThumbsDown, ArrowRight, User, AlertTriangle } from 'lucide-react';
 import { Button } from '../components/Button/Button';
 import { Badge } from '../components/Badge/Badge';
 import { Modal } from '../components/Modal/Modal';
@@ -107,6 +108,9 @@ export const Approvals = () => {
           </h1>
           <p>Review AI-generated recommendations and approve, reject, or delegate decisions</p>
         </div>
+        <NavLink to="/escalations" style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', backgroundColor: '#fffbeb', border: '1px solid #fde68a', color: '#b45309', padding: '0.45rem 0.9rem', borderRadius: '8px', fontSize: '0.85rem', fontWeight: 600, textDecoration: 'none' }}>
+          <AlertTriangle size={15} color="#d97706" /> Escalations Center
+        </NavLink>
       </header>
 
       {/* Tabs */}

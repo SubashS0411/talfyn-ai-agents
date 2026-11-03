@@ -226,6 +226,28 @@ router.post('/', authenticateToken, authenticateToken.requireManagerOrAdmin, asy
   }
 });
 
+// PUT: Update an existing policy rule or benefit plan details
+router.put('/:id', authenticateToken, authenticateToken.requireManagerOrAdmin, async (req, res) => {
+  try {
+    const { name, content, category, benefitDetails, status } = req.body;
+    const policy = await Policy.findOneAndUpdate(
+      { _id: req.params.id, companyId: req.user.company_id },
+      { 
+        name, 
+        content, 
+        category, 
+        benefitDetails,
+        ...(status ? { status, isActive: status === 'active' } : {})
+      },
+      { returnDocument: 'after' }
+    );
+    if (!policy) return res.status(404).json({ error: 'Policy not found' });
+    res.json({ message: 'Policy updated successfully', policy });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to update policy' });
+  }
+});
+
 // PUT: Temporarily Pause, Stop, or Activate a rule / benefit plan
 router.put('/:id/status', authenticateToken, authenticateToken.requireManagerOrAdmin, async (req, res) => {
   try {

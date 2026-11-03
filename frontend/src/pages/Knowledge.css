@@ -1,171 +1,365 @@
+/* Knowledge.css - Enterprise Knowledge & Compliance Sentinel */
+
 .knowledge-page {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.75rem;
+  padding-bottom: 3rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
 }
 
 .knowledge-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1.25rem;
 }
 
 .knowledge-header h1 {
-  font-size: 1.75rem;
-  font-weight: 700;
-  background: var(--brand-gradient);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  margin-bottom: 0.25rem;
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 0.25rem 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: -0.02em;
 }
 
 .knowledge-header p {
   color: var(--text-secondary);
+  font-size: 0.875rem;
+  margin: 0;
 }
 
+.knowledge-header-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+/* Executive Knowledge Cockpit Banner */
+.knowledge-cockpit-banner {
+  background: linear-gradient(135deg, #0a3a74 0%, #1e3a8a 60%, #0f766e 100%);
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 1.5rem 1.75rem;
+  box-shadow: 0 8px 20px -3px rgba(10, 58, 116, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.cockpit-main-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.cockpit-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #89dad2;
+  background: rgba(137, 218, 210, 0.15);
+  border: 1px solid rgba(137, 218, 210, 0.3);
+  padding: 3px 9px;
+  border-radius: 12px;
+}
+
+.cockpit-stats-deck {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.cockpit-stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cockpit-stat-label {
+  font-size: 0.72rem;
+  color: #cbd5e1;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cockpit-stat-num {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+/* Search and Controls Toolbar */
+.knowledge-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  background-color: var(--bg-surface, #ffffff);
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+
+.toolbar-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.knowledge-search-input {
+  flex: 1;
+  min-width: 260px;
+  padding: 8px 12px 8px 36px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  background-color: #f8fafc;
+  outline: none;
+  transition: all 150ms ease;
+}
+
+.knowledge-search-input:focus {
+  border-color: #0a3a74;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(10, 58, 116, 0.1);
+}
+
+.toolbar-bottom-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #f1f5f9;
+}
+
+.knowledge-filter-pills {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+}
+
+.knowledge-pill-btn {
+  background: none;
+  border: 1px solid transparent;
+  padding: 5px 12px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #64748b;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 150ms ease;
+  white-space: nowrap;
+}
+
+.knowledge-pill-btn.active {
+  background-color: #0a3a74;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* Template Drawer / Banner */
+.template-adoption-banner {
+  background-color: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.template-chips-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.template-quick-chip {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  color: #0a3a74;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.template-quick-chip:hover {
+  background-color: #eff6ff;
+  border-color: #93c5fd;
+}
+
+/* Policies Grid */
 .policies-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
   gap: 1.25rem;
 }
 
 .policy-card {
-  background: white;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
+  background: var(--bg-surface, #ffffff);
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 14px;
   display: flex;
   flex-direction: column;
-  box-shadow: var(--shadow-sm);
-  transition: all var(--transition-smooth);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+  transition: all 180ms ease;
+  border-left-width: 5px;
+  border-left-style: solid;
+  overflow: hidden;
 }
 
 .policy-card:hover {
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 8px 18px rgba(10, 58, 116, 0.06);
   transform: translateY(-2px);
-  border-color: rgba(10, 58, 116, 0.2);
+  border-color: #cbd5e1;
 }
+
+.policy-card.status-active { border-left-color: #10b981; }
+.policy-card.status-paused { border-left-color: #f59e0b; }
+.policy-card.status-stopped { border-left-color: #ef4444; }
 
 .policy-card-header {
   padding: 1.25rem;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid #f1f5f9;
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
+  gap: 0.75rem;
 }
 
 .policy-title-wrap {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.policy-icon {
-  color: var(--brand-accent);
-}
-
-.policy-card-header h3 {
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.delete-policy-btn {
-  background: none;
-  border: none;
-  color: var(--text-tertiary);
-  cursor: pointer;
-  padding: 0.4rem;
-  border-radius: var(--radius-sm);
+.policy-name-row {
   display: flex;
   align-items: center;
-  justify-content: center;
-  transition: all var(--transition-fast);
+  gap: 8px;
 }
 
-.delete-policy-btn:hover {
-  color: var(--error-color);
-  background: rgba(239, 68, 68, 0.1);
+.policy-name-text {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+}
+
+.policy-badges-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 2px;
 }
 
 .policy-card-body {
   padding: 1.25rem;
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
-.policy-card-body p {
-  font-size: 0.875rem;
-  color: var(--text-secondary);
+.policy-content-text {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #475569;
   line-height: 1.6;
-  white-space: pre-wrap;
 }
 
-.policy-card-footer {
-  padding: 1rem 1.25rem;
-  background: var(--bg-subtle);
-  border-top: 1px solid var(--border-color);
-  font-size: 0.75rem;
-  color: var(--text-tertiary);
-  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-}
-
-/* Modal Form Styles */
-.policy-form {
+.benefit-allowance-box {
+  background-color: #f8fafc;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 6px;
 }
 
-.form-group {
+.allowance-amount-row {
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.form-group label {
-  font-weight: 600;
-  font-size: 0.875rem;
-  color: var(--text-primary);
-}
-
-.form-group input,
-.form-group textarea {
-  width: 100%;
-  padding: 0.75rem;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  font-family: inherit;
-  font-size: 0.875rem;
-  transition: border-color var(--transition-fast);
-}
-
-.form-group input:focus,
-.form-group textarea:focus {
-  outline: none;
-  border-color: var(--brand-primary);
-  box-shadow: 0 0 0 3px rgba(10, 58, 116, 0.1);
-}
-
-.ai-hint {
-  display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 0.75rem;
-  color: var(--brand-primary);
-  background: rgba(10, 58, 116, 0.05);
-  padding: 0.5rem 0.75rem;
-  border-radius: var(--radius-md);
+  font-size: 0.85rem;
 }
 
-.form-actions {
+.allowance-val {
+  font-weight: 800;
+  color: #0a3a74;
+}
+
+/* Card Actions Bar */
+.policy-actions-bar {
   display: flex;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  margin-top: 0.5rem;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 0.85rem;
+  border-top: 1px solid #f1f5f9;
+  gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
-.loading-state {
-  padding: 3rem;
-  text-align: center;
-  color: var(--text-secondary);
+.status-control-btns {
+  display: flex;
+  gap: 4px;
+}
+
+.status-btn {
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid;
+  transition: all 150ms ease;
+}
+
+.status-btn.pause-btn {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #b45309;
+}
+
+.status-btn.resume-btn {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+}
+
+.status-btn.stop-btn {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
 }

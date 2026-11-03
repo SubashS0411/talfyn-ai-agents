@@ -32,6 +32,7 @@ import { BankReconciliation } from './pages/BankReconciliation';
 import { Payments } from './pages/Payments';
 import { Reports } from './pages/Reports';
 import { Approvals } from './pages/Approvals';
+import { Escalations } from './pages/Escalations';
 import { Documents } from './pages/Documents';
 import { Knowledge } from './pages/Knowledge';
 import { Integrations } from './pages/Integrations';
@@ -61,6 +62,7 @@ function App() {
         <Route path="/payments" element={<Payments />} />
         <Route path="/reports" element={<Reports />} />
         <Route path="/approvals" element={<Approvals />} />
+        <Route path="/escalations" element={<Escalations />} />
         <Route path="/documents" element={<Documents />} />
         <Route path="/knowledge" element={<Knowledge />} />
         <Route path="/integrations" element={<Integrations />} />

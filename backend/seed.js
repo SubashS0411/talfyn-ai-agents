@@ -94,9 +94,9 @@ async function seedDatabase(targetUri, label) {
       status: 'active'
     });
 
-    const sarahFinance = new User({
-      email: 'sarah.jenkins@acmecorp.com',
-      name: 'Sarah Jenkins',
+    const bodhi = new User({
+      email: 'bodhi@acmecorp.com',
+      name: 'Bodhi',
       employeeId: 'EMP-1042',
       phone: '+1 415-555-8932',
       password_hash: empHash,
@@ -105,9 +105,9 @@ async function seedDatabase(targetUri, label) {
       status: 'active'
     });
 
-    const daveAuditor = new User({
-      email: 'dave.miller@acmecorp.com',
-      name: 'Dave Miller',
+    const swetha = new User({
+      email: 'swetha@acmecorp.com',
+      name: 'Swetha',
       employeeId: 'EMP-1015',
       phone: '+1 415-555-4421',
       password_hash: empHash,
@@ -116,18 +116,55 @@ async function seedDatabase(targetUri, label) {
       status: 'active'
     });
 
-    const alexEmployee = new User({
-      email: 'alex.rivera@acmecorp.com',
-      name: 'Alex Rivera',
+    const kantha = new User({
+      email: 'kantha@acmecorp.com',
+      name: 'Kantha',
       employeeId: 'EMP-1088',
       phone: '+1 415-555-7182',
       password_hash: empHash,
-      role: 'Employee',
+      role: 'Operations Lead',
       company_id: acmeCorp._id,
       status: 'active'
     });
 
-    await User.insertMany([superAdmin, acmeAdmin, sarahFinance, daveAuditor, alexEmployee]);
+    const roddy = new User({
+      email: 'roddy@acmecorp.com',
+      name: 'Roddy',
+      employeeId: 'EMP-1055',
+      phone: '+1 415-555-9011',
+      password_hash: empHash,
+      role: 'Senior Engineer',
+      company_id: acmeCorp._id,
+      status: 'active'
+    });
+
+    const mathew = new User({
+      email: 'mathew@acmecorp.com',
+      name: 'Mathew',
+      employeeId: 'EMP-1066',
+      phone: '+1 415-555-9022',
+      password_hash: empHash,
+      role: 'Product Specialist',
+      company_id: acmeCorp._id,
+      status: 'active'
+    });
+
+    const dileep = new User({
+      email: 'dileep@acmecorp.com',
+      name: 'Dileep',
+      employeeId: 'EMP-1077',
+      phone: '+1 415-555-9033',
+      password_hash: empHash,
+      role: 'Business Analyst',
+      company_id: acmeCorp._id,
+      status: 'active'
+    });
+
+    const sarahFinance = bodhi;
+    const daveAuditor = swetha;
+    const alexEmployee = kantha;
+
+    await User.insertMany([superAdmin, acmeAdmin, bodhi, swetha, kantha, roddy, mathew, dileep]);
 
     // 3. INVOICES
     console.log(`[${label}] Seeding Invoices...`);

@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
+import { NavLink } from 'react-router-dom';
 import { 
   Upload, Receipt, HeartHandshake, Eye, ShieldCheck, 
   AlertCircle, CheckCircle2, FileText, ArrowRight,
-  Search, UserCheck, Users, X, Plus
+  Search, UserCheck, Users, X, Plus, AlertTriangle
 } from 'lucide-react';
 import { Button } from '../components/Button/Button';
 import { Table } from '../components/Table/Table';
@@ -358,6 +359,24 @@ export const Expenses = () => {
           <p style={{ color: 'var(--text-secondary)' }}>Employee expense reports, tracking, and reimbursement oversight</p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <NavLink 
+            to="/escalations" 
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.45rem',
+              backgroundColor: '#fffbeb',
+              border: '1px solid #fde68a',
+              color: '#b45309',
+              padding: '6px 14px',
+              borderRadius: 'var(--radius-md)',
+              fontSize: '0.85rem',
+              fontWeight: 600,
+              textDecoration: 'none'
+            }}
+          >
+            <AlertTriangle size={15} color="#d97706" /> View Escalations
+          </NavLink>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', color: '#64748b', backgroundColor: '#f8fafc', padding: '6px 14px', borderRadius: '20px', border: '1px solid #e2e8f0' }}>
             <Users size={16} color="var(--brand-primary)" />
             <span>Tracking <strong>{expenses.length}</strong> reports across <strong>{uniqueEmployeeIds.length}</strong> employees</span>
@@ -630,24 +649,31 @@ export const Expenses = () => {
                   }}
                 />
                 <div style={{ display: 'flex', gap: '0.4rem', marginTop: '0.35rem', flexWrap: 'wrap' }}>
-                  {['EMP-1001', 'EMP-1042', 'EMP-1015', 'EMP-1088'].map(id => (
+                  {[
+                    { id: 'EMP-1042', name: 'Bodhi' },
+                    { id: 'EMP-1015', name: 'Swetha' },
+                    { id: 'EMP-1088', name: 'Kantha' },
+                    { id: 'EMP-1055', name: 'Roddy' },
+                    { id: 'EMP-1066', name: 'Mathew' },
+                    { id: 'EMP-1077', name: 'Dileep' },
+                    { id: 'EMP-1001', name: 'Alex (Admin)' }
+                  ].map(emp => (
                     <button
                       type="button"
-                      key={id}
-                      onClick={() => setFormData({ ...formData, employeeId: id })}
+                      key={emp.id}
+                      onClick={() => setFormData({ ...formData, employeeId: emp.id })}
                       style={{
-                        padding: '2px 8px',
+                        padding: '3px 8px',
                         borderRadius: '4px',
                         fontSize: '0.75rem',
-                        fontFamily: 'monospace',
                         fontWeight: 600,
-                        backgroundColor: formData.employeeId === id ? '#0284c7' : '#f1f5f9',
-                        color: formData.employeeId === id ? '#ffffff' : '#334155',
+                        backgroundColor: formData.employeeId === emp.id ? '#0284c7' : '#f1f5f9',
+                        color: formData.employeeId === emp.id ? '#ffffff' : '#334155',
                         border: '1px solid #cbd5e1',
                         cursor: 'pointer'
                       }}
                     >
-                      {id}
+                      {emp.id} ({emp.name})
                     </button>
                   ))}
                 </div>
