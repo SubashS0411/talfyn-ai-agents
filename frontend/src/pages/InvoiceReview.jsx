@@ -5,7 +5,9 @@ import {
   CheckCircle, 
   XCircle, 
   FileText, 
-  ExternalLink 
+  ExternalLink,
+  Sparkles,
+  AlertTriangle
 } from 'lucide-react';
 import { Button } from '../components/Button/Button';
 import { Input } from '../components/Input/Input';
@@ -157,6 +159,27 @@ export const InvoiceReview = () => {
     return getOrBuildDetailedAnalysis(invoice);
   }, [invoice]);
 
+  const cleanReason = useMemo(() => {
+    const raw = invoice?.aiRecommendation?.reason || 
+      (invoice?.explanation && !invoice.explanation.startsWith('#') ? invoice.explanation : null) || 
+      'All invoice line items, vendor details, and mathematical tax totals verified by autonomous reasoning model.';
+    
+    // Strip markdown formatting if any
+    const cleaned = String(raw)
+      .replace(/#+\s+[^\n]*\n+/g, ' ')
+      .replace(/[-*]+\s+/g, '')
+      .replace(/[*_`|]/g, '')
+      .replace(/Talfyn AI – Autonomous Enterprise Financial Intelligence Assistant/gi, '')
+      .trim();
+
+    // If it's a long report, get the first one or two sentences
+    const sentences = cleaned.split(/(?<=[.!?])\s+/);
+    if (sentences.length > 1 && cleaned.length > 200) {
+      return sentences.slice(0, 2).join(' ');
+    }
+    return cleaned || 'Verification performed against enterprise accounts payable compliance policies.';
+  }, [invoice]);
+
   if (isLoading) return <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-secondary)' }}>Loading invoice & AI audit data...</div>;
   if (error) return <div style={{ padding: '2rem', color: '#dc2626' }}>Error: {error}</div>;
   if (!invoice) return <div style={{ padding: '2rem' }}>Invoice not found.</div>;
@@ -253,10 +276,10 @@ export const InvoiceReview = () => {
           <div className="ai-feedback-summary-card">
             <div className="ai-feedback-header">
               <div className="ai-feedback-badge-wrap">
-                <Sparkles size={18} color="#0284c7" />
+                <Sparkles size={18} className="ai-sparkles-icon" />
                 <span className="ai-feedback-title">AI Autonomous Audit Recommendation</span>
               </div>
-              <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+              <div className="ai-feedback-tags">
                 <Badge variant={
                   (invoice.aiRecommendation?.action || '').toLowerCase().includes('approve') ? 'success' :
                   (invoice.aiRecommendation?.action || '').toLowerCase().includes('reject') ? 'danger' :
@@ -271,15 +294,13 @@ export const InvoiceReview = () => {
             </div>
             <div className="ai-feedback-body">
               <p className="ai-feedback-reason">
-                {invoice.aiRecommendation?.reason || 
-                 (invoice.explanation && !invoice.explanation.startsWith('#') ? invoice.explanation : null) || 
-                 'All invoice line items, vendor details, and mathematical tax totals verified by autonomous reasoning model.'}
+                {cleanReason}
               </p>
               {invoice.findings && invoice.findings.length > 0 && (
                 <div className="ai-feedback-findings">
                   {invoice.findings.map((f, i) => (
                     <div key={i} className={`ai-finding-pill ${f.severity || 'warning'}`}>
-                      <AlertTriangle size={13} style={{ flexShrink: 0, marginTop: '2px' }} />
+                      <AlertTriangle size={13} className="finding-icon" />
                       <span><strong>{f.title}:</strong> {f.description}</span>
                     </div>
                   ))}
