@@ -107,6 +107,9 @@ export const BenefitsUtilized = () => {
       const token = localStorage.getItem('token') || localStorage.getItem('talfyn_token');
       const formData = new FormData();
       formData.append('employeeId', claimForm.employeeId.trim());
+      if (claimForm.employeeName) {
+        formData.append('employeeName', claimForm.employeeName.trim());
+      }
       formData.append('category', claimForm.planName || 'Professional Upskilling & Certification Grant');
       formData.append('amount', claimForm.amount);
       formData.append('date', claimForm.date);
@@ -973,7 +976,11 @@ export const BenefitsUtilized = () => {
                   className="benefit-form-input"
                   placeholder="e.g. EMP-1042"
                   value={claimForm.employeeId}
-                  onChange={e => setClaimForm({ ...claimForm, employeeId: e.target.value })}
+                  onChange={e => {
+                    const val = e.target.value;
+                    const match = employeeUtilization.find(u => u.employeeId?.toLowerCase() === val.trim().toLowerCase());
+                    setClaimForm({ ...claimForm, employeeId: val, employeeName: match?.name || claimForm.employeeName });
+                  }}
                 />
                 {/* Quick-pick Employee ID chips */}
                 <div className="emp-chips-container">

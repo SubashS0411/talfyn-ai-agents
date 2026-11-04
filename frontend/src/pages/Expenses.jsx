@@ -13,6 +13,27 @@ import { Input } from '../components/Input/Input';
 import { EmptyState } from '../components/EmptyState/EmptyState';
 import { showToast } from '../components/Toast/Toast';
 
+const EMPLOYEE_ROSTER = [
+  { id: 'EMP-1042', name: 'Bodhi', role: 'Finance Manager' },
+  { id: 'EMP-1015', name: 'Swetha', role: 'Auditor' },
+  { id: 'EMP-1088', name: 'Kantha', role: 'Operations Lead' },
+  { id: 'EMP-1055', name: 'Roddy', role: 'Senior Engineer' },
+  { id: 'EMP-1066', name: 'Mathew', role: 'Product Specialist' },
+  { id: 'EMP-1077', name: 'Dileep', role: 'Business Analyst' },
+  { id: 'EMP-1001', name: 'Alex Vance', role: 'Company Admin' }
+];
+
+const EMPLOYEE_MAP = {
+  'EMP-1042': 'Bodhi',
+  'EMP-1015': 'Swetha',
+  'EMP-1088': 'Kantha',
+  'EMP-1055': 'Roddy',
+  'EMP-1066': 'Mathew',
+  'EMP-1077': 'Dileep',
+  'EMP-1001': 'Alex Vance',
+  'EMP-1000': 'Talfyn Super Admin'
+};
+
 export const Expenses = () => {
   const [expenses, setExpenses] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -21,7 +42,7 @@ export const Expenses = () => {
   // Submit Expense Modal State (for benefit claims)
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [formData, setFormData] = useState({ category: '', amount: '', date: '', employeeId: 'EMP-1042', description: '' });
+  const [formData, setFormData] = useState({ category: '', amount: '', date: '', employeeId: 'EMP-1042', employeeName: 'Bodhi', description: '' });
   const [receiptFile, setReceiptFile] = useState(null);
   const [receiptFileName, setReceiptFileName] = useState('');
 
@@ -115,7 +136,12 @@ export const Expenses = () => {
     try {
       const token = localStorage.getItem('token') || localStorage.getItem('talfyn_token');
       const submitData = new FormData();
-      submitData.append('employeeId', formData.employeeId.trim());
+      const cleanEmpId = formData.employeeId.trim();
+      const resolvedName = formData.employeeName?.trim() || EMPLOYEE_MAP[cleanEmpId.toUpperCase()] || '';
+      submitData.append('employeeId', cleanEmpId);
+      if (resolvedName) {
+        submitData.append('employeeName', resolvedName);
+      }
       submitData.append('category', formData.category);
       submitData.append('amount', formData.amount);
       submitData.append('date', formData.date || new Date().toISOString().split('T')[0]);
@@ -138,7 +164,7 @@ export const Expenses = () => {
       if (!res.ok) throw new Error(resData.error || 'Failed to submit expense');
       
       setIsModalOpen(false);
-      setFormData({ category: '', amount: '', date: '', employeeId: 'EMP-1042', description: '' });
+      setFormData({ category: '', amount: '', date: '', employeeId: 'EMP-1042', employeeName: 'Bodhi', description: '' });
       setReceiptFile(null);
       setReceiptFileName('');
 
@@ -308,6 +334,7 @@ export const Expenses = () => {
                 const plan = benefitsPlans.find(p => p._id === selectedPlanId) || benefitsPlans[0];
                 setFormData({
                   employeeId: 'EMP-1042',
+                  employeeName: 'Bodhi',
                   category: plan ? plan.name : 'Professional Upskilling & Certification Grant',
                   amount: '',
                   date: new Date().toISOString().split('T')[0],
@@ -385,9 +412,12 @@ export const Expenses = () => {
             id="add-expense-btn"
             onClick={() => {
               setFormData({
+                employeeId: 'EMP-1042',
+                employeeName: 'Bodhi',
                 category: currentPlan ? currentPlan.name : 'Travel & Accommodation',
                 amount: '',
-                date: new Date().toISOString().split('T')[0]
+                date: new Date().toISOString().split('T')[0],
+                description: ''
               });
               setIsModalOpen(true);
             }}
@@ -627,18 +657,33 @@ export const Expenses = () => {
           return (
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               
-              {/* Employee ID */}
+              {/* Employee ID & Name Resolution */}
               <div>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '0.35rem', color: '#334155' }}>
-                  Employee ID <strong style={{ color: '#ef4444' }}>*</strong>
-                </label>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
+                  <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>
+                    Employee ID <strong style={{ color: '#ef4444' }}>*</strong>
+                  </label>
+                  {formData.employeeName && (
+                    <span style={{ fontSize: '0.8rem', color: '#0284c7', fontWeight: 600 }}>
+                      Employee: {formData.employeeName}
+                    </span>
+                  )}
+                </div>
                 <input
                   id="expense-employee-id"
                   type="text"
                   required
                   placeholder="e.g. EMP-1042"
-                  value={formData.employeeId}
-                  onChange={e => setFormData({ ...formData, employeeId: e.target.value })}
+                  value={formData.employeeId || ''}
+                  onChange={e => {
+                    const val = e.target.value;
+                    const mappedName = EMPLOYEE_MAP[val.trim().toUpperCase()];
+                    setFormData({
+                      ...formData,
+                      employeeId: val,
+                      employeeName: mappedName || formData.employeeName
+                    });
+                  }}
                   style={{
                     width: '100%',
                     padding: '0.6rem 0.75rem',
@@ -649,19 +694,11 @@ export const Expenses = () => {
                   }}
                 />
                 <div style={{ display: 'flex', gap: '0.4rem', marginTop: '0.35rem', flexWrap: 'wrap' }}>
-                  {[
-                    { id: 'EMP-1042', name: 'Bodhi' },
-                    { id: 'EMP-1015', name: 'Swetha' },
-                    { id: 'EMP-1088', name: 'Kantha' },
-                    { id: 'EMP-1055', name: 'Roddy' },
-                    { id: 'EMP-1066', name: 'Mathew' },
-                    { id: 'EMP-1077', name: 'Dileep' },
-                    { id: 'EMP-1001', name: 'Alex (Admin)' }
-                  ].map(emp => (
+                  {EMPLOYEE_ROSTER.map(emp => (
                     <button
                       type="button"
                       key={emp.id}
-                      onClick={() => setFormData({ ...formData, employeeId: emp.id })}
+                      onClick={() => setFormData({ ...formData, employeeId: emp.id, employeeName: emp.name })}
                       style={{
                         padding: '3px 8px',
                         borderRadius: '4px',

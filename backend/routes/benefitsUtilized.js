@@ -31,6 +31,17 @@ const upload = multer({
   limits: { fileSize: 25 * 1024 * 1024 }
 });
 
+const EMPLOYEE_ROSTER = {
+  'EMP-1042': { name: 'Bodhi', email: 'bodhi@acmecorp.com', role: 'Finance Manager' },
+  'EMP-1015': { name: 'Swetha', email: 'swetha@acmecorp.com', role: 'Auditor' },
+  'EMP-1088': { name: 'Kantha', email: 'kantha@acmecorp.com', role: 'Operations Lead' },
+  'EMP-1055': { name: 'Roddy', email: 'roddy@acmecorp.com', role: 'Senior Engineer' },
+  'EMP-1066': { name: 'Mathew', email: 'mathew@acmecorp.com', role: 'Product Specialist' },
+  'EMP-1077': { name: 'Dileep', email: 'dileep@acmecorp.com', role: 'Business Analyst' },
+  'EMP-1001': { name: 'Alex Vance', email: 'admin@acmecorp.com', role: 'Company Admin' },
+  'EMP-1000': { name: 'Talfyn Super Admin', email: 'admin@talfyn.ai', role: 'Super Admin' }
+};
+
 // GET: Comprehensive Monthwise Employee Benefits Utilization Data
 router.get('/', authenticateToken, async (req, res) => {
   try {
@@ -151,8 +162,9 @@ router.get('/', authenticateToken, async (req, res) => {
       const mShort = months[mIdx]?.name || 'Nov';
       const emp = exp.uploadedBy;
       const empId = exp.employeeId || emp?.employeeId || (emp ? `EMP-${String(emp._id).slice(-4).toUpperCase()}` : 'EMP-1001');
-      const empName = emp?.name || 'Employee';
-      const empRole = emp?.role || 'Staff';
+      const roster = EMPLOYEE_ROSTER[empId?.toUpperCase()];
+      const empName = exp.employeeName || (emp?.name && emp?.employeeId === empId ? emp.name : null) || roster?.name || emp?.name || 'Employee';
+      const empRole = roster?.role || emp?.role || 'Staff';
       const plan = benefitPlans.find(p => p.name === exp.category) || benefitPlans[0];
       const palette = planPalette[0];
 
@@ -320,27 +332,37 @@ router.post('/claim', authenticateToken, upload.fields([{ name: 'receipt', maxCo
 
     // 1. Employee ID Resolution
     let empId = (req.body.employeeId || '').trim();
+    let empName = (req.body.employeeName || '').trim();
     let associateUser = null;
 
     if (empId) {
       associateUser = await User.findOne({
-        $or: [{ company_id: companyId }, { company_id: null }],
         employeeId: { $regex: new RegExp(`^${empId}$`, 'i') }
       });
     }
 
-    if (!associateUser && req.user.sub) {
-      associateUser = await User.findOne({ email: req.user.sub });
-    }
-    if (!associateUser && req.user.email) {
-      associateUser = await User.findOne({ email: req.user.email });
-    }
-    if (!associateUser) {
-      associateUser = await User.findOne({ company_id: companyId });
+    if (!associateUser && empName) {
+      associateUser = await User.findOne({
+        name: { $regex: new RegExp(`^${empName}$`, 'i') }
+      });
     }
 
+    const roster = empId ? EMPLOYEE_ROSTER[empId.toUpperCase()] : null;
+    if (!empName) {
+      empName = associateUser?.name || roster?.name || '';
+    }
+    if (!empId && associateUser?.employeeId) {
+      empId = associateUser.employeeId;
+    }
     if (!empId) {
-      empId = associateUser?.employeeId || `EMP-${String(associateUser?._id || '1001').slice(-4).toUpperCase()}`;
+      empId = 'EMP-1042';
+    }
+    if (!empName) {
+      empName = EMPLOYEE_ROSTER[empId.toUpperCase()]?.name || 'Acme Employee';
+    }
+
+    if (!associateUser && roster) {
+      associateUser = await User.findOne({ email: roster.email });
     }
 
     // 2. Receipt / Invoice Document Handling
@@ -429,7 +451,7 @@ router.post('/claim', authenticateToken, upload.fields([{ name: 'receipt', maxCo
       riskLevel = 'low';
       const capText = policyLimit ? `(Allowance cap: ₹${policyLimit.toLocaleString('en-IN')})` : '';
       const receiptText = receiptFileName ? `Receipt "${receiptFileName}" verified.` : 'Receipt verified.';
-      explanation = `✓ Benefit Claim Approved: Verified Employee ID ${empId} (${associateUser?.name || 'Employee'}). Claim amount ₹${amount.toLocaleString('en-IN')} complies with policy "${matchingPolicy?.name || category}" ${capText}. ${receiptText}`;
+      explanation = `✓ Benefit Claim Approved: Verified Employee ID ${empId} (${empName}). Claim amount ₹${amount.toLocaleString('en-IN')} complies with policy "${matchingPolicy?.name || category}" ${capText}. ${receiptText}`;
     } else {
       isApproved = false;
       explanation = `⚠️ Benefit Claim requires manager review. Violations: ${violations.join(' | ')}`;
@@ -441,6 +463,7 @@ router.post('/claim', authenticateToken, upload.fields([{ name: 'receipt', maxCo
       companyId,
       uploadedBy: associateUser ? associateUser._id : undefined,
       employeeId: empId,
+      employeeName: empName,
       category,
       amount,
       date,

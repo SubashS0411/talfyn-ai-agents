@@ -31,6 +31,17 @@ const upload = multer({
   limits: { fileSize: 25 * 1024 * 1024 }
 });
 
+const EMPLOYEE_ROSTER = {
+  'EMP-1042': { name: 'Bodhi', email: 'bodhi@acmecorp.com', role: 'Finance Manager' },
+  'EMP-1015': { name: 'Swetha', email: 'swetha@acmecorp.com', role: 'Auditor' },
+  'EMP-1088': { name: 'Kantha', email: 'kantha@acmecorp.com', role: 'Operations Lead' },
+  'EMP-1055': { name: 'Roddy', email: 'roddy@acmecorp.com', role: 'Senior Engineer' },
+  'EMP-1066': { name: 'Mathew', email: 'mathew@acmecorp.com', role: 'Product Specialist' },
+  'EMP-1077': { name: 'Dileep', email: 'dileep@acmecorp.com', role: 'Business Analyst' },
+  'EMP-1001': { name: 'Alex Vance', email: 'admin@acmecorp.com', role: 'Company Admin' },
+  'EMP-1000': { name: 'Talfyn Super Admin', email: 'admin@talfyn.ai', role: 'Super Admin' }
+};
+
 // GET: Benefits plans and rules available for employee expenses
 router.get('/benefits-plans', authenticateToken, async (req, res) => {
   try {
@@ -75,29 +86,39 @@ router.post('/', authenticateToken, upload.fields([{ name: 'receipt', maxCount: 
 
     const companyId = req.user.company_id;
 
-    // 1. Resolve Employee ID & Associated User
+    // 1. Resolve Employee ID, Employee Name & Associated User
     let empId = (req.body.employeeId || '').trim();
+    let empName = (req.body.employeeName || '').trim();
     let associateUser = null;
 
     if (empId) {
       associateUser = await User.findOne({
-        $or: [{ company_id: companyId }, { company_id: null }],
         employeeId: { $regex: new RegExp(`^${empId}$`, 'i') }
       });
     }
 
-    if (!associateUser && req.user.sub) {
-      associateUser = await User.findOne({ email: req.user.sub });
-    }
-    if (!associateUser && req.user.email) {
-      associateUser = await User.findOne({ email: req.user.email });
-    }
-    if (!associateUser) {
-      associateUser = await User.findOne({ company_id: companyId });
+    if (!associateUser && empName) {
+      associateUser = await User.findOne({
+        name: { $regex: new RegExp(`^${empName}$`, 'i') }
+      });
     }
 
+    const roster = empId ? EMPLOYEE_ROSTER[empId.toUpperCase()] : null;
+    if (!empName) {
+      empName = associateUser?.name || roster?.name || '';
+    }
+    if (!empId && associateUser?.employeeId) {
+      empId = associateUser.employeeId;
+    }
     if (!empId) {
-      empId = associateUser?.employeeId || `EMP-${String(associateUser?._id || '1001').slice(-4).toUpperCase()}`;
+      empId = 'EMP-1042';
+    }
+    if (!empName) {
+      empName = EMPLOYEE_ROSTER[empId.toUpperCase()]?.name || 'Acme Employee';
+    }
+
+    if (!associateUser && roster) {
+      associateUser = await User.findOne({ email: roster.email });
     }
 
     // 2. Receipt / Invoice Document Handling
@@ -192,7 +213,7 @@ router.post('/', authenticateToken, upload.fields([{ name: 'receipt', maxCount: 
       riskLevel = 'low';
       const capText = policyLimit ? `(Allowance cap: ₹${policyLimit.toLocaleString('en-IN')})` : '';
       const receiptText = receiptFileName ? `Receipt "${receiptFileName}" verified.` : 'Receipt verified.';
-      explanation = `✓ Benefit Claim Approved: Verified Employee ID ${empId} (${associateUser?.name || 'Employee'}). Claim amount ₹${amount.toLocaleString('en-IN')} complies with ${matchingPolicy ? `policy "${matchingPolicy.name}" ${capText}` : 'company guidelines'}. ${receiptText}`;
+      explanation = `✓ Benefit Claim Approved: Verified Employee ID ${empId} (${empName}). Claim amount ₹${amount.toLocaleString('en-IN')} complies with ${matchingPolicy ? `policy "${matchingPolicy.name}" ${capText}` : 'company guidelines'}. ${receiptText}`;
     } else {
       isApproved = false;
       explanation = `⚠️ Benefit Claim requires manager review. Violations: ${violations.join(' | ')}`;
@@ -204,6 +225,7 @@ router.post('/', authenticateToken, upload.fields([{ name: 'receipt', maxCount: 
       companyId,
       uploadedBy: associateUser ? associateUser._id : undefined,
       employeeId: empId,
+      employeeName: empName,
       category,
       amount,
       date,
@@ -264,7 +286,8 @@ router.get('/', authenticateToken, async (req, res) => {
     let formattedExpenses = expenses.map(exp => {
       const emp = exp.uploadedBy;
       const empId = exp.employeeId || emp?.employeeId || (emp ? `EMP-${String(emp._id || exp.uploadedBy).slice(-4).toUpperCase()}` : 'EMP-1001');
-      const empName = emp?.name || (typeof exp.uploadedBy === 'string' ? 'Acme Employee' : 'Unknown');
+      const roster = EMPLOYEE_ROSTER[empId?.toUpperCase()];
+      const empName = exp.employeeName || (emp?.name && emp?.employeeId === empId ? emp.name : null) || roster?.name || emp?.name || 'Acme Employee';
 
       return {
         id: exp._id,
@@ -310,6 +333,11 @@ router.get('/:id', authenticateToken, async (req, res) => {
     if (!expenseObj.employeeId) {
       expenseObj.employeeId = expense.uploadedBy?.employeeId || (expense.uploadedBy ? `EMP-${String(expense.uploadedBy._id || expense.uploadedBy).slice(-4).toUpperCase()}` : 'EMP-1001');
     }
+    const roster = EMPLOYEE_ROSTER[expenseObj.employeeId?.toUpperCase()];
+    if (!expenseObj.employeeName) {
+      expenseObj.employeeName = (expense.uploadedBy?.name && expense.uploadedBy?.employeeId === expenseObj.employeeId ? expense.uploadedBy.name : null) || roster?.name || expense.uploadedBy?.name || 'Acme Employee';
+    }
+    expenseObj.employee = expenseObj.employeeName;
     res.json(expenseObj);
   } catch (err) {
     console.error(err);
