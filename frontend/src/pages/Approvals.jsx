@@ -142,6 +142,7 @@ export const Approvals = () => {
           description="Your inbox is clear. When invoices or expenses are flagged by the AI agent for human review, they will appear here."
         />
       ) : (
+        <>
         <div className="approvals-list">
           {approvals.slice((currentPage - 1) * pageSize, currentPage * pageSize).map(approval => {
             const riskStyle = riskColors[approval.risk_level] || riskColors.low;
@@ -210,6 +211,7 @@ export const Approvals = () => {
           })}
         </div>
         <Pagination currentPage={currentPage} totalItems={approvals.length} pageSize={pageSize} onPageChange={setCurrentPage} itemLabel="approvals" className="standalone" />
+      </>
       )}
 
       {/* Decision Modal */}

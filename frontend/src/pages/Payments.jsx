@@ -191,6 +191,7 @@ export const Payments = () => {
           description="Approve invoices to automatically schedule payments here. The AI Payment Follow-up Agent will monitor and flag overdue items."
         />
       ) : (
+        <>
         <div className="payments-list">
           {payments.slice((currentPage - 1) * pageSize, currentPage * pageSize).map(payment => {
             const cfg = statusConfig[payment.status] || statusConfig.upcoming;
@@ -240,6 +241,7 @@ export const Payments = () => {
           })}
         </div>
         <Pagination currentPage={currentPage} totalItems={payments.length} pageSize={pageSize} onPageChange={setCurrentPage} itemLabel="payments" className="standalone" />
+      </>
       )}
 
       {/* Follow-up Modal */}
@@ -278,7 +280,11 @@ export const Payments = () => {
                 placeholder="accounts@vendor.com"
                 style={{ width: '100%', padding: '0.65rem 0.75rem', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)', fontSize: '0.875rem', fontFamily: 'inherit', boxSizing: 'border-box' }}
               />
-
+              {testMailbox && (
+                <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.35rem', marginBottom: 0 }}>
+                  Testing Mailbox Active: <strong>{testMailbox}</strong>
+                </p>
+              )}
             </div>
             <div>
               <label style={{ display: 'block', fontWeight: 600, marginBottom: '0.5rem', fontSize: '0.875rem' }}>Note & Custom Message (optional)</label>
@@ -289,7 +295,6 @@ export const Payments = () => {
                 rows={3}
                 style={{ width: '100%', padding: '0.75rem', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)', fontSize: '0.875rem', resize: 'vertical', fontFamily: 'inherit', boxSizing: 'border-box' }}
               />
-
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
               <Button onClick={() => handleFollowUp('reminder_sent')} disabled={isActing}>Send Reminder</Button>

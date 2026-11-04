@@ -94,7 +94,8 @@ export const Inbox = () => {
             description="You don't have any pending tasks right now. Check back later when AI agents need your review."
           />
         ) : (
-          tasks.map(task => (
+          <>
+          {tasks.slice((currentPage - 1) * pageSize, currentPage * pageSize).map(task => (
             <div key={task.taskId} className="task-card">
               <div className="task-info">
                 <div className="task-icon">
@@ -125,7 +126,16 @@ export const Inbox = () => {
                 <Button variant="secondary" size="sm" onClick={() => navigate(task.route)}>Review Task</Button>
               </div>
             </div>
-          ))
+          ))}
+          <Pagination 
+            currentPage={currentPage} 
+            totalItems={tasks.length} 
+            pageSize={pageSize} 
+            onPageChange={setCurrentPage} 
+            itemLabel="tasks" 
+            className="standalone" 
+          />
+        </>
         )}
       </div>
     </div>

@@ -296,6 +296,7 @@ export const FraudRisk = () => {
           }
         />
       ) : (
+        <>
         <div className="threats-list">
           {filteredAlerts.slice((currentPage - 1) * pageSize, currentPage * pageSize).map((alert) => (
             <div key={alert.id} className={`threat-card severity-${alert.severity || 'high'}`}>
@@ -379,6 +380,7 @@ export const FraudRisk = () => {
           ))}
         </div>
         <Pagination currentPage={currentPage} totalItems={filteredAlerts.length} pageSize={pageSize} onPageChange={setCurrentPage} itemLabel="threat alerts" className="standalone" />
+      </>
       )}
 
       {/* Forensic Investigation Modal */}
