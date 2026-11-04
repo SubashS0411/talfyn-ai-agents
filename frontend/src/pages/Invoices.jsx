@@ -302,6 +302,7 @@ export const Invoices = () => {
     },
     { 
       header: 'AI Feedback & Audit Summary', 
+      width: '260px',
       render: (row) => {
         const rawFeedback = row.aiFeedback || row.explanation || 'Verification in progress...';
         const cleanFeedback = rawFeedback

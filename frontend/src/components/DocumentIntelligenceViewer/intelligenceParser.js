@@ -10,11 +10,12 @@ marked.setOptions({
 function sanitizeHtml(rawHtml) {
   if (typeof window !== 'undefined') {
     try {
-      const purify = typeof DOMPurify === 'function' ? DOMPurify(window) : DOMPurify;
-      if (purify && typeof purify.sanitize === 'function') {
-        return purify.sanitize(rawHtml, {
-          ADD_ATTR: ['onclick', 'title', 'target', 'class'],
-          ADD_TAGS: ['span', 'code', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'div', 'p', 'h3', 'h4', 'hr', 'ul', 'ol', 'li', 'strong', 'em', 'br']
+      const purify = (typeof DOMPurify === 'function' ? DOMPurify(window) : DOMPurify) || window?.DOMPurify;
+      const sanitizeFn = purify?.sanitize?.bind(purify) || DOMPurify?.sanitize?.bind(DOMPurify);
+      if (typeof sanitizeFn === 'function') {
+        return sanitizeFn(rawHtml, {
+          ADD_ATTR: ['title', 'target', 'class', 'style', 'width', 'height'],
+          ADD_TAGS: ['span', 'code', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'div', 'p', 'h1', 'h2', 'h3', 'h4', 'hr', 'ul', 'ol', 'li', 'strong', 'em', 'br', 'blockquote', 'a']
         });
       }
     } catch (e) {

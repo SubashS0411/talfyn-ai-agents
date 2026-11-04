@@ -1,4 +1,5 @@
 const path = require('path');
+const fs = require('fs');
 require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 const { initNeo4j } = require('./services/neo4jSync');
 const { closeDriver } = require('./services/neo4jService');
@@ -55,7 +56,14 @@ app.use(cors({
 }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use('/uploads', express.static('uploads'));
+// Serve uploads statically with absolute path resolution from both backend/uploads and project root uploads
+const backendUploadsDir = path.join(__dirname, 'uploads');
+const rootUploadsDir = path.join(__dirname, '..', 'uploads');
+if (!fs.existsSync(backendUploadsDir)) fs.mkdirSync(backendUploadsDir, { recursive: true });
+if (!fs.existsSync(rootUploadsDir)) fs.mkdirSync(rootUploadsDir, { recursive: true });
+
+app.use('/uploads', express.static(backendUploadsDir));
+app.use('/uploads', express.static(rootUploadsDir));
 
 // Connect to MongoDB with multi-target resilience and auto-reconnect
 const atlasMongoUri = process.env.ATLAS_MONGO_URI;
