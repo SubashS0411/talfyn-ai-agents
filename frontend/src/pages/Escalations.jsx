@@ -3,8 +3,9 @@ import {
   AlertTriangle, CheckCircle2, XCircle, Search, RefreshCw, 
   FileText, CreditCard, HeartHandshake, ShieldAlert, 
   ExternalLink, Eye, ChevronRight, Filter, AlertOctagon,
-  Clock, DollarSign, UserCheck
+  Clock, DollarSign, UserCheck, Sparkles, ChevronDown, ChevronUp
 } from 'lucide-react';
+import { DocumentIntelligenceViewer } from '../components/DocumentIntelligenceViewer/DocumentIntelligenceViewer';
 import { showToast } from '../components/Toast/Toast';
 import './Escalations.css';
 
@@ -26,6 +27,36 @@ export const Escalations = () => {
   // Modal inspection state
   const [inspectItem, setInspectItem] = useState(null);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [expandedAiItems, setExpandedAiItems] = useState({});
+
+  const toggleAiExpansion = (id) => {
+    setExpandedAiItems(prev => ({
+      ...prev,
+      [id]: !prev[id]
+    }));
+  };
+
+  const getAiSummarySnippet = (text) => {
+    if (!text) return '';
+    if (!text.includes('#') && !text.includes('|')) return text;
+    
+    // Extract Recommendation or Purpose or first sentence
+    const matchRec = text.match(/(?:RECOMMENDATION|ACTION|AUDIT DECISION|CONCLUSION):\s*([^\n\r*#]+)/i);
+    if (matchRec) return matchRec[1].trim();
+
+    const matchPurpose = text.match(/(?:Purpose Interpretation:|>)\s*([^\n\r*#]+)/i);
+    if (matchPurpose) return matchPurpose[1].trim();
+
+    const clean = text
+      .replace(/#+\s+[^\n]*\n+/g, ' ')
+      .replace(/[-*]+\s+/g, '')
+      .replace(/[*_`|]/g, '')
+      .replace(/Talfyn AI – Autonomous Enterprise Financial Intelligence Assistant/gi, '')
+      .trim();
+
+    const sentences = clean.split(/(?<=[.!?])\s+/);
+    return sentences.slice(0, 2).join(' ') || clean.slice(0, 180);
+  };
 
   const fetchEscalations = async () => {
     try {
@@ -475,12 +506,51 @@ export const Escalations = () => {
                   </div>
                 </div>
 
-                {/* AI Explanation */}
-                {item.explanation && (
-                  <div className="ai-explanation-note">
-                    <strong>AI Analysis:</strong> {item.explanation}
-                  </div>
-                )}
+                {/* AI Explanation & Step-by-Step Intelligence */}
+                {item.explanation && (() => {
+                  const isMarkdown = item.explanation.includes('#') || item.explanation.includes('|');
+                  const isExpanded = !!expandedAiItems[item.id];
+                  const summarySnippet = getAiSummarySnippet(item.explanation);
+
+                  return (
+                    <div className="escalation-ai-section">
+                      <div className="ai-summary-header">
+                        <div className="ai-summary-badge">
+                          <Sparkles size={14} color="#0284c7" />
+                          <span>AI Autonomous Intelligence</span>
+                        </div>
+                        {isMarkdown && (
+                          <button 
+                            type="button" 
+                            className="toggle-ai-details-btn"
+                            onClick={() => toggleAiExpansion(item.id)}
+                          >
+                            {isExpanded ? (
+                              <>Hide Detailed Audit <ChevronUp size={13} /></>
+                            ) : (
+                              <>View Step-by-Step Audit <ChevronDown size={13} /></>
+                            )}
+                          </button>
+                        )}
+                      </div>
+                      
+                      <div className="ai-summary-text">
+                        {summarySnippet}
+                      </div>
+
+                      {isMarkdown && isExpanded && (
+                        <div className="escalation-ai-expanded-report">
+                          <DocumentIntelligenceViewer 
+                            analysis={item.explanation}
+                            compact={true}
+                            title="Escalation AI Forensic Audit"
+                            subtitle="Detailed Multi-Dimensional Intelligence Breakdown"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
 
                 {/* Receipt Preview Row */}
                 {item.receiptUrl ? (
