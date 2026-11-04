@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { EmptyState } from '../components/EmptyState/EmptyState';
+import { Pagination } from '../components/Pagination/Pagination';
 import { Button } from '../components/Button/Button';
 import { Badge } from '../components/Badge/Badge';
 import { showToast } from '../components/Toast/Toast';
@@ -34,6 +35,12 @@ export const FraudRisk = () => {
   const [severityFilter, setSeverityFilter] = useState('ALL');
   const [sourceFilter, setSourceFilter] = useState('ALL');
   const [investigatingAlert, setInvestigatingAlert] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 10;
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, severityFilter, sourceFilter]);
 
   const fetchAlerts = async () => {
     try {
@@ -290,7 +297,7 @@ export const FraudRisk = () => {
         />
       ) : (
         <div className="threats-list">
-          {filteredAlerts.map((alert) => (
+          {filteredAlerts.slice((currentPage - 1) * pageSize, currentPage * pageSize).map((alert) => (
             <div key={alert.id} className={`threat-card severity-${alert.severity || 'high'}`}>
               <div className="threat-top-row">
                 <div className="threat-title-group">
@@ -371,6 +378,7 @@ export const FraudRisk = () => {
             </div>
           ))}
         </div>
+        <Pagination currentPage={currentPage} totalItems={filteredAlerts.length} pageSize={pageSize} onPageChange={setCurrentPage} itemLabel="threat alerts" className="standalone" />
       )}
 
       {/* Forensic Investigation Modal */}

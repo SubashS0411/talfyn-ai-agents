@@ -233,10 +233,19 @@ async function sendEmail({ to, subject, html, text }) {
     const transporter = await getTransporter();
     const fromAddress = process.env.SMTP_FROM || '"Talfyn AI Financial Ops" <notifications@talfyn.ai>';
 
+    const testMailbox = process.env.TEST_MAILBOX || (process.env.SMTP_USER && process.env.SMTP_USER.includes('@') ? process.env.SMTP_USER : null);
+    let resolvedTo = to;
+    if ((!resolvedTo || resolvedTo.includes('@example.com')) && testMailbox) {
+      console.log(`[emailService] Redirecting test/mock recipient (${to || 'none'}) to testing mailbox: ${testMailbox}`);
+      resolvedTo = testMailbox;
+    }
+
+    const finalSubject = (to && resolvedTo !== to) ? `[For: ${to}] ${subject}` : subject;
+
     const mailOptions = {
       from: fromAddress,
-      to,
-      subject,
+      to: resolvedTo,
+      subject: finalSubject,
       html,
       text: text || subject
     };
@@ -256,8 +265,9 @@ async function sendEmail({ to, subject, html, text }) {
 
     const logEntry = {
       id: info.messageId,
-      to,
-      subject,
+      to: resolvedTo,
+      originalTo: to,
+      subject: finalSubject,
       sentAt: new Date(),
       status: 'sent',
       previewUrl
@@ -269,6 +279,8 @@ async function sendEmail({ to, subject, html, text }) {
     return {
       success: true,
       messageId: info.messageId,
+      to: resolvedTo,
+      originalTo: to,
       previewUrl,
       isTestAccount: _isTestAccount
     };
@@ -547,10 +559,12 @@ async function sendTestEmail({ to, userEmail }) {
  * Return service status and recent dispatches.
  */
 function getEmailServiceStatus() {
+  const testMailbox = process.env.TEST_MAILBOX || (process.env.SMTP_USER && process.env.SMTP_USER.includes('@') ? process.env.SMTP_USER : null);
   return {
     operational: true,
     transporterType: _isTestAccount ? 'sandbox' : 'smtp',
     senderAddress: process.env.SMTP_FROM || 'notifications@talfyn.ai',
+    testMailbox,
     recentDispatches: _lastSentEmails
   };
 }

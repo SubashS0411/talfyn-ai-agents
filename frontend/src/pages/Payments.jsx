@@ -4,6 +4,7 @@ import { Button } from '../components/Button/Button';
 import { Badge } from '../components/Badge/Badge';
 import { Modal } from '../components/Modal/Modal';
 import { EmptyState } from '../components/EmptyState/EmptyState';
+import { Pagination } from '../components/Pagination/Pagination';
 import { showToast } from '../components/Toast/Toast';
 import './Payments.css';
 
@@ -27,14 +28,18 @@ const statusConfig = {
 export const Payments = () => {
   const [payments, setPayments] = useState([]);
   const [activeTab, setActiveTab] = useState('all');
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 10;
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedPayment, setSelectedPayment] = useState(null);
   const [followUpNote, setFollowUpNote] = useState('');
+  const [testMailbox, setTestMailbox] = useState('');
   const [isActing, setIsActing] = useState(false);
 
   const fetchPayments = async (tab) => {
     try {
+      setCurrentPage(1);
       setIsLoading(true);
       setError(null);
       const token = localStorage.getItem('token');
@@ -59,6 +64,31 @@ export const Payments = () => {
 
   useEffect(() => { fetchPayments(activeTab); }, [activeTab]);
 
+  useEffect(() => {
+    const fetchEmailStatus = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        const res = await fetch('http://localhost:8000/api/email/status', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.testMailbox) setTestMailbox(data.testMailbox);
+        }
+      } catch (e) {
+        // non-fatal
+      }
+    };
+    fetchEmailStatus();
+  }, []);
+
+  const handleOpenFollowUp = (payment) => {
+    setSelectedPayment(payment);
+    const initialEmail = payment.vendorEmail || testMailbox || `${payment.vendor.toLowerCase().replace(/[^a-z0-9]/g, '')}@example.com`;
+    setVendorEmail(initialEmail);
+    setFollowUpNote(payment.aiFollowUpRecommendation ? `Follow-up reminder: ${payment.aiFollowUpRecommendation}` : '');
+  };
+
   const [vendorEmail, setVendorEmail] = useState('');
 
   const handleFollowUp = async (action) => {
@@ -75,7 +105,8 @@ export const Payments = () => {
       const data = await res.json();
       
       if (action === 'reminder_sent') {
-        showToast('success', 'Email Reminder Dispatched', `Automated payment reminder delivered to ${vendorEmail || selectedPayment.vendor}.`);
+        const deliveredTo = data.emailDelivery?.to || vendorEmail || selectedPayment.vendor;
+        showToast('success', 'Email Reminder Dispatched', `Automated payment reminder delivered to ${deliveredTo}.`);
       } else {
         const actionLabels = { contacted: 'Contacted', disputed: 'Marked Disputed', escalated: 'Escalated' };
         showToast('success', actionLabels[action] || 'Action Logged', `Follow-up recorded for ${selectedPayment.vendor}.`);
@@ -161,7 +192,7 @@ export const Payments = () => {
         />
       ) : (
         <div className="payments-list">
-          {payments.map(payment => {
+          {payments.slice((currentPage - 1) * pageSize, currentPage * pageSize).map(payment => {
             const cfg = statusConfig[payment.status] || statusConfig.upcoming;
             const Icon = cfg.icon;
             const daysLeft = getDaysUntilDue(payment.dueDate);
@@ -192,7 +223,7 @@ export const Payments = () => {
                   <div className="payment-actions">
                     {payment.status !== 'completed' && (
                       <>
-                        <Button variant="secondary" onClick={() => setSelectedPayment(payment)}>
+                        <Button variant="secondary" onClick={() => handleOpenFollowUp(payment)}>
                           <Send size={14} style={{ marginRight: '0.4rem' }} />
                           Follow Up
                         </Button>
@@ -208,6 +239,7 @@ export const Payments = () => {
             );
           })}
         </div>
+        <Pagination currentPage={currentPage} totalItems={payments.length} pageSize={pageSize} onPageChange={setCurrentPage} itemLabel="payments" className="standalone" />
       )}
 
       {/* Follow-up Modal */}
@@ -227,14 +259,26 @@ export const Payments = () => {
               )}
             </div>
             <div>
-              <label style={{ display: 'block', fontWeight: 600, marginBottom: '0.5rem', fontSize: '0.875rem' }}>Vendor Notification Email</label>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+                <label style={{ fontWeight: 600, fontSize: '0.875rem' }}>Vendor Notification Email</label>
+                {testMailbox && (
+                  <button
+                    type="button"
+                    onClick={() => setVendorEmail(testMailbox)}
+                    style={{ background: 'none', border: 'none', color: '#0a3a74', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 600, textDecoration: 'underline' }}
+                  >
+                    Use Testing Mailbox
+                  </button>
+                )}
+              </div>
               <input
                 type="email"
-                value={vendorEmail || (selectedPayment ? `${selectedPayment.vendor.toLowerCase().replace(/[^a-z0-9]/g, '')}@example.com` : '')}
+                value={vendorEmail}
                 onChange={e => setVendorEmail(e.target.value)}
                 placeholder="accounts@vendor.com"
                 style={{ width: '100%', padding: '0.65rem 0.75rem', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)', fontSize: '0.875rem', fontFamily: 'inherit', boxSizing: 'border-box' }}
               />
+
             </div>
             <div>
               <label style={{ display: 'block', fontWeight: 600, marginBottom: '0.5rem', fontSize: '0.875rem' }}>Note & Custom Message (optional)</label>
@@ -245,6 +289,7 @@ export const Payments = () => {
                 rows={3}
                 style={{ width: '100%', padding: '0.75rem', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)', fontSize: '0.875rem', resize: 'vertical', fontFamily: 'inherit', boxSizing: 'border-box' }}
               />
+
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
               <Button onClick={() => handleFollowUp('reminder_sent')} disabled={isActing}>Send Reminder</Button>

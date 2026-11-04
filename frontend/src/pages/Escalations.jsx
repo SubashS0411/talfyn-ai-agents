@@ -6,6 +6,7 @@ import {
   Clock, DollarSign, UserCheck, Sparkles, ChevronDown, ChevronUp
 } from 'lucide-react';
 import { DocumentIntelligenceViewer } from '../components/DocumentIntelligenceViewer/DocumentIntelligenceViewer';
+import { Pagination } from '../components/Pagination/Pagination';
 import { showToast } from '../components/Toast/Toast';
 import './Escalations.css';
 
@@ -23,6 +24,13 @@ export const Escalations = () => {
   const [activeTab, setActiveTab] = useState('all'); // all, benefit_claim, expense, invoice, high_risk
   const [searchQuery, setSearchQuery] = useState('');
   const [riskFilter, setRiskFilter] = useState('all');
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 10;
+
+  // Reset page when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeTab, searchQuery, riskFilter]);
 
   // Modal inspection state
   const [inspectItem, setInspectItem] = useState(null);
@@ -447,14 +455,15 @@ export const Escalations = () => {
           <p style={{ margin: 0, fontSize: '0.9rem' }}>All submitted employee benefit claims and expenses meet company policies or have been verified.</p>
         </div>
       ) : (
-        <div className="escalations-list">
-          {filteredItems.map(item => {
-            const riskClass = item.risk_level?.toLowerCase() || 'medium';
-            const initials = item.employeeName ? item.employeeName.slice(0, 2).toUpperCase() : 'EM';
+        <>
+          <div className="escalations-list">
+            {filteredItems.slice((currentPage - 1) * pageSize, currentPage * pageSize).map(item => {
+              const riskClass = item.risk_level?.toLowerCase() || 'medium';
+              const initials = item.employeeName ? item.employeeName.slice(0, 2).toUpperCase() : 'EM';
 
-            return (
-              <div key={item.id} className={`escalation-card ${riskClass}`}>
-                <div className="escalation-card-top">
+              return (
+                <div key={item.id} className={`escalation-card ${riskClass}`}>
+                  <div className="escalation-card-top">
                   
                   {/* Claimant Employee Info */}
                   <div className="claimant-identity">
@@ -605,6 +614,16 @@ export const Escalations = () => {
             );
           })}
         </div>
+
+        <Pagination
+          currentPage={currentPage}
+          totalItems={filteredItems.length}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          itemLabel="escalations"
+          className="standalone"
+        />
+      </>
       )}
 
       {/* Inspect Receipt Modal */}

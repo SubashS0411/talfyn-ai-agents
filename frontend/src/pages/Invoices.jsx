@@ -229,11 +229,11 @@ export const Invoices = () => {
     });
   }, [invoices, statusFilter, searchTerm]);
 
-  // Table Columns Definition with Explicit Widths & Alignments - AI Feedback Prominently Centered
+  // Table Columns Definition with Explicit Widths & Alignments - Space-Optimized
   const columns = [
     { 
       header: 'Invoice ID', 
-      width: '115px',
+      width: '105px',
       render: (row) => (
         <span 
           className="invoice-id-chip" 
@@ -241,9 +241,9 @@ export const Invoices = () => {
           title={`Click to copy full ID: ${row.id}`}
         >
           {copiedId === row.id ? (
-            <Check size={12} color="#059669" />
+            <Check size={11} color="#059669" />
           ) : (
-            <Copy size={12} color="#64748b" />
+            <Copy size={11} color="#64748b" />
           )}
           <span>{row.invoiceNumber || `#${String(row.id).slice(-6).toUpperCase()}`}</span>
         </span>
@@ -251,20 +251,20 @@ export const Invoices = () => {
     },
     { 
       header: 'Supplier & Source', 
-      width: '180px',
+      width: '155px',
       render: (row) => (
         <div className="invoice-supplier-cell">
           <span className="invoice-supplier-name" title={row.supplier}>{row.supplier}</span>
           <div className="invoice-supplier-meta">
             {row.source === 'email' ? (
               <span className="emailed-badge" title={`Ingested via email: ${row.senderEmail || 'inbound feed'}`}>
-                <Mail size={11} /> Emailed
+                <Mail size={10} /> Emailed
               </span>
             ) : (
-              <span style={{ color: '#94a3b8' }}>Direct Upload</span>
+              <span>Direct Upload</span>
             )}
             {row.confidence && (
-              <span style={{ color: '#64748b' }}>• {row.confidence}% OCR</span>
+              <span>• {row.confidence}% OCR</span>
             )}
           </div>
         </div>
@@ -272,7 +272,7 @@ export const Invoices = () => {
     },
     { 
       header: 'Amount', 
-      width: '115px', 
+      width: '105px', 
       align: 'right',
       render: (row) => (
         <div style={{ textAlign: 'right' }}>
@@ -291,8 +291,8 @@ export const Invoices = () => {
       )
     },
     { 
-      header: 'Risk Score', 
-      width: '95px', 
+      header: 'Risk', 
+      width: '75px', 
       align: 'center',
       render: (row) => (
         <div style={{ display: 'flex', justifyContent: 'center' }}>
@@ -302,7 +302,6 @@ export const Invoices = () => {
     },
     { 
       header: 'AI Feedback & Audit Summary', 
-      minWidth: '290px',
       render: (row) => {
         const rawFeedback = row.aiFeedback || row.explanation || 'Verification in progress...';
         const cleanFeedback = rawFeedback
@@ -312,7 +311,7 @@ export const Invoices = () => {
           .trim();
 
         return (
-          <div className="ai-feedback-cell" title={rawFeedback}>
+          <div className="ai-feedback-cell" title={cleanFeedback}>
             <div className="ai-feedback-action-row">
               <span className={`ai-action-pill ${getAiActionClass(row.aiAction)}`}>
                 <Sparkles size={11} />
@@ -333,17 +332,17 @@ export const Invoices = () => {
     },
     { 
       header: 'Date', 
-      width: '95px',
+      width: '85px',
       align: 'center',
       render: (row) => (
-        <div style={{ textAlign: 'center', color: '#475569', fontSize: '0.8rem', whiteSpace: 'nowrap' }}>
+        <div style={{ textAlign: 'center', color: '#475569', fontSize: '0.78rem', whiteSpace: 'nowrap' }}>
           {row.date}
         </div>
       )
     },
     {
       header: 'Action',
-      width: '85px',
+      width: '80px',
       align: 'center',
       render: (row) => (
         <div style={{ display: 'flex', justifyContent: 'center' }}>
@@ -355,7 +354,7 @@ export const Invoices = () => {
               navigate(`/invoices/${row.id}`);
             }}
           >
-            Review <ArrowRight size={13} />
+            Review <ArrowRight size={12} />
           </button>
         </div>
       )
@@ -431,7 +430,7 @@ export const Invoices = () => {
         </div>
       </div>
 
-      {/* 3. Balanced Toolbar Controls (Filter Icon Removed) */}
+      {/* 3. Balanced Toolbar Controls (Search Bar Removed for Maximum Space Utilization) */}
       <div className="invoices-toolbar">
         {/* Status Tab Pills */}
         <div className="status-tabs-container">
@@ -479,28 +478,6 @@ export const Invoices = () => {
               onClick={() => setStatusFilter('REJECTED')}
             >
               Rejected <span className="tab-badge">{invoices.filter(i => i.status === 'Rejected').length}</span>
-            </button>
-          )}
-        </div>
-
-        {/* Clean Aligned Search Box */}
-        <div className="invoices-search-aligned">
-          <Search size={16} className="invoices-search-icon" />
-          <input 
-            type="text" 
-            placeholder="Search by supplier, ID, invoice # or AI feedback..." 
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="invoices-search-input"
-          />
-          {searchTerm && (
-            <button 
-              type="button" 
-              className="invoices-search-clear"
-              onClick={() => setSearchTerm('')}
-              title="Clear search"
-            >
-              <X size={14} />
             </button>
           )}
         </div>

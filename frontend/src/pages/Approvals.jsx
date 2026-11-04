@@ -5,6 +5,7 @@ import { Button } from '../components/Button/Button';
 import { Badge } from '../components/Badge/Badge';
 import { Modal } from '../components/Modal/Modal';
 import { EmptyState } from '../components/EmptyState/EmptyState';
+import { Pagination } from '../components/Pagination/Pagination';
 import { showToast } from '../components/Toast/Toast';
 import './Approvals.css';
 
@@ -26,6 +27,8 @@ const riskColors = {
 export const Approvals = () => {
   const [approvals, setApprovals] = useState([]);
   const [activeTab, setActiveTab] = useState('all');
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 10;
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedApproval, setSelectedApproval] = useState(null);
@@ -36,6 +39,7 @@ export const Approvals = () => {
 
   const fetchApprovals = async (tab) => {
     try {
+      setCurrentPage(1);
       setIsLoading(true);
       setError(null);
       const token = localStorage.getItem('token');
@@ -139,7 +143,7 @@ export const Approvals = () => {
         />
       ) : (
         <div className="approvals-list">
-          {approvals.map(approval => {
+          {approvals.slice((currentPage - 1) * pageSize, currentPage * pageSize).map(approval => {
             const riskStyle = riskColors[approval.risk_level] || riskColors.low;
             return (
               <div key={approval._id} className={`approval-card ${approval.status === 'pending' ? 'pending' : ''}`}>
@@ -205,6 +209,7 @@ export const Approvals = () => {
             );
           })}
         </div>
+        <Pagination currentPage={currentPage} totalItems={approvals.length} pageSize={pageSize} onPageChange={setCurrentPage} itemLabel="approvals" className="standalone" />
       )}
 
       {/* Decision Modal */}

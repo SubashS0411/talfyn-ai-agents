@@ -54,7 +54,8 @@ router.post('/payment-reminder/:paymentId', authenticateToken, async (req, res) 
     const company = await Company.findById(companyId);
     const companyName = company?.name || 'Talfyn AI';
 
-    const targetEmail = recipientEmail || `${payment.vendor.toLowerCase().replace(/[^a-z0-9]/g, '')}@example.com`;
+    const testMailbox = process.env.TEST_MAILBOX || (process.env.SMTP_USER && process.env.SMTP_USER.includes('@') ? process.env.SMTP_USER : null);
+    const targetEmail = recipientEmail || testMailbox || `${payment.vendor.toLowerCase().replace(/[^a-z0-9]/g, '')}@example.com`;
     const attempt = (payment.followUpCount || 0) + 1;
 
     const diff = Date.now() - new Date(payment.dueDate).getTime();

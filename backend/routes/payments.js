@@ -72,7 +72,8 @@ router.post('/:id/follow-up', authenticateToken, async (req, res) => {
 
       const diff = Date.now() - new Date(payment.dueDate).getTime();
       const daysOverdue = Math.max(0, Math.floor(diff / (1000 * 60 * 60 * 24)));
-      const targetEmail = recipientEmail || `${payment.vendor.toLowerCase().replace(/[^a-z0-9]/g, '')}@example.com`;
+      const testMailbox = process.env.TEST_MAILBOX || (process.env.SMTP_USER && process.env.SMTP_USER.includes('@') ? process.env.SMTP_USER : null);
+      const targetEmail = recipientEmail || testMailbox || `${payment.vendor.toLowerCase().replace(/[^a-z0-9]/g, '')}@example.com`;
 
       const attempt = (payment.followUpCount || 0) + 1;
       payment.followUpCount = attempt;
@@ -92,8 +93,9 @@ router.post('/:id/follow-up', authenticateToken, async (req, res) => {
     }
 
     // Log the follow-up
+    const deliveredTo = emailDelivery?.to || recipientEmail || emailDelivery?.originalTo || 'testing mailbox';
     const recordedNote = emailDelivery?.success
-      ? (note ? `${note} (Emailed to ${recipientEmail || 'vendor'})` : `Automated reminder emailed to vendor`)
+      ? (note ? `${note} (Emailed to ${deliveredTo})` : `Automated reminder emailed to ${deliveredTo}`)
       : (note || `Follow-up action: ${action}`);
 
     payment.followUpHistory.push({

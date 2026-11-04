@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { CheckCircle, AlertCircle, Clock, Inbox as InboxIcon, RefreshCw, Mail } from 'lucide-react';
 import { Button } from '../components/Button/Button';
 import { EmptyState } from '../components/EmptyState/EmptyState';
+import { Pagination } from '../components/Pagination/Pagination';
 import { showToast } from '../components/Toast/Toast';
 import './Inbox.css';
 
@@ -12,6 +13,8 @@ export const Inbox = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [isSyncingEmail, setIsSyncingEmail] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 10;
 
   const fetchTasks = async () => {
     try {
