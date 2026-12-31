@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'lucide-react';
+import { Link, Hammer } from 'lucide-react';
 import { EmptyState } from '../components/EmptyState/EmptyState';
+import { showToast } from '../components/Toast/Toast';
 
 export const AdminIntegrations = () => {
   const [data, setData] = useState([]);
@@ -39,8 +40,26 @@ export const AdminIntegrations = () => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       <header>
-        <h1 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '0.25rem' }}>Platform Integrations</h1>
-        <p style={{ color: 'var(--text-secondary)' }}>Manage system-wide integrations.</p>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div>
+            <h1 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '0.25rem' }}>Platform Integrations (Future Work)</h1>
+            <p style={{ color: 'var(--text-secondary)' }}>Planned third-party ERP and accounting connectors scheduled on product roadmap.</p>
+          </div>
+          <span style={{ 
+            display: 'inline-flex', 
+            alignItems: 'center', 
+            gap: '0.35rem', 
+            padding: '0.35rem 0.75rem', 
+            borderRadius: '9999px', 
+            backgroundColor: '#fef3c7', 
+            color: '#92400e', 
+            fontSize: '0.825rem', 
+            fontWeight: 600,
+            border: '1px solid #fde68a'
+          }}>
+            <Hammer size={14} /> Future Work Catalog
+          </span>
+        </div>
       </header>
       
       {isLoading ? (
@@ -78,13 +97,27 @@ export const AdminIntegrations = () => {
                     </div>
                   </td>
                   <td style={{ padding: '12px 16px' }}>
-                    <span className={`badge ${integration.status === 'Active' ? 'badge-success' : 'badge-warning'}`}>
-                      {integration.status}
+                    <span style={{
+                      display: 'inline-block',
+                      padding: '2px 8px',
+                      borderRadius: '4px',
+                      fontSize: '0.75rem',
+                      fontWeight: 600,
+                      backgroundColor: '#fef3c7',
+                      color: '#92400e',
+                      border: '1px solid #fde68a'
+                    }}>
+                      Future Work
                     </span>
                   </td>
-                  <td style={{ padding: '12px 16px' }}>{integration.companiesUsing}</td>
+                  <td style={{ padding: '12px 16px' }}>0 (Roadmap)</td>
                   <td style={{ padding: '12px 16px', textAlign: 'right' }}>
-                    <button className="btn btn-ghost btn-sm">Configure</button>
+                    <button 
+                      className="btn btn-ghost btn-sm"
+                      onClick={() => showToast('info', 'Future Work', `${integration.name} connector is catalogued as future work. Current transactions reconcile directly against ingested statements.`)}
+                    >
+                      Roadmap Info
+                    </button>
                   </td>
                 </tr>
               ))}

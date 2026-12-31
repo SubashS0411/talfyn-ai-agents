@@ -1,0 +1,1202 @@
+[
+  {
+    "text": "airfare is capped at 250 per round trip flight",
+    "category": "travel",
+    "amount": 250
+  },
+  {
+    "text": "catering and meal provisions should not exceed 500",
+    "category": "lunch",
+    "amount": 500
+  },
+  {
+    "text": "lodging expenses for client visits allowed up to 500",
+    "category": "accommodation",
+    "amount": 500
+  },
+  {
+    "text": "railway AC tier-2 travel tickets allowance of 1000",
+    "category": "travel",
+    "amount": 1000
+  },
+  {
+    "text": "overnight hotel room charges up to 1500 covered",
+    "category": "accommodation",
+    "amount": 1500
+  },
+  {
+    "text": "our organization provides a food budget not exceeding 800",
+    "category": "lunch",
+    "amount": 800
+  },
+  {
+    "text": "clerical stationery and office postage allowance 500",
+    "category": "supplies",
+    "amount": 500
+  },
+  {
+    "text": "printer paper, toner cartridges and office supplies limit 10000",
+    "category": "supplies",
+    "amount": 10000
+  },
+  {
+    "text": "travel allowance for inter-city conveyance is 800",
+    "category": "travel",
+    "amount": 800
+  },
+  {
+    "text": "clerical stationery and office postage allowance 500",
+    "category": "supplies",
+    "amount": 500
+  },
+  {
+    "text": "office supplies and stationery are limited to 300",
+    "category": "supplies",
+    "amount": 300
+  },
+  {
+    "text": "hospitality and lodging accommodation allowance of 1500",
+    "category": "accommodation",
+    "amount": 1500
+  },
+  {
+    "text": "airline flight tickets reimbursed up to 2500",
+    "category": "travel",
+    "amount": 2500
+  },
+  {
+    "text": "Team dinner and client refreshments up to 1000 permitted",
+    "category": "lunch",
+    "amount": 1000
+  },
+  {
+    "text": "corporate hotel booking maximum rate is 1000",
+    "category": "accommodation",
+    "amount": 1000
+  },
+  {
+    "text": "procurement of basic office consumables not exceeding 5000",
+    "category": "supplies",
+    "amount": 5000
+  },
+  {
+    "text": "employees are allowed to spend maximum of 4000 per day on meals",
+    "category": "lunch",
+    "amount": 4000
+  },
+  {
+    "text": "ground transport and local transit fare limit is 3000",
+    "category": "travel",
+    "amount": 3000
+  },
+  {
+    "text": "desk equipment and computer peripherals budget is 4000",
+    "category": "supplies",
+    "amount": 4000
+  },
+  {
+    "text": "reimbursement for desk accessories max 200",
+    "category": "supplies",
+    "amount": 200
+  },
+  {
+    "text": "lodging expenses for client visits allowed up to 10000",
+    "category": "accommodation",
+    "amount": 10000
+  },
+  {
+    "text": "residence and boarding stay reimbursement capped at 300",
+    "category": "accommodation",
+    "amount": 300
+  },
+  {
+    "text": "printer paper, toner cartridges and office supplies limit 500",
+    "category": "supplies",
+    "amount": 500
+  },
+  {
+    "text": "overnight hotel room charges up to 8000 covered",
+    "category": "accommodation",
+    "amount": 8000
+  },
+  {
+    "text": "residence and boarding stay reimbursement capped at 1000",
+    "category": "accommodation",
+    "amount": 1000
+  },
+  {
+    "text": "daily lunch allowance is capped at 300 rupees",
+    "category": "lunch",
+    "amount": 300
+  },
+  {
+    "text": "filing folders, notebooks and desk supplies capped at 300",
+    "category": "supplies",
+    "amount": 300
+  },
+  {
+    "text": "food and beverage per diem capped strictly at 200",
+    "category": "lunch",
+    "amount": 200
+  },
+  {
+    "text": "Executive lunch entitlement capped at 8000",
+    "category": "lunch",
+    "amount": 8000
+  },
+  {
+    "text": "hotel stay is limited to 200 per night in metro cities",
+    "category": "accommodation",
+    "amount": 200
+  },
+  {
+    "text": "technical stationery and office whiteboard consumables max 300",
+    "category": "supplies",
+    "amount": 300
+  },
+  {
+    "text": "stay at standard partner hotels reimbursed up to 250",
+    "category": "accommodation",
+    "amount": 250
+  },
+  {
+    "text": "stay at standard partner hotels reimbursed up to 3000",
+    "category": "accommodation",
+    "amount": 3000
+  },
+  {
+    "text": "procurement of basic office consumables not exceeding 1500",
+    "category": "supplies",
+    "amount": 1500
+  },
+  {
+    "text": "procurement of basic office consumables not exceeding 800",
+    "category": "supplies",
+    "amount": 800
+  },
+  {
+    "text": "catering and meal provisions should not exceed 2500",
+    "category": "lunch",
+    "amount": 2500
+  },
+  {
+    "text": "desk equipment and computer peripherals budget is 150",
+    "category": "supplies",
+    "amount": 150
+  },
+  {
+    "text": "reimbursement for cafeteria meals up to 4000 allowed",
+    "category": "lunch",
+    "amount": 4000
+  },
+  {
+    "text": "corporate taxi and commute travel subsidy max 150",
+    "category": "travel",
+    "amount": 150
+  },
+  {
+    "text": "subsistence lunch voucher limit is set to 5000",
+    "category": "lunch",
+    "amount": 5000
+  },
+  {
+    "text": "flights must be booked under 5000 for domestic sector",
+    "category": "travel",
+    "amount": 5000
+  },
+  {
+    "text": "desk equipment and computer peripherals budget is 8000",
+    "category": "supplies",
+    "amount": 8000
+  },
+  {
+    "text": "executive lunch entitlement capped at 15000",
+    "category": "lunch",
+    "amount": 15000
+  },
+  {
+    "text": "serviced apartment or hotel suite ceiling is 3000 nightly",
+    "category": "accommodation",
+    "amount": 3000
+  },
+  {
+    "text": "filing folders, notebooks and desk supplies capped at 150",
+    "category": "supplies",
+    "amount": 150
+  },
+  {
+    "text": "workstation ergonomics and computer mouse supplies 1000",
+    "category": "supplies",
+    "amount": 1000
+  },
+  {
+    "text": "serviced apartment or hotel suite ceiling is 500 nightly",
+    "category": "accommodation",
+    "amount": 500
+  },
+  {
+    "text": "railway AC tier-2 travel tickets allowance of 250",
+    "category": "travel",
+    "amount": 250
+  },
+  {
+    "text": "cab and local transportation claims up to 200 per week",
+    "category": "travel",
+    "amount": 200
+  },
+  {
+    "text": "filing folders, notebooks and desk supplies capped at 8000",
+    "category": "supplies",
+    "amount": 8000
+  },
+  {
+    "text": "Executive lunch entitlement capped at 15000",
+    "category": "lunch",
+    "amount": 15000
+  },
+  {
+    "text": "Maximum spend for midday employee nourishment is 4000",
+    "category": "lunch",
+    "amount": 4000
+  },
+  {
+    "text": "maximum spend for midday employee nourishment is 8000",
+    "category": "lunch",
+    "amount": 8000
+  },
+  {
+    "text": "daily lunch allowance is capped at 10000 rupees",
+    "category": "lunch",
+    "amount": 10000
+  },
+  {
+    "text": "workspace productivity supplies expenditure ceiling 8000",
+    "category": "supplies",
+    "amount": 8000
+  },
+  {
+    "text": "Cab and local transportation claims up to 300 per week",
+    "category": "travel",
+    "amount": 300
+  },
+  {
+    "text": "reimbursement for desk accessories max 3000",
+    "category": "supplies",
+    "amount": 3000
+  },
+  {
+    "text": "airfare is capped at 300 per round trip flight",
+    "category": "travel",
+    "amount": 300
+  },
+  {
+    "text": "flights must be booked under 500 for domestic sector",
+    "category": "travel",
+    "amount": 500
+  },
+  {
+    "text": "subsistence lunch voucher limit is set to 1000",
+    "category": "lunch",
+    "amount": 1000
+  },
+  {
+    "text": "Reimbursement for cafeteria meals up to 200 allowed",
+    "category": "lunch",
+    "amount": 200
+  },
+  {
+    "text": "executive guest room tariff must not cost more than 800",
+    "category": "accommodation",
+    "amount": 800
+  },
+  {
+    "text": "maximum spend for midday employee nourishment is 800",
+    "category": "lunch",
+    "amount": 800
+  },
+  {
+    "text": "team dinner and client refreshments up to 500 permitted",
+    "category": "lunch",
+    "amount": 500
+  },
+  {
+    "text": "hardware peripherals and cable supplies limit is 1000",
+    "category": "supplies",
+    "amount": 1000
+  },
+  {
+    "text": "clerical stationery and office postage allowance 5000",
+    "category": "supplies",
+    "amount": 5000
+  },
+  {
+    "text": "cab and local transportation claims up to 1000 per week",
+    "category": "travel",
+    "amount": 1000
+  },
+  {
+    "text": "you can book hotel lodging up to 150 per day",
+    "category": "accommodation",
+    "amount": 150
+  },
+  {
+    "text": "you can expense up to 1500 for evening snacks or dinner",
+    "category": "lunch",
+    "amount": 1500
+  },
+  {
+    "text": "you can buy stationery materials up to 150",
+    "category": "supplies",
+    "amount": 150
+  },
+  {
+    "text": "car rental and transport fare reimbursement ceiling is 250",
+    "category": "travel",
+    "amount": 250
+  },
+  {
+    "text": "flights must be booked under 4000 for domestic sector",
+    "category": "travel",
+    "amount": 4000
+  },
+  {
+    "text": "corporate taxi and commute travel subsidy max 5000",
+    "category": "travel",
+    "amount": 5000
+  },
+  {
+    "text": "airfare is capped at 1500 per round trip flight",
+    "category": "travel",
+    "amount": 1500
+  },
+  {
+    "text": "outstation flight tickets must not cost more than 8000",
+    "category": "travel",
+    "amount": 8000
+  },
+  {
+    "text": "team dinner and client refreshments up to 200 permitted",
+    "category": "lunch",
+    "amount": 200
+  },
+  {
+    "text": "you can book hotel lodging up to 1500 per day",
+    "category": "accommodation",
+    "amount": 1500
+  },
+  {
+    "text": "corporate hotel booking maximum rate is 200",
+    "category": "accommodation",
+    "amount": 200
+  },
+  {
+    "text": "lodging expenses for client visits allowed up to 150",
+    "category": "accommodation",
+    "amount": 150
+  },
+  {
+    "text": "accommodation budget is 150 max per night",
+    "category": "accommodation",
+    "amount": 150
+  },
+  {
+    "text": "Hardware peripherals and cable supplies limit is 200",
+    "category": "supplies",
+    "amount": 200
+  },
+  {
+    "text": "daily lunch allowance is capped at 200 rupees",
+    "category": "lunch",
+    "amount": 200
+  },
+  {
+    "text": "car rental and transport fare reimbursement ceiling is 1500",
+    "category": "travel",
+    "amount": 1500
+  },
+  {
+    "text": "our organization provides a food budget not exceeding 15000",
+    "category": "lunch",
+    "amount": 15000
+  },
+  {
+    "text": "railway AC tier-2 travel tickets allowance of 800",
+    "category": "travel",
+    "amount": 800
+  },
+  {
+    "text": "employees are allowed to spend maximum of 5000 per day on meals",
+    "category": "lunch",
+    "amount": 5000
+  },
+  {
+    "text": "staff dining and quick working lunch allowance is 1000",
+    "category": "lunch",
+    "amount": 1000
+  },
+  {
+    "text": "business trip lodging and room rent limit 4000",
+    "category": "accommodation",
+    "amount": 4000
+  },
+  {
+    "text": "workspace productivity supplies expenditure ceiling 300",
+    "category": "supplies",
+    "amount": 300
+  },
+  {
+    "text": "domestic travel budget approved up to 800 per journey",
+    "category": "travel",
+    "amount": 800
+  },
+  {
+    "text": "staff dining and quick working lunch allowance is 5000",
+    "category": "lunch",
+    "amount": 5000
+  },
+  {
+    "text": "airline flight tickets reimbursed up to 200",
+    "category": "travel",
+    "amount": 200
+  },
+  {
+    "text": "Team dinner and client refreshments up to 8000 permitted",
+    "category": "lunch",
+    "amount": 8000
+  },
+  {
+    "text": "staff dining and quick working lunch allowance is 300",
+    "category": "lunch",
+    "amount": 300
+  },
+  {
+    "text": "Employees travelling on client duty can spend 8000 on train tickets",
+    "category": "travel",
+    "amount": 8000
+  },
+  {
+    "text": "technical stationery and office whiteboard consumables max 5000",
+    "category": "supplies",
+    "amount": 5000
+  },
+  {
+    "text": "hospitality and lodging accommodation allowance of 8000",
+    "category": "accommodation",
+    "amount": 8000
+  },
+  {
+    "text": "stay at standard partner hotels reimbursed up to 4000",
+    "category": "accommodation",
+    "amount": 4000
+  },
+  {
+    "text": "staff dining and quick working lunch allowance is 250",
+    "category": "lunch",
+    "amount": 250
+  },
+  {
+    "text": "executive guest room tariff must not cost more than 2500",
+    "category": "accommodation",
+    "amount": 2500
+  },
+  {
+    "text": "accommodation budget is 8000 max per night",
+    "category": "accommodation",
+    "amount": 8000
+  },
+  {
+    "text": "you can buy stationery materials up to 300",
+    "category": "supplies",
+    "amount": 300
+  },
+  {
+    "text": "you can buy stationery materials up to 1500",
+    "category": "supplies",
+    "amount": 1500
+  },
+  {
+    "text": "You can book hotel lodging up to 250 per day",
+    "category": "accommodation",
+    "amount": 250
+  },
+  {
+    "text": "printer paper, toner cartridges and office supplies limit 300",
+    "category": "supplies",
+    "amount": 300
+  },
+  {
+    "text": "workstation ergonomics and computer mouse supplies 15000",
+    "category": "supplies",
+    "amount": 15000
+  },
+  {
+    "text": "stay at standard partner hotels reimbursed up to 800",
+    "category": "accommodation",
+    "amount": 800
+  },
+  {
+    "text": "hotel stay is limited to 3000 per night in metro cities",
+    "category": "accommodation",
+    "amount": 3000
+  },
+  {
+    "text": "Domestic travel budget approved up to 300 per journey",
+    "category": "travel",
+    "amount": 300
+  },
+  {
+    "text": "You can expense up to 150 for evening snacks or dinner",
+    "category": "lunch",
+    "amount": 150
+  },
+  {
+    "text": "food and beverage per diem capped strictly at 500",
+    "category": "lunch",
+    "amount": 500
+  },
+  {
+    "text": "you can buy stationery materials up to 1500",
+    "category": "supplies",
+    "amount": 1500
+  },
+  {
+    "text": "our organization provides a food budget not exceeding 2500",
+    "category": "lunch",
+    "amount": 2500
+  },
+  {
+    "text": "clerical stationery and office postage allowance 800",
+    "category": "supplies",
+    "amount": 800
+  },
+  {
+    "text": "subsistence lunch voucher limit is set to 300",
+    "category": "lunch",
+    "amount": 300
+  },
+  {
+    "text": "office supplies and stationery are limited to 8000",
+    "category": "supplies",
+    "amount": 8000
+  },
+  {
+    "text": "subsistence lunch voucher limit is set to 1000",
+    "category": "lunch",
+    "amount": 1000
+  },
+  {
+    "text": "Executive lunch entitlement capped at 5000",
+    "category": "lunch",
+    "amount": 5000
+  },
+  {
+    "text": "outstation flight tickets must not cost more than 1000",
+    "category": "travel",
+    "amount": 1000
+  },
+  {
+    "text": "office supplies and stationery are limited to 500",
+    "category": "supplies",
+    "amount": 500
+  },
+  {
+    "text": "workspace productivity supplies expenditure ceiling 1500",
+    "category": "supplies",
+    "amount": 1500
+  },
+  {
+    "text": "filing folders, notebooks and desk supplies capped at 1000",
+    "category": "supplies",
+    "amount": 1000
+  },
+  {
+    "text": "car rental and transport fare reimbursement ceiling is 300",
+    "category": "travel",
+    "amount": 300
+  },
+  {
+    "text": "technical stationery and office whiteboard consumables max 250",
+    "category": "supplies",
+    "amount": 250
+  },
+  {
+    "text": "you can expense up to 10000 for evening snacks or dinner",
+    "category": "lunch",
+    "amount": 10000
+  },
+  {
+    "text": "travel allowance for inter-city conveyance is 200",
+    "category": "travel",
+    "amount": 200
+  },
+  {
+    "text": "hardware peripherals and cable supplies limit is 1500",
+    "category": "supplies",
+    "amount": 1500
+  },
+  {
+    "text": "executive guest room tariff must not cost more than 300",
+    "category": "accommodation",
+    "amount": 300
+  },
+  {
+    "text": "reimbursement for desk accessories max 4000",
+    "category": "supplies",
+    "amount": 4000
+  },
+  {
+    "text": "Employees travelling on client duty can spend 1500 on train tickets",
+    "category": "travel",
+    "amount": 1500
+  },
+  {
+    "text": "corporate hotel booking maximum rate is 15000",
+    "category": "accommodation",
+    "amount": 15000
+  },
+  {
+    "text": "airline flight tickets reimbursed up to 200",
+    "category": "travel",
+    "amount": 200
+  },
+  {
+    "text": "Executive lunch entitlement capped at 8000",
+    "category": "lunch",
+    "amount": 8000
+  },
+  {
+    "text": "employees travelling on client duty can spend 3000 on train tickets",
+    "category": "travel",
+    "amount": 3000
+  },
+  {
+    "text": "food and beverage per diem capped strictly at 800",
+    "category": "lunch",
+    "amount": 800
+  },
+  {
+    "text": "Employees are allowed to spend maximum of 200 per day on meals",
+    "category": "lunch",
+    "amount": 200
+  },
+  {
+    "text": "domestic travel budget approved up to 800 per journey",
+    "category": "travel",
+    "amount": 800
+  },
+  {
+    "text": "residence and boarding stay reimbursement capped at 3000",
+    "category": "accommodation",
+    "amount": 3000
+  },
+  {
+    "text": "hotel stay is limited to 250 per night in metro cities",
+    "category": "accommodation",
+    "amount": 250
+  },
+  {
+    "text": "procurement of basic office consumables not exceeding 2500",
+    "category": "supplies",
+    "amount": 2500
+  },
+  {
+    "text": "you can buy stationery materials up to 1000",
+    "category": "supplies",
+    "amount": 1000
+  },
+  {
+    "text": "airline flight tickets reimbursed up to 3000",
+    "category": "travel",
+    "amount": 3000
+  },
+  {
+    "text": "flights must be booked under 500 for domestic sector",
+    "category": "travel",
+    "amount": 500
+  },
+  {
+    "text": "food and beverage per diem capped strictly at 1000",
+    "category": "lunch",
+    "amount": 1000
+  },
+  {
+    "text": "catering and meal provisions should not exceed 5000",
+    "category": "lunch",
+    "amount": 5000
+  },
+  {
+    "text": "You can book hotel lodging up to 15000 per day",
+    "category": "accommodation",
+    "amount": 15000
+  },
+  {
+    "text": "employees are allowed to spend maximum of 300 per day on meals",
+    "category": "lunch",
+    "amount": 300
+  },
+  {
+    "text": "residence and boarding stay reimbursement capped at 8000",
+    "category": "accommodation",
+    "amount": 8000
+  },
+  {
+    "text": "airfare is capped at 15000 per round trip flight",
+    "category": "travel",
+    "amount": 15000
+  },
+  {
+    "text": "workstation ergonomics and computer mouse supplies 150",
+    "category": "supplies",
+    "amount": 150
+  },
+  {
+    "text": "desk equipment and computer peripherals budget is 1000",
+    "category": "supplies",
+    "amount": 1000
+  },
+  {
+    "text": "travel allowance for inter-city conveyance is 200",
+    "category": "travel",
+    "amount": 200
+  },
+  {
+    "text": "Corporate taxi and commute travel subsidy max 1000",
+    "category": "travel",
+    "amount": 1000
+  },
+  {
+    "text": "Maximum spend for midday employee nourishment is 3000",
+    "category": "lunch",
+    "amount": 3000
+  },
+  {
+    "text": "hotel stay is limited to 4000 per night in metro cities",
+    "category": "accommodation",
+    "amount": 4000
+  },
+  {
+    "text": "catering and meal provisions should not exceed 500",
+    "category": "lunch",
+    "amount": 500
+  },
+  {
+    "text": "cab and local transportation claims up to 250 per week",
+    "category": "travel",
+    "amount": 250
+  },
+  {
+    "text": "accommodation budget is 200 max per night",
+    "category": "accommodation",
+    "amount": 200
+  },
+  {
+    "text": "daily lunch allowance is capped at 5000 rupees",
+    "category": "lunch",
+    "amount": 5000
+  },
+  {
+    "text": "outstation flight tickets must not cost more than 150",
+    "category": "travel",
+    "amount": 150
+  },
+  {
+    "text": "Car rental and transport fare reimbursement ceiling is 5000",
+    "category": "travel",
+    "amount": 5000
+  },
+  {
+    "text": "serviced apartment or hotel suite ceiling is 150 nightly",
+    "category": "accommodation",
+    "amount": 150
+  },
+  {
+    "text": "overnight hotel room charges up to 1000 covered",
+    "category": "accommodation",
+    "amount": 1000
+  },
+  {
+    "text": "ground transport and local transit fare limit is 10000",
+    "category": "travel",
+    "amount": 10000
+  },
+  {
+    "text": "business trip lodging and room rent limit 4000",
+    "category": "accommodation",
+    "amount": 4000
+  },
+  {
+    "text": "ground transport and local transit fare limit is 1500",
+    "category": "travel",
+    "amount": 1500
+  },
+  {
+    "text": "airfare is capped at 800 per round trip flight",
+    "category": "travel",
+    "amount": 800
+  },
+  {
+    "text": "Food and beverage per diem capped strictly at 4000",
+    "category": "lunch",
+    "amount": 4000
+  },
+  {
+    "text": "workstation ergonomics and computer mouse supplies 5000",
+    "category": "supplies",
+    "amount": 5000
+  },
+  {
+    "text": "Cab and local transportation claims up to 300 per week",
+    "category": "travel",
+    "amount": 300
+  },
+  {
+    "text": "Travel allowance for inter-city conveyance is 300",
+    "category": "travel",
+    "amount": 300
+  },
+  {
+    "text": "filing folders, notebooks and desk supplies capped at 1000",
+    "category": "supplies",
+    "amount": 1000
+  },
+  {
+    "text": "procurement of basic office consumables not exceeding 1500",
+    "category": "supplies",
+    "amount": 1500
+  },
+  {
+    "text": "Ground transport and local transit fare limit is 200",
+    "category": "travel",
+    "amount": 200
+  },
+  {
+    "text": "hotel stay is limited to 800 per night in metro cities",
+    "category": "accommodation",
+    "amount": 800
+  },
+  {
+    "text": "executive guest room tariff must not cost more than 800",
+    "category": "accommodation",
+    "amount": 800
+  },
+  {
+    "text": "serviced apartment or hotel suite ceiling is 500 nightly",
+    "category": "accommodation",
+    "amount": 500
+  },
+  {
+    "text": "travel allowance for inter-city conveyance is 5000",
+    "category": "travel",
+    "amount": 5000
+  },
+  {
+    "text": "business trip lodging and room rent limit 1000",
+    "category": "accommodation",
+    "amount": 1000
+  },
+  {
+    "text": "you can book hotel lodging up to 150 per day",
+    "category": "accommodation",
+    "amount": 150
+  },
+  {
+    "text": "catering and meal provisions should not exceed 200",
+    "category": "lunch",
+    "amount": 200
+  },
+  {
+    "text": "domestic travel budget approved up to 200 per journey",
+    "category": "travel",
+    "amount": 200
+  },
+  {
+    "text": "Staff dining and quick working lunch allowance is 250",
+    "category": "lunch",
+    "amount": 250
+  },
+  {
+    "text": "office supplies and stationery are limited to 800",
+    "category": "supplies",
+    "amount": 800
+  },
+  {
+    "text": "ground transport and local transit fare limit is 2500",
+    "category": "travel",
+    "amount": 2500
+  },
+  {
+    "text": "corporate hotel booking maximum rate is 500",
+    "category": "accommodation",
+    "amount": 500
+  },
+  {
+    "text": "corporate taxi and commute travel subsidy max 8000",
+    "category": "travel",
+    "amount": 8000
+  },
+  {
+    "text": "domestic travel budget approved up to 150 per journey",
+    "category": "travel",
+    "amount": 150
+  },
+  {
+    "text": "hardware peripherals and cable supplies limit is 500",
+    "category": "supplies",
+    "amount": 500
+  },
+  {
+    "text": "accommodation budget is 500 max per night",
+    "category": "accommodation",
+    "amount": 500
+  },
+  {
+    "text": "railway AC tier-2 travel tickets allowance of 5000",
+    "category": "travel",
+    "amount": 5000
+  },
+  {
+    "text": "Employees are allowed to spend maximum of 200 per day on meals",
+    "category": "lunch",
+    "amount": 200
+  },
+  {
+    "text": "outstation flight tickets must not cost more than 150",
+    "category": "travel",
+    "amount": 150
+  },
+  {
+    "text": "Business trip lodging and room rent limit 5000",
+    "category": "accommodation",
+    "amount": 5000
+  },
+  {
+    "text": "accommodation budget is 500 max per night",
+    "category": "accommodation",
+    "amount": 500
+  },
+  {
+    "text": "our organization provides a food budget not exceeding 10000",
+    "category": "lunch",
+    "amount": 10000
+  },
+  {
+    "text": "workspace productivity supplies expenditure ceiling 300",
+    "category": "supplies",
+    "amount": 300
+  },
+  {
+    "text": "business trip lodging and room rent limit 500",
+    "category": "accommodation",
+    "amount": 500
+  },
+  {
+    "text": "railway AC tier-2 travel tickets allowance of 800",
+    "category": "travel",
+    "amount": 800
+  },
+  {
+    "text": "executive guest room tariff must not cost more than 10000",
+    "category": "accommodation",
+    "amount": 10000
+  },
+  {
+    "text": "outstation flight tickets must not cost more than 10000",
+    "category": "travel",
+    "amount": 10000
+  },
+  {
+    "text": "team dinner and client refreshments up to 8000 permitted",
+    "category": "lunch",
+    "amount": 8000
+  },
+  {
+    "text": "printer paper, toner cartridges and office supplies limit 15000",
+    "category": "supplies",
+    "amount": 15000
+  },
+  {
+    "text": "residence and boarding stay reimbursement capped at 5000",
+    "category": "accommodation",
+    "amount": 5000
+  },
+  {
+    "text": "printer paper, toner cartridges and office supplies limit 8000",
+    "category": "supplies",
+    "amount": 8000
+  },
+  {
+    "text": "subsistence lunch voucher limit is set to 300",
+    "category": "lunch",
+    "amount": 300
+  },
+  {
+    "text": "Technical stationery and office whiteboard consumables max 800",
+    "category": "supplies",
+    "amount": 800
+  },
+  {
+    "text": "lodging expenses for client visits allowed up to 500",
+    "category": "accommodation",
+    "amount": 500
+  },
+  {
+    "text": "hospitality and lodging accommodation allowance of 150",
+    "category": "accommodation",
+    "amount": 150
+  },
+  {
+    "text": "employees travelling on client duty can spend 4000 on train tickets",
+    "category": "travel",
+    "amount": 4000
+  },
+  {
+    "text": "reimbursement for desk accessories max 800",
+    "category": "supplies",
+    "amount": 800
+  },
+  {
+    "text": "hospitality and lodging accommodation allowance of 2500",
+    "category": "accommodation",
+    "amount": 2500
+  },
+  {
+    "text": "reimbursement for cafeteria meals up to 5000 allowed",
+    "category": "lunch",
+    "amount": 5000
+  },
+  {
+    "text": "flights must be booked under 300 for domestic sector",
+    "category": "travel",
+    "amount": 300
+  },
+  {
+    "text": "corporate hotel booking maximum rate is 800",
+    "category": "accommodation",
+    "amount": 800
+  },
+  {
+    "text": "workstation ergonomics and computer mouse supplies 1000",
+    "category": "supplies",
+    "amount": 1000
+  },
+  {
+    "text": "hospitality and lodging accommodation allowance of 8000",
+    "category": "accommodation",
+    "amount": 8000
+  },
+  {
+    "text": "lodging expenses for client visits allowed up to 10000",
+    "category": "accommodation",
+    "amount": 10000
+  },
+  {
+    "text": "our organization provides a food budget not exceeding 150",
+    "category": "lunch",
+    "amount": 150
+  },
+  {
+    "text": "maximum spend for midday employee nourishment is 200",
+    "category": "lunch",
+    "amount": 200
+  },
+  {
+    "text": "clerical stationery and office postage allowance 200",
+    "category": "supplies",
+    "amount": 200
+  },
+  {
+    "text": "airline flight tickets reimbursed up to 250",
+    "category": "travel",
+    "amount": 250
+  },
+  {
+    "text": "car rental and transport fare reimbursement ceiling is 150",
+    "category": "travel",
+    "amount": 150
+  },
+  {
+    "text": "stay at standard partner hotels reimbursed up to 15000",
+    "category": "accommodation",
+    "amount": 15000
+  },
+  {
+    "text": "Overnight hotel room charges up to 250 covered",
+    "category": "accommodation",
+    "amount": 250
+  },
+  {
+    "text": "hardware peripherals and cable supplies limit is 800",
+    "category": "supplies",
+    "amount": 800
+  },
+  {
+    "text": "daily lunch allowance is capped at 2500 rupees",
+    "category": "lunch",
+    "amount": 2500
+  },
+  {
+    "text": "overnight hotel room charges up to 10000 covered",
+    "category": "accommodation",
+    "amount": 10000
+  },
+  {
+    "text": "reimbursement for cafeteria meals up to 1500 allowed",
+    "category": "lunch",
+    "amount": 1500
+  },
+  {
+    "text": "Employees travelling on client duty can spend 4000 on train tickets",
+    "category": "travel",
+    "amount": 4000
+  },
+  {
+    "text": "you can expense up to 250 for evening snacks or dinner",
+    "category": "lunch",
+    "amount": 250
+  },
+  {
+    "text": "technical stationery and office whiteboard consumables max 300",
+    "category": "supplies",
+    "amount": 300
+  },
+  {
+    "text": "reimbursement for desk accessories max 1000",
+    "category": "supplies",
+    "amount": 1000
+  },
+  {
+    "text": "reimbursement for cafeteria meals up to 800 allowed",
+    "category": "lunch",
+    "amount": 800
+  },
+  {
+    "text": "office supplies and stationery are limited to 500",
+    "category": "supplies",
+    "amount": 500
+  },
+  {
+    "text": "Desk equipment and computer peripherals budget is 10000",
+    "category": "supplies",
+    "amount": 10000
+  },
+  {
+    "text": "workspace productivity supplies expenditure ceiling 150",
+    "category": "supplies",
+    "amount": 150
+  },
+  {
+    "text": "serviced apartment or hotel suite ceiling is 4000 nightly",
+    "category": "accommodation",
+    "amount": 4000
+  },
+  {
+    "text": "you can expense up to 200 for evening snacks or dinner",
+    "category": "lunch",
+    "amount": 200
+  },
+  {
+    "text": "corporate taxi and commute travel subsidy max 2500",
+    "category": "travel",
+    "amount": 2500
+  }
+]

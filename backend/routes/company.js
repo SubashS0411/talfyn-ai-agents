@@ -9,6 +9,12 @@ const authenticateToken = require('../middleware/auth');
 // Get current user's company info
 router.get('/me', authenticateToken, async (req, res) => {
   try {
+    if (!req.user.company_id) {
+      if (req.user.role === 'Super Admin') {
+        return res.json({ name: 'Talfyn AI Platform', max_employees: 999 });
+      }
+      return res.status(404).json({ error: 'Company not found' });
+    }
     const company = await Company.findById(req.user.company_id);
     if (!company) return res.status(404).json({ error: 'Company not found' });
     res.json(company);
@@ -18,7 +24,7 @@ router.get('/me', authenticateToken, async (req, res) => {
 });
 
 // Create an employee under a company
-router.post('/employees', authenticateToken, async (req, res) => {
+router.post('/employees', authenticateToken, authenticateToken.requireAdmin, async (req, res) => {
   try {
     const { name, email, password } = req.body;
     const company_id = req.user.company_id;
@@ -70,16 +76,30 @@ router.get('/employees', authenticateToken, async (req, res) => {
 });
 
 // Update an employee's role
-router.put('/employees/:id/role', authenticateToken, async (req, res) => {
+router.put('/employees/:id/role', authenticateToken, authenticateToken.requireAdmin, async (req, res) => {
   try {
-    const { role } = req.body;
+    const roleAliases = new Map([
+      ['employee', 'Employee'],
+      ['auditor', 'Auditor'],
+      ['finance manager', 'Finance Manager'],
+      ['manager', 'Manager'],
+      ['company admin', 'Company Admin']
+    ]);
+    const role = roleAliases.get(String(req.body?.role || '').trim().toLowerCase());
+    if (!role) {
+      return res.status(400).json({ error: 'Role must be Employee, Auditor, Finance Manager, Manager, or Company Admin.' });
+    }
+
     const user = await User.findOne({ _id: req.params.id, company_id: req.user.company_id });
     if (!user) return res.status(404).json({ error: 'Employee not found' });
     
     user.role = role;
     await user.save();
     
-    res.json({ message: 'Role updated successfully', user });
+    res.json({
+      message: 'Role updated successfully',
+      user: { id: user._id, name: user.name, email: user.email, role: user.role, company_id: user.company_id }
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

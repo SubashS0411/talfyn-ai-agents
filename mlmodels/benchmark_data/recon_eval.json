@@ -1,0 +1,2342 @@
+[
+  {
+    "bank_txn": {
+      "id": "TXN_1251",
+      "description": "LAKEVIEW HARDWARE BLR 1043",
+      "amount": 15507.81
+    },
+    "ledger_entry": {
+      "id": "LED_4470",
+      "vendor_or_category": "Lakeview IT Hardware Pvt Ltd LIT-1043",
+      "amount": 15507.81
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_3174",
+      "description": "UBER BV RIDES COMMUTE",
+      "amount": 43418.86
+    },
+    "ledger_entry": {
+      "id": "LED_5090",
+      "vendor_or_category": "Stripe payment REF-9392",
+      "amount": 43418.86
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_2674",
+      "description": "DIRECT DEP ZOHO SOFTWARE",
+      "amount": 38186.65
+    },
+    "ledger_entry": {
+      "id": "LED_3170",
+      "vendor_or_category": "Zoho Books Cloud License",
+      "amount": 38186.65
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_3316",
+      "description": "GOOGLE CLOUD GSUITE GGB81",
+      "amount": 15616.31
+    },
+    "ledger_entry": {
+      "id": "LED_9369",
+      "vendor_or_category": "AWS Cloud Services Inv 8812",
+      "amount": 15616.31
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_5521",
+      "description": "NEFT DEBIT KAVERI PACKAGING 0587",
+      "amount": 8776.77
+    },
+    "ledger_entry": {
+      "id": "LED_7899",
+      "vendor_or_category": "Kaveri Packaging Pvt Ltd KPP-0587",
+      "amount": 8776.77
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_4287",
+      "description": "MSFT *AZURE BILLING 4910",
+      "amount": 27878.02
+    },
+    "ledger_entry": {
+      "id": "LED_5777",
+      "vendor_or_category": "Google Workspace Cloud Email",
+      "amount": 27878.02
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_7150",
+      "description": "LAKEVIEW HARDWARE BLR 1043",
+      "amount": 27875.37
+    },
+    "ledger_entry": {
+      "id": "LED_8075",
+      "vendor_or_category": "Lakeview IT Hardware Pvt Ltd LIT-1043",
+      "amount": 27875.37
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_5055",
+      "description": "SWIGGY CORPORATE MEALS",
+      "amount": 41256.34
+    },
+    "ledger_entry": {
+      "id": "LED_8546",
+      "vendor_or_category": "Swiggy Team Lunch Catering",
+      "amount": 41256.34
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_2025",
+      "description": "DIRECT DEP ZOHO SOFTWARE",
+      "amount": 19747.37
+    },
+    "ledger_entry": {
+      "id": "LED_2667",
+      "vendor_or_category": "Airtel Leased Line Internet",
+      "amount": 19858.2
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_1195",
+      "description": "SWIGGY RESTAURANT BLR",
+      "amount": 23371.14
+    },
+    "ledger_entry": {
+      "id": "LED_2010",
+      "vendor_or_category": "Lakeview IT Hardware Pvt Ltd LIT-1043",
+      "amount": 23449.64
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_2204",
+      "description": "AIRTEL CORP BROADBAND",
+      "amount": 40003.73
+    },
+    "ledger_entry": {
+      "id": "LED_2344",
+      "vendor_or_category": "Airtel Leased Line Internet",
+      "amount": 40003.73
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_2526",
+      "description": "GOOGLE *WORKSPACE APPS",
+      "amount": 16700.82
+    },
+    "ledger_entry": {
+      "id": "LED_8511",
+      "vendor_or_category": "Zoho Books Cloud License",
+      "amount": 16700.82
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_2871",
+      "description": "DEBIT SWIGGY FOOD",
+      "amount": 19737.64
+    },
+    "ledger_entry": {
+      "id": "LED_6700",
+      "vendor_or_category": "Google Workspace Cloud Email",
+      "amount": 19737.64
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_2560",
+      "description": "GOOGLE *WORKSPACE APPS",
+      "amount": 28850.41
+    },
+    "ledger_entry": {
+      "id": "LED_3221",
+      "vendor_or_category": "Microsoft Azure Cloud Subscription",
+      "amount": 29112.47
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_7022",
+      "description": "AMAZON WEB SERVICES 8812",
+      "amount": 4921.89
+    },
+    "ledger_entry": {
+      "id": "LED_5902",
+      "vendor_or_category": "Lakeview IT Hardware Pvt Ltd LIT-1043",
+      "amount": 4982.46
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_4331",
+      "description": "KAVERI PACK KPP0587 CHN",
+      "amount": 12521.5
+    },
+    "ledger_entry": {
+      "id": "LED_6411",
+      "vendor_or_category": "Kaveri Packaging Pvt Ltd KPP-0587",
+      "amount": 12521.5
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_7841",
+      "description": "STRIPE SETTLE 9392",
+      "amount": 27888.92
+    },
+    "ledger_entry": {
+      "id": "LED_5836",
+      "vendor_or_category": "Stripe payment REF-9392",
+      "amount": 27888.92
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_3332",
+      "description": "RTGS LAKEVIEW IT LIT1043",
+      "amount": 21280.88
+    },
+    "ledger_entry": {
+      "id": "LED_5584",
+      "vendor_or_category": "Swiggy Team Lunch Catering",
+      "amount": 21767.43
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_6077",
+      "description": "AMZN CLOUD AWS-8812",
+      "amount": 30994.33
+    },
+    "ledger_entry": {
+      "id": "LED_2294",
+      "vendor_or_category": "Swiggy Team Lunch Catering",
+      "amount": 30994.33
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_6154",
+      "description": "NEFT DEBIT KAVERI PACKAGING 0587",
+      "amount": 24737.28
+    },
+    "ledger_entry": {
+      "id": "LED_8389",
+      "vendor_or_category": "Swiggy Team Lunch Catering",
+      "amount": 24737.28
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_7525",
+      "description": "NEFT LAKEVIEW IT HW",
+      "amount": 7637.48
+    },
+    "ledger_entry": {
+      "id": "LED_2260",
+      "vendor_or_category": "Lakeview IT Hardware Pvt Ltd LIT-1043",
+      "amount": 7637.48
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_1945",
+      "description": "IMPS KAVERI PACKAGING",
+      "amount": 21063.52
+    },
+    "ledger_entry": {
+      "id": "LED_8575",
+      "vendor_or_category": "Kaveri Packaging Pvt Ltd KPP-0587",
+      "amount": 21063.52
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_3773",
+      "description": "IMPS KAVERI PACKAGING",
+      "amount": 39851.29
+    },
+    "ledger_entry": {
+      "id": "LED_3293",
+      "vendor_or_category": "Kaveri Packaging Pvt Ltd KPP-0587",
+      "amount": 39851.29
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_2262",
+      "description": "GOOGLE *WORKSPACE APPS",
+      "amount": 26430.78
+    },
+    "ledger_entry": {
+      "id": "LED_9128",
+      "vendor_or_category": "Uber Business Travel Reimbursement",
+      "amount": 26430.78
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_9920",
+      "description": "STRIPE SETTLE 9392",
+      "amount": 23418.69
+    },
+    "ledger_entry": {
+      "id": "LED_7948",
+      "vendor_or_category": "Stripe payment REF-9392",
+      "amount": 23418.69
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_9447",
+      "description": "UBER *TRIP HELP.UBER",
+      "amount": 31864.57
+    },
+    "ledger_entry": {
+      "id": "LED_5558",
+      "vendor_or_category": "Zoho Books Cloud License",
+      "amount": 31920.19
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_6272",
+      "description": "DIRECT DEBIT STRIPE 9392",
+      "amount": 37162.96
+    },
+    "ledger_entry": {
+      "id": "LED_5067",
+      "vendor_or_category": "Swiggy Team Lunch Catering",
+      "amount": 37162.96
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_3869",
+      "description": "UBER BV RIDES COMMUTE",
+      "amount": 14120.12
+    },
+    "ledger_entry": {
+      "id": "LED_7999",
+      "vendor_or_category": "Uber Business Travel Reimbursement",
+      "amount": 14120.12
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_9972",
+      "description": "AMZN CLOUD AWS-8812",
+      "amount": 6054.34
+    },
+    "ledger_entry": {
+      "id": "LED_9281",
+      "vendor_or_category": "AWS Cloud Services Inv 8812",
+      "amount": 6054.34
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_1901",
+      "description": "UBER *TRIP HELP.UBER",
+      "amount": 12601.75
+    },
+    "ledger_entry": {
+      "id": "LED_6067",
+      "vendor_or_category": "Lakeview IT Hardware Pvt Ltd LIT-1043",
+      "amount": 12668.58
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_9083",
+      "description": "NEFT AIRTEL TELCOM",
+      "amount": 31324.52
+    },
+    "ledger_entry": {
+      "id": "LED_4201",
+      "vendor_or_category": "Microsoft Azure Cloud Subscription",
+      "amount": 31324.52
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_4625",
+      "description": "GOOGLE *WORKSPACE APPS",
+      "amount": 20989.54
+    },
+    "ledger_entry": {
+      "id": "LED_3390",
+      "vendor_or_category": "Google Workspace Cloud Email",
+      "amount": 20989.54
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_1138",
+      "description": "NEFT DEBIT KAVERI PACKAGING 0587",
+      "amount": 32258.02
+    },
+    "ledger_entry": {
+      "id": "LED_3688",
+      "vendor_or_category": "Uber Business Travel Reimbursement",
+      "amount": 32301.54
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_4817",
+      "description": "SWIGGY RESTAURANT BLR",
+      "amount": 815.71
+    },
+    "ledger_entry": {
+      "id": "LED_9872",
+      "vendor_or_category": "Lakeview IT Hardware Pvt Ltd LIT-1043",
+      "amount": 815.71
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_7438",
+      "description": "KAVERI PACK KPP0587 CHN",
+      "amount": 13419.05
+    },
+    "ledger_entry": {
+      "id": "LED_6345",
+      "vendor_or_category": "Lakeview IT Hardware Pvt Ltd LIT-1043",
+      "amount": 13419.05
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_2936",
+      "description": "DIRECT DEBIT GOOGLE INDIA",
+      "amount": 12196.98
+    },
+    "ledger_entry": {
+      "id": "LED_8625",
+      "vendor_or_category": "Google Workspace Cloud Email",
+      "amount": 12196.98
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_4648",
+      "description": "SWIGGY RESTAURANT BLR",
+      "amount": 36528.98
+    },
+    "ledger_entry": {
+      "id": "LED_1056",
+      "vendor_or_category": "Swiggy Team Lunch Catering",
+      "amount": 36528.98
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_2083",
+      "description": "SWIGGY RESTAURANT BLR",
+      "amount": 27051.31
+    },
+    "ledger_entry": {
+      "id": "LED_6081",
+      "vendor_or_category": "Lakeview IT Hardware Pvt Ltd LIT-1043",
+      "amount": 27051.31
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_8054",
+      "description": "DIRECT DEBIT STRIPE 9392",
+      "amount": 40751.28
+    },
+    "ledger_entry": {
+      "id": "LED_3937",
+      "vendor_or_category": "Stripe payment REF-9392",
+      "amount": 40751.28
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_3719",
+      "description": "NEFT LAKEVIEW IT HW",
+      "amount": 17856.23
+    },
+    "ledger_entry": {
+      "id": "LED_3281",
+      "vendor_or_category": "Airtel Leased Line Internet",
+      "amount": 18176.29
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_9882",
+      "description": "SWIGGY CORPORATE MEALS",
+      "amount": 9610.36
+    },
+    "ledger_entry": {
+      "id": "LED_1962",
+      "vendor_or_category": "Swiggy Team Lunch Catering",
+      "amount": 9610.36
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_5298",
+      "description": "SWIGGY CORPORATE MEALS",
+      "amount": 16636.25
+    },
+    "ledger_entry": {
+      "id": "LED_9019",
+      "vendor_or_category": "Kaveri Packaging Pvt Ltd KPP-0587",
+      "amount": 16636.25
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_1862",
+      "description": "UBER BV RIDES COMMUTE",
+      "amount": 41386.85
+    },
+    "ledger_entry": {
+      "id": "LED_3938",
+      "vendor_or_category": "Google Workspace Cloud Email",
+      "amount": 41455.36
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_6642",
+      "description": "SWIGGY CORPORATE MEALS",
+      "amount": 2820.76
+    },
+    "ledger_entry": {
+      "id": "LED_7244",
+      "vendor_or_category": "Swiggy Team Lunch Catering",
+      "amount": 2820.76
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_3188",
+      "description": "BHARTI AIRTEL LEASED 402",
+      "amount": 11346.87
+    },
+    "ledger_entry": {
+      "id": "LED_8834",
+      "vendor_or_category": "Airtel Leased Line Internet",
+      "amount": 11346.87
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_2217",
+      "description": "SWIGGY RESTAURANT BLR",
+      "amount": 42033.89
+    },
+    "ledger_entry": {
+      "id": "LED_1794",
+      "vendor_or_category": "Swiggy Team Lunch Catering",
+      "amount": 42033.89
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_9780",
+      "description": "AMAZON WEB SERVICES 8812",
+      "amount": 23569.73
+    },
+    "ledger_entry": {
+      "id": "LED_6870",
+      "vendor_or_category": "Kaveri Packaging Pvt Ltd KPP-0587",
+      "amount": 23569.73
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_5397",
+      "description": "NEFT DEBIT KAVERI PACKAGING 0587",
+      "amount": 13811.49
+    },
+    "ledger_entry": {
+      "id": "LED_9079",
+      "vendor_or_category": "Kaveri Packaging Pvt Ltd KPP-0587",
+      "amount": 13811.49
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_2599",
+      "description": "MICROSOFT CLOUD IRELAND",
+      "amount": 39321.36
+    },
+    "ledger_entry": {
+      "id": "LED_8178",
+      "vendor_or_category": "Google Workspace Cloud Email",
+      "amount": 39502.03
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_8035",
+      "description": "ACH DEBIT AWS EMEA REF8812",
+      "amount": 29683.91
+    },
+    "ledger_entry": {
+      "id": "LED_6152",
+      "vendor_or_category": "Kaveri Packaging Pvt Ltd KPP-0587",
+      "amount": 29683.91
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_6530",
+      "description": "ZOHO *ONE SUBSCRIPTION",
+      "amount": 32903.09
+    },
+    "ledger_entry": {
+      "id": "LED_5216",
+      "vendor_or_category": "Zoho Books Cloud License",
+      "amount": 32903.09
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_3711",
+      "description": "ACH DEBIT MSFT AZURE",
+      "amount": 18341.55
+    },
+    "ledger_entry": {
+      "id": "LED_1848",
+      "vendor_or_category": "AWS Cloud Services Inv 8812",
+      "amount": 18341.55
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_2923",
+      "description": "STRIPE SETTLE 9392",
+      "amount": 17754.56
+    },
+    "ledger_entry": {
+      "id": "LED_4882",
+      "vendor_or_category": "Zoho Books Cloud License",
+      "amount": 17979.7
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_3778",
+      "description": "SWIGGY RESTAURANT BLR",
+      "amount": 28812.04
+    },
+    "ledger_entry": {
+      "id": "LED_7237",
+      "vendor_or_category": "Swiggy Team Lunch Catering",
+      "amount": 28812.04
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_1085",
+      "description": "GOOGLE *WORKSPACE APPS",
+      "amount": 5774.27
+    },
+    "ledger_entry": {
+      "id": "LED_6050",
+      "vendor_or_category": "Google Workspace Cloud Email",
+      "amount": 5774.27
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_2020",
+      "description": "ACH DEBIT AWS EMEA REF8812",
+      "amount": 25518.67
+    },
+    "ledger_entry": {
+      "id": "LED_8126",
+      "vendor_or_category": "Airtel Leased Line Internet",
+      "amount": 25721.9
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_6523",
+      "description": "ACH DEBIT MSFT AZURE",
+      "amount": 9716.85
+    },
+    "ledger_entry": {
+      "id": "LED_5833",
+      "vendor_or_category": "Microsoft Azure Cloud Subscription",
+      "amount": 9716.85
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_3292",
+      "description": "GOOGLE *WORKSPACE APPS",
+      "amount": 37902.66
+    },
+    "ledger_entry": {
+      "id": "LED_2284",
+      "vendor_or_category": "Google Workspace Cloud Email",
+      "amount": 37902.66
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_7625",
+      "description": "DEBIT SWIGGY FOOD",
+      "amount": 15292.62
+    },
+    "ledger_entry": {
+      "id": "LED_8408",
+      "vendor_or_category": "Stripe payment REF-9392",
+      "amount": 15387.82
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_3875",
+      "description": "NEFT AIRTEL TELCOM",
+      "amount": 37985.5
+    },
+    "ledger_entry": {
+      "id": "LED_7643",
+      "vendor_or_category": "Airtel Leased Line Internet",
+      "amount": 37985.5
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_6038",
+      "description": "GOOGLE *WORKSPACE APPS",
+      "amount": 572.37
+    },
+    "ledger_entry": {
+      "id": "LED_2703",
+      "vendor_or_category": "Stripe payment REF-9392",
+      "amount": 998.38
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_2494",
+      "description": "ACH UBER CORPORATE",
+      "amount": 35122.35
+    },
+    "ledger_entry": {
+      "id": "LED_2559",
+      "vendor_or_category": "Microsoft Azure Cloud Subscription",
+      "amount": 35122.35
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_3695",
+      "description": "NEFT LAKEVIEW IT HW",
+      "amount": 27064.68
+    },
+    "ledger_entry": {
+      "id": "LED_6375",
+      "vendor_or_category": "Lakeview IT Hardware Pvt Ltd LIT-1043",
+      "amount": 27064.68
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_3527",
+      "description": "MSFT *AZURE BILLING 4910",
+      "amount": 19310.0
+    },
+    "ledger_entry": {
+      "id": "LED_7383",
+      "vendor_or_category": "Microsoft Azure Cloud Subscription",
+      "amount": 19310.0
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_4578",
+      "description": "SWIGGY CORPORATE MEALS",
+      "amount": 37988.85
+    },
+    "ledger_entry": {
+      "id": "LED_5054",
+      "vendor_or_category": "Swiggy Team Lunch Catering",
+      "amount": 37988.85
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_5374",
+      "description": "MICROSOFT CLOUD IRELAND",
+      "amount": 12158.3
+    },
+    "ledger_entry": {
+      "id": "LED_6400",
+      "vendor_or_category": "Microsoft Azure Cloud Subscription",
+      "amount": 12158.3
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_8291",
+      "description": "STRIPE SETTLE 9392",
+      "amount": 4357.97
+    },
+    "ledger_entry": {
+      "id": "LED_1152",
+      "vendor_or_category": "Lakeview IT Hardware Pvt Ltd LIT-1043",
+      "amount": 4622.5
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_9880",
+      "description": "ACH DEBIT AWS EMEA REF8812",
+      "amount": 13760.5
+    },
+    "ledger_entry": {
+      "id": "LED_1681",
+      "vendor_or_category": "Airtel Leased Line Internet",
+      "amount": 14256.04
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_9813",
+      "description": "MICROSOFT CLOUD IRELAND",
+      "amount": 9602.01
+    },
+    "ledger_entry": {
+      "id": "LED_8758",
+      "vendor_or_category": "Microsoft Azure Cloud Subscription",
+      "amount": 9602.01
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_8951",
+      "description": "GOOGLE *WORKSPACE APPS",
+      "amount": 27591.87
+    },
+    "ledger_entry": {
+      "id": "LED_6631",
+      "vendor_or_category": "Microsoft Azure Cloud Subscription",
+      "amount": 27591.87
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_9802",
+      "description": "GOOGLE CLOUD GSUITE GGB81",
+      "amount": 9334.44
+    },
+    "ledger_entry": {
+      "id": "LED_7439",
+      "vendor_or_category": "Google Workspace Cloud Email",
+      "amount": 9334.44
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_5169",
+      "description": "ACH DEBIT MSFT AZURE",
+      "amount": 1577.64
+    },
+    "ledger_entry": {
+      "id": "LED_1049",
+      "vendor_or_category": "Microsoft Azure Cloud Subscription",
+      "amount": 1577.64
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_6620",
+      "description": "ZOHO CORP CHENNAI LIC",
+      "amount": 15363.07
+    },
+    "ledger_entry": {
+      "id": "LED_2791",
+      "vendor_or_category": "Google Workspace Cloud Email",
+      "amount": 15429.46
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_7932",
+      "description": "NEFT DEBIT KAVERI PACKAGING 0587",
+      "amount": 13007.74
+    },
+    "ledger_entry": {
+      "id": "LED_7176",
+      "vendor_or_category": "Microsoft Azure Cloud Subscription",
+      "amount": 13007.74
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_9115",
+      "description": "SWIGGY RESTAURANT BLR",
+      "amount": 39146.64
+    },
+    "ledger_entry": {
+      "id": "LED_9369",
+      "vendor_or_category": "Microsoft Azure Cloud Subscription",
+      "amount": 39535.19
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_7375",
+      "description": "MSFT *AZURE BILLING 4910",
+      "amount": 28415.93
+    },
+    "ledger_entry": {
+      "id": "LED_9856",
+      "vendor_or_category": "Microsoft Azure Cloud Subscription",
+      "amount": 28415.93
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_8381",
+      "description": "GOOGLE CLOUD GSUITE GGB81",
+      "amount": 31889.09
+    },
+    "ledger_entry": {
+      "id": "LED_9038",
+      "vendor_or_category": "Google Workspace Cloud Email",
+      "amount": 31889.09
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_9105",
+      "description": "DIRECT DEBIT GOOGLE INDIA",
+      "amount": 20186.94
+    },
+    "ledger_entry": {
+      "id": "LED_5399",
+      "vendor_or_category": "AWS Cloud Services Inv 8812",
+      "amount": 20601.12
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_3035",
+      "description": "DIRECT DEBIT STRIPE 9392",
+      "amount": 39302.54
+    },
+    "ledger_entry": {
+      "id": "LED_3588",
+      "vendor_or_category": "AWS Cloud Services Inv 8812",
+      "amount": 39302.54
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_9395",
+      "description": "ACH DEBIT AWS EMEA REF8812",
+      "amount": 21833.49
+    },
+    "ledger_entry": {
+      "id": "LED_7685",
+      "vendor_or_category": "AWS Cloud Services Inv 8812",
+      "amount": 21833.49
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_6580",
+      "description": "UBER *TRIP HELP.UBER",
+      "amount": 42014.4
+    },
+    "ledger_entry": {
+      "id": "LED_7499",
+      "vendor_or_category": "Uber Business Travel Reimbursement",
+      "amount": 42014.4
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_5402",
+      "description": "NEFT DEBIT KAVERI PACKAGING 0587",
+      "amount": 38192.94
+    },
+    "ledger_entry": {
+      "id": "LED_7786",
+      "vendor_or_category": "Google Workspace Cloud Email",
+      "amount": 38442.77
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_4203",
+      "description": "NEFT LAKEVIEW IT HW",
+      "amount": 31439.17
+    },
+    "ledger_entry": {
+      "id": "LED_8501",
+      "vendor_or_category": "Lakeview IT Hardware Pvt Ltd LIT-1043",
+      "amount": 31439.17
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_7102",
+      "description": "ACH DEBIT AWS EMEA REF8812",
+      "amount": 44915.73
+    },
+    "ledger_entry": {
+      "id": "LED_8511",
+      "vendor_or_category": "Stripe payment REF-9392",
+      "amount": 45269.14
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_2562",
+      "description": "DIRECT DEBIT GOOGLE INDIA",
+      "amount": 48877.8
+    },
+    "ledger_entry": {
+      "id": "LED_9653",
+      "vendor_or_category": "Google Workspace Cloud Email",
+      "amount": 48877.8
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_7703",
+      "description": "LAKEVIEW HARDWARE BLR 1043",
+      "amount": 41648.45
+    },
+    "ledger_entry": {
+      "id": "LED_9180",
+      "vendor_or_category": "Zoho Books Cloud License",
+      "amount": 41648.45
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_8272",
+      "description": "SWIGGY CORPORATE MEALS",
+      "amount": 34392.49
+    },
+    "ledger_entry": {
+      "id": "LED_9006",
+      "vendor_or_category": "Zoho Books Cloud License",
+      "amount": 34392.49
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_7652",
+      "description": "UBER *TRIP HELP.UBER",
+      "amount": 18966.05
+    },
+    "ledger_entry": {
+      "id": "LED_8520",
+      "vendor_or_category": "Uber Business Travel Reimbursement",
+      "amount": 18966.05
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_9499",
+      "description": "UBER *TRIP HELP.UBER",
+      "amount": 5381.02
+    },
+    "ledger_entry": {
+      "id": "LED_4621",
+      "vendor_or_category": "AWS Cloud Services Inv 8812",
+      "amount": 5381.02
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_1550",
+      "description": "RTGS LAKEVIEW IT LIT1043",
+      "amount": 5494.39
+    },
+    "ledger_entry": {
+      "id": "LED_8314",
+      "vendor_or_category": "Lakeview IT Hardware Pvt Ltd LIT-1043",
+      "amount": 5494.39
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_2785",
+      "description": "GOOGLE *WORKSPACE APPS",
+      "amount": 12063.76
+    },
+    "ledger_entry": {
+      "id": "LED_3546",
+      "vendor_or_category": "Zoho Books Cloud License",
+      "amount": 12140.45
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_3577",
+      "description": "DIRECT DEP ZOHO SOFTWARE",
+      "amount": 3244.24
+    },
+    "ledger_entry": {
+      "id": "LED_5179",
+      "vendor_or_category": "Swiggy Team Lunch Catering",
+      "amount": 3336.01
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_6680",
+      "description": "NEFT DEBIT KAVERI PACKAGING 0587",
+      "amount": 35541.08
+    },
+    "ledger_entry": {
+      "id": "LED_9568",
+      "vendor_or_category": "AWS Cloud Services Inv 8812",
+      "amount": 35631.36
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_2130",
+      "description": "AMZN CLOUD AWS-8812",
+      "amount": 49709.12
+    },
+    "ledger_entry": {
+      "id": "LED_8734",
+      "vendor_or_category": "AWS Cloud Services Inv 8812",
+      "amount": 49709.12
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_1256",
+      "description": "ACH UBER CORPORATE",
+      "amount": 38419.65
+    },
+    "ledger_entry": {
+      "id": "LED_4943",
+      "vendor_or_category": "Uber Business Travel Reimbursement",
+      "amount": 38419.65
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_8790",
+      "description": "ACH STRIPE TRANS REF-9392",
+      "amount": 10965.14
+    },
+    "ledger_entry": {
+      "id": "LED_5441",
+      "vendor_or_category": "Stripe payment REF-9392",
+      "amount": 10965.14
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_2934",
+      "description": "SWIGGY RESTAURANT BLR",
+      "amount": 18907.54
+    },
+    "ledger_entry": {
+      "id": "LED_1480",
+      "vendor_or_category": "Microsoft Azure Cloud Subscription",
+      "amount": 19345.54
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_6807",
+      "description": "NEFT AIRTEL TELCOM",
+      "amount": 12994.7
+    },
+    "ledger_entry": {
+      "id": "LED_5379",
+      "vendor_or_category": "Airtel Leased Line Internet",
+      "amount": 12994.7
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_4791",
+      "description": "STRIPE SETTLE 9392",
+      "amount": 7305.83
+    },
+    "ledger_entry": {
+      "id": "LED_2113",
+      "vendor_or_category": "Stripe payment REF-9392",
+      "amount": 7305.83
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_6986",
+      "description": "STRIPE SETTLE 9392",
+      "amount": 7033.15
+    },
+    "ledger_entry": {
+      "id": "LED_9951",
+      "vendor_or_category": "Google Workspace Cloud Email",
+      "amount": 7321.66
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_9827",
+      "description": "NEFT LAKEVIEW IT HW",
+      "amount": 17865.37
+    },
+    "ledger_entry": {
+      "id": "LED_3758",
+      "vendor_or_category": "Stripe payment REF-9392",
+      "amount": 17865.37
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_3230",
+      "description": "GOOGLE *WORKSPACE APPS",
+      "amount": 40866.04
+    },
+    "ledger_entry": {
+      "id": "LED_5922",
+      "vendor_or_category": "Google Workspace Cloud Email",
+      "amount": 40866.04
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_2392",
+      "description": "SWIGGY CORPORATE MEALS",
+      "amount": 35230.9
+    },
+    "ledger_entry": {
+      "id": "LED_2791",
+      "vendor_or_category": "Stripe payment REF-9392",
+      "amount": 35531.87
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_2848",
+      "description": "GOOGLE CLOUD GSUITE GGB81",
+      "amount": 14144.66
+    },
+    "ledger_entry": {
+      "id": "LED_1527",
+      "vendor_or_category": "Google Workspace Cloud Email",
+      "amount": 14144.66
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_6152",
+      "description": "NEFT AIRTEL TELCOM",
+      "amount": 2128.64
+    },
+    "ledger_entry": {
+      "id": "LED_1256",
+      "vendor_or_category": "Airtel Leased Line Internet",
+      "amount": 2128.64
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_3365",
+      "description": "RTGS LAKEVIEW IT LIT1043",
+      "amount": 15386.45
+    },
+    "ledger_entry": {
+      "id": "LED_8586",
+      "vendor_or_category": "Lakeview IT Hardware Pvt Ltd LIT-1043",
+      "amount": 15386.45
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_5064",
+      "description": "NEFT DEBIT KAVERI PACKAGING 0587",
+      "amount": 24133.98
+    },
+    "ledger_entry": {
+      "id": "LED_1111",
+      "vendor_or_category": "Kaveri Packaging Pvt Ltd KPP-0587",
+      "amount": 24133.98
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_3458",
+      "description": "ACH STRIPE TRANS REF-9392",
+      "amount": 23852.35
+    },
+    "ledger_entry": {
+      "id": "LED_3932",
+      "vendor_or_category": "Lakeview IT Hardware Pvt Ltd LIT-1043",
+      "amount": 23852.35
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_6253",
+      "description": "AIRTEL CORP BROADBAND",
+      "amount": 29085.0
+    },
+    "ledger_entry": {
+      "id": "LED_4881",
+      "vendor_or_category": "Airtel Leased Line Internet",
+      "amount": 29085.0
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_6886",
+      "description": "MICROSOFT CLOUD IRELAND",
+      "amount": 23579.4
+    },
+    "ledger_entry": {
+      "id": "LED_6053",
+      "vendor_or_category": "Microsoft Azure Cloud Subscription",
+      "amount": 23579.4
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_7824",
+      "description": "DIRECT DEBIT STRIPE 9392",
+      "amount": 20927.54
+    },
+    "ledger_entry": {
+      "id": "LED_9683",
+      "vendor_or_category": "Stripe payment REF-9392",
+      "amount": 20927.54
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_9777",
+      "description": "DIRECT DEBIT STRIPE 9392",
+      "amount": 36248.54
+    },
+    "ledger_entry": {
+      "id": "LED_5697",
+      "vendor_or_category": "Stripe payment REF-9392",
+      "amount": 36248.54
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_9189",
+      "description": "DIRECT DEBIT STRIPE 9392",
+      "amount": 8983.49
+    },
+    "ledger_entry": {
+      "id": "LED_8109",
+      "vendor_or_category": "Stripe payment REF-9392",
+      "amount": 8983.49
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_5668",
+      "description": "KAVERI PACK KPP0587 CHN",
+      "amount": 32408.72
+    },
+    "ledger_entry": {
+      "id": "LED_1439",
+      "vendor_or_category": "Lakeview IT Hardware Pvt Ltd LIT-1043",
+      "amount": 32408.72
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_5945",
+      "description": "DIRECT DEP ZOHO SOFTWARE",
+      "amount": 10514.75
+    },
+    "ledger_entry": {
+      "id": "LED_3604",
+      "vendor_or_category": "Stripe payment REF-9392",
+      "amount": 10589.39
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_8973",
+      "description": "UBER *TRIP HELP.UBER",
+      "amount": 28952.9
+    },
+    "ledger_entry": {
+      "id": "LED_9804",
+      "vendor_or_category": "Airtel Leased Line Internet",
+      "amount": 28952.9
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_5503",
+      "description": "IMPS KAVERI PACKAGING",
+      "amount": 2027.6
+    },
+    "ledger_entry": {
+      "id": "LED_4683",
+      "vendor_or_category": "AWS Cloud Services Inv 8812",
+      "amount": 2180.72
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_8471",
+      "description": "NEFT DEBIT KAVERI PACKAGING 0587",
+      "amount": 11326.62
+    },
+    "ledger_entry": {
+      "id": "LED_7114",
+      "vendor_or_category": "Kaveri Packaging Pvt Ltd KPP-0587",
+      "amount": 11326.62
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_4555",
+      "description": "NEFT LAKEVIEW IT HW",
+      "amount": 36353.11
+    },
+    "ledger_entry": {
+      "id": "LED_8854",
+      "vendor_or_category": "Lakeview IT Hardware Pvt Ltd LIT-1043",
+      "amount": 36353.11
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_7353",
+      "description": "UBER *TRIP HELP.UBER",
+      "amount": 14946.44
+    },
+    "ledger_entry": {
+      "id": "LED_2387",
+      "vendor_or_category": "Uber Business Travel Reimbursement",
+      "amount": 14946.44
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_7524",
+      "description": "DIRECT DEBIT GOOGLE INDIA",
+      "amount": 10442.15
+    },
+    "ledger_entry": {
+      "id": "LED_6228",
+      "vendor_or_category": "Airtel Leased Line Internet",
+      "amount": 10442.15
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_4921",
+      "description": "NEFT AIRTEL TELCOM",
+      "amount": 10623.4
+    },
+    "ledger_entry": {
+      "id": "LED_6269",
+      "vendor_or_category": "Airtel Leased Line Internet",
+      "amount": 10623.4
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_7567",
+      "description": "ACH UBER CORPORATE",
+      "amount": 16732.37
+    },
+    "ledger_entry": {
+      "id": "LED_2562",
+      "vendor_or_category": "Uber Business Travel Reimbursement",
+      "amount": 16732.37
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_7939",
+      "description": "DIRECT DEBIT STRIPE 9392",
+      "amount": 14681.15
+    },
+    "ledger_entry": {
+      "id": "LED_7590",
+      "vendor_or_category": "Uber Business Travel Reimbursement",
+      "amount": 15067.03
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_4700",
+      "description": "BHARTI AIRTEL LEASED 402",
+      "amount": 49516.54
+    },
+    "ledger_entry": {
+      "id": "LED_5914",
+      "vendor_or_category": "Airtel Leased Line Internet",
+      "amount": 49516.54
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_5984",
+      "description": "LAKEVIEW HARDWARE BLR 1043",
+      "amount": 23435.66
+    },
+    "ledger_entry": {
+      "id": "LED_1660",
+      "vendor_or_category": "Zoho Books Cloud License",
+      "amount": 23489.97
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_1879",
+      "description": "DEBIT SWIGGY FOOD",
+      "amount": 48729.0
+    },
+    "ledger_entry": {
+      "id": "LED_2600",
+      "vendor_or_category": "Swiggy Team Lunch Catering",
+      "amount": 48729.0
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_7739",
+      "description": "ACH STRIPE TRANS REF-9392",
+      "amount": 26844.52
+    },
+    "ledger_entry": {
+      "id": "LED_1194",
+      "vendor_or_category": "Stripe payment REF-9392",
+      "amount": 26844.52
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_6246",
+      "description": "AMZN CLOUD AWS-8812",
+      "amount": 23739.78
+    },
+    "ledger_entry": {
+      "id": "LED_4328",
+      "vendor_or_category": "AWS Cloud Services Inv 8812",
+      "amount": 23739.78
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_7547",
+      "description": "RTGS LAKEVIEW IT LIT1043",
+      "amount": 32526.49
+    },
+    "ledger_entry": {
+      "id": "LED_6432",
+      "vendor_or_category": "Google Workspace Cloud Email",
+      "amount": 32526.49
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_9540",
+      "description": "MSFT *AZURE BILLING 4910",
+      "amount": 49291.93
+    },
+    "ledger_entry": {
+      "id": "LED_4621",
+      "vendor_or_category": "Microsoft Azure Cloud Subscription",
+      "amount": 49291.93
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_6399",
+      "description": "AIRTEL CORP BROADBAND",
+      "amount": 40301.78
+    },
+    "ledger_entry": {
+      "id": "LED_8212",
+      "vendor_or_category": "Airtel Leased Line Internet",
+      "amount": 40301.78
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_3165",
+      "description": "ACH STRIPE TRANS REF-9392",
+      "amount": 49413.67
+    },
+    "ledger_entry": {
+      "id": "LED_8826",
+      "vendor_or_category": "Google Workspace Cloud Email",
+      "amount": 49413.67
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_7184",
+      "description": "GOOGLE *WORKSPACE APPS",
+      "amount": 22702.59
+    },
+    "ledger_entry": {
+      "id": "LED_7154",
+      "vendor_or_category": "Google Workspace Cloud Email",
+      "amount": 22702.59
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_4365",
+      "description": "SWIGGY CORPORATE MEALS",
+      "amount": 6253.88
+    },
+    "ledger_entry": {
+      "id": "LED_9008",
+      "vendor_or_category": "Swiggy Team Lunch Catering",
+      "amount": 6253.88
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_4196",
+      "description": "AIRTEL CORP BROADBAND",
+      "amount": 47616.18
+    },
+    "ledger_entry": {
+      "id": "LED_7290",
+      "vendor_or_category": "Stripe payment REF-9392",
+      "amount": 47616.18
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_9300",
+      "description": "AMZN CLOUD AWS-8812",
+      "amount": 24222.12
+    },
+    "ledger_entry": {
+      "id": "LED_7853",
+      "vendor_or_category": "Zoho Books Cloud License",
+      "amount": 24222.12
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_5295",
+      "description": "NEFT DEBIT KAVERI PACKAGING 0587",
+      "amount": 1326.13
+    },
+    "ledger_entry": {
+      "id": "LED_4534",
+      "vendor_or_category": "Zoho Books Cloud License",
+      "amount": 1326.13
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_5593",
+      "description": "ACH STRIPE TRANS REF-9392",
+      "amount": 34379.22
+    },
+    "ledger_entry": {
+      "id": "LED_9897",
+      "vendor_or_category": "Stripe payment REF-9392",
+      "amount": 34379.22
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_8916",
+      "description": "DIRECT DEBIT STRIPE 9392",
+      "amount": 32067.57
+    },
+    "ledger_entry": {
+      "id": "LED_8993",
+      "vendor_or_category": "Stripe payment REF-9392",
+      "amount": 32067.57
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_5833",
+      "description": "AMZN CLOUD AWS-8812",
+      "amount": 45848.45
+    },
+    "ledger_entry": {
+      "id": "LED_7021",
+      "vendor_or_category": "AWS Cloud Services Inv 8812",
+      "amount": 45848.45
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_7688",
+      "description": "SWIGGY CORPORATE MEALS",
+      "amount": 34967.27
+    },
+    "ledger_entry": {
+      "id": "LED_3444",
+      "vendor_or_category": "Swiggy Team Lunch Catering",
+      "amount": 34967.27
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_1478",
+      "description": "NEFT LAKEVIEW IT HW",
+      "amount": 9630.36
+    },
+    "ledger_entry": {
+      "id": "LED_4232",
+      "vendor_or_category": "Uber Business Travel Reimbursement",
+      "amount": 9852.11
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_8798",
+      "description": "UBER BV RIDES COMMUTE",
+      "amount": 19169.89
+    },
+    "ledger_entry": {
+      "id": "LED_1919",
+      "vendor_or_category": "Uber Business Travel Reimbursement",
+      "amount": 19169.89
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_1519",
+      "description": "AMZN CLOUD AWS-8812",
+      "amount": 49587.9
+    },
+    "ledger_entry": {
+      "id": "LED_2531",
+      "vendor_or_category": "AWS Cloud Services Inv 8812",
+      "amount": 49587.9
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_8846",
+      "description": "NEFT LAKEVIEW IT HW",
+      "amount": 6307.15
+    },
+    "ledger_entry": {
+      "id": "LED_4974",
+      "vendor_or_category": "Lakeview IT Hardware Pvt Ltd LIT-1043",
+      "amount": 6307.15
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_7223",
+      "description": "NEFT DEBIT KAVERI PACKAGING 0587",
+      "amount": 16828.33
+    },
+    "ledger_entry": {
+      "id": "LED_5026",
+      "vendor_or_category": "Kaveri Packaging Pvt Ltd KPP-0587",
+      "amount": 16828.33
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_2524",
+      "description": "ACH DEBIT AWS EMEA REF8812",
+      "amount": 4936.13
+    },
+    "ledger_entry": {
+      "id": "LED_6315",
+      "vendor_or_category": "AWS Cloud Services Inv 8812",
+      "amount": 4936.13
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_1647",
+      "description": "RTGS LAKEVIEW IT LIT1043",
+      "amount": 13788.85
+    },
+    "ledger_entry": {
+      "id": "LED_2192",
+      "vendor_or_category": "Lakeview IT Hardware Pvt Ltd LIT-1043",
+      "amount": 13788.85
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_3469",
+      "description": "DIRECT DEP ZOHO SOFTWARE",
+      "amount": 23421.63
+    },
+    "ledger_entry": {
+      "id": "LED_6651",
+      "vendor_or_category": "Google Workspace Cloud Email",
+      "amount": 23769.94
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_7483",
+      "description": "ACH DEBIT AWS EMEA REF8812",
+      "amount": 15580.57
+    },
+    "ledger_entry": {
+      "id": "LED_6443",
+      "vendor_or_category": "AWS Cloud Services Inv 8812",
+      "amount": 15580.57
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_9233",
+      "description": "MSFT *AZURE BILLING 4910",
+      "amount": 20568.12
+    },
+    "ledger_entry": {
+      "id": "LED_6095",
+      "vendor_or_category": "Microsoft Azure Cloud Subscription",
+      "amount": 20568.12
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_5055",
+      "description": "ZOHO CORP CHENNAI LIC",
+      "amount": 49493.9
+    },
+    "ledger_entry": {
+      "id": "LED_5877",
+      "vendor_or_category": "Swiggy Team Lunch Catering",
+      "amount": 49493.9
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_5592",
+      "description": "ACH DEBIT MSFT AZURE",
+      "amount": 39207.73
+    },
+    "ledger_entry": {
+      "id": "LED_7437",
+      "vendor_or_category": "Zoho Books Cloud License",
+      "amount": 39207.73
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_3321",
+      "description": "ACH STRIPE TRANS REF-9392",
+      "amount": 15123.89
+    },
+    "ledger_entry": {
+      "id": "LED_6707",
+      "vendor_or_category": "Zoho Books Cloud License",
+      "amount": 15175.96
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_8248",
+      "description": "ZOHO *ONE SUBSCRIPTION",
+      "amount": 11046.24
+    },
+    "ledger_entry": {
+      "id": "LED_4559",
+      "vendor_or_category": "Google Workspace Cloud Email",
+      "amount": 11506.99
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_2514",
+      "description": "AMAZON WEB SERVICES 8812",
+      "amount": 42433.1
+    },
+    "ledger_entry": {
+      "id": "LED_9775",
+      "vendor_or_category": "AWS Cloud Services Inv 8812",
+      "amount": 42433.1
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_9653",
+      "description": "BHARTI AIRTEL LEASED 402",
+      "amount": 26512.58
+    },
+    "ledger_entry": {
+      "id": "LED_6927",
+      "vendor_or_category": "Airtel Leased Line Internet",
+      "amount": 26512.58
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_2388",
+      "description": "DIRECT DEBIT GOOGLE INDIA",
+      "amount": 9040.11
+    },
+    "ledger_entry": {
+      "id": "LED_3194",
+      "vendor_or_category": "Zoho Books Cloud License",
+      "amount": 9442.41
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_7121",
+      "description": "KAVERI PACK KPP0587 CHN",
+      "amount": 37512.87
+    },
+    "ledger_entry": {
+      "id": "LED_7813",
+      "vendor_or_category": "Kaveri Packaging Pvt Ltd KPP-0587",
+      "amount": 37512.87
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_1797",
+      "description": "NEFT AIRTEL TELCOM",
+      "amount": 35312.67
+    },
+    "ledger_entry": {
+      "id": "LED_5009",
+      "vendor_or_category": "Airtel Leased Line Internet",
+      "amount": 35312.67
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_7227",
+      "description": "IMPS KAVERI PACKAGING",
+      "amount": 29500.82
+    },
+    "ledger_entry": {
+      "id": "LED_2404",
+      "vendor_or_category": "Kaveri Packaging Pvt Ltd KPP-0587",
+      "amount": 29500.82
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_9835",
+      "description": "AMZN CLOUD AWS-8812",
+      "amount": 48225.15
+    },
+    "ledger_entry": {
+      "id": "LED_3178",
+      "vendor_or_category": "AWS Cloud Services Inv 8812",
+      "amount": 48225.15
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_9843",
+      "description": "STRIPE SETTLE 9392",
+      "amount": 22228.66
+    },
+    "ledger_entry": {
+      "id": "LED_4559",
+      "vendor_or_category": "Stripe payment REF-9392",
+      "amount": 22228.66
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_7985",
+      "description": "IMPS KAVERI PACKAGING",
+      "amount": 9135.44
+    },
+    "ledger_entry": {
+      "id": "LED_8570",
+      "vendor_or_category": "Lakeview IT Hardware Pvt Ltd LIT-1043",
+      "amount": 9135.44
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_6828",
+      "description": "RTGS LAKEVIEW IT LIT1043",
+      "amount": 5015.04
+    },
+    "ledger_entry": {
+      "id": "LED_7492",
+      "vendor_or_category": "Google Workspace Cloud Email",
+      "amount": 5015.04
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_1911",
+      "description": "AMZN CLOUD AWS-8812",
+      "amount": 22551.39
+    },
+    "ledger_entry": {
+      "id": "LED_8429",
+      "vendor_or_category": "AWS Cloud Services Inv 8812",
+      "amount": 22551.39
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_1187",
+      "description": "ACH DEBIT MSFT AZURE",
+      "amount": 36282.69
+    },
+    "ledger_entry": {
+      "id": "LED_5285",
+      "vendor_or_category": "Microsoft Azure Cloud Subscription",
+      "amount": 36282.69
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_7941",
+      "description": "NEFT LAKEVIEW IT HW",
+      "amount": 4114.96
+    },
+    "ledger_entry": {
+      "id": "LED_6644",
+      "vendor_or_category": "Lakeview IT Hardware Pvt Ltd LIT-1043",
+      "amount": 4114.96
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_4948",
+      "description": "ACH DEBIT AWS EMEA REF8812",
+      "amount": 26457.08
+    },
+    "ledger_entry": {
+      "id": "LED_4144",
+      "vendor_or_category": "AWS Cloud Services Inv 8812",
+      "amount": 26457.08
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_2163",
+      "description": "STRIPE SETTLE 9392",
+      "amount": 19601.34
+    },
+    "ledger_entry": {
+      "id": "LED_9655",
+      "vendor_or_category": "Lakeview IT Hardware Pvt Ltd LIT-1043",
+      "amount": 19601.34
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_7418",
+      "description": "ACH DEBIT MSFT AZURE",
+      "amount": 30542.88
+    },
+    "ledger_entry": {
+      "id": "LED_5842",
+      "vendor_or_category": "Lakeview IT Hardware Pvt Ltd LIT-1043",
+      "amount": 30542.88
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_3218",
+      "description": "STRIPE SETTLE 9392",
+      "amount": 20738.91
+    },
+    "ledger_entry": {
+      "id": "LED_7887",
+      "vendor_or_category": "Stripe payment REF-9392",
+      "amount": 20738.91
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_8620",
+      "description": "RTGS LAKEVIEW IT LIT1043",
+      "amount": 47726.93
+    },
+    "ledger_entry": {
+      "id": "LED_5625",
+      "vendor_or_category": "Swiggy Team Lunch Catering",
+      "amount": 47726.93
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_9336",
+      "description": "AMZN CLOUD AWS-8812",
+      "amount": 36277.53
+    },
+    "ledger_entry": {
+      "id": "LED_1042",
+      "vendor_or_category": "Airtel Leased Line Internet",
+      "amount": 36277.53
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_6916",
+      "description": "MICROSOFT CLOUD IRELAND",
+      "amount": 39242.0
+    },
+    "ledger_entry": {
+      "id": "LED_5123",
+      "vendor_or_category": "Microsoft Azure Cloud Subscription",
+      "amount": 39242.0
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_1440",
+      "description": "DIRECT DEBIT GOOGLE INDIA",
+      "amount": 10390.1
+    },
+    "ledger_entry": {
+      "id": "LED_8563",
+      "vendor_or_category": "AWS Cloud Services Inv 8812",
+      "amount": 10488.26
+    },
+    "ground_truth": 0
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_9147",
+      "description": "MICROSOFT CLOUD IRELAND",
+      "amount": 25884.42
+    },
+    "ledger_entry": {
+      "id": "LED_8635",
+      "vendor_or_category": "Microsoft Azure Cloud Subscription",
+      "amount": 25884.42
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_5739",
+      "description": "ACH STRIPE TRANS REF-9392",
+      "amount": 25442.84
+    },
+    "ledger_entry": {
+      "id": "LED_4836",
+      "vendor_or_category": "Stripe payment REF-9392",
+      "amount": 25442.84
+    },
+    "ground_truth": 1
+  },
+  {
+    "bank_txn": {
+      "id": "TXN_9037",
+      "description": "ZOHO *ONE SUBSCRIPTION",
+      "amount": 32263.88
+    },
+    "ledger_entry": {
+      "id": "LED_8550",
+      "vendor_or_category": "Zoho Books Cloud License",
+      "amount": 32263.88
+    },
+    "ground_truth": 1
+  }
+]

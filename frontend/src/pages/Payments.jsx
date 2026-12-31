@@ -4,6 +4,7 @@ import { Button } from '../components/Button/Button';
 import { Badge } from '../components/Badge/Badge';
 import { Modal } from '../components/Modal/Modal';
 import { EmptyState } from '../components/EmptyState/EmptyState';
+import { Pagination } from '../components/Pagination/Pagination';
 import { showToast } from '../components/Toast/Toast';
 import './Payments.css';
 
@@ -27,14 +28,18 @@ const statusConfig = {
 export const Payments = () => {
   const [payments, setPayments] = useState([]);
   const [activeTab, setActiveTab] = useState('all');
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 10;
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedPayment, setSelectedPayment] = useState(null);
   const [followUpNote, setFollowUpNote] = useState('');
+  const [testMailbox, setTestMailbox] = useState('');
   const [isActing, setIsActing] = useState(false);
 
   const fetchPayments = async (tab) => {
     try {
+      setCurrentPage(1);
       setIsLoading(true);
       setError(null);
       const token = localStorage.getItem('token');
@@ -59,6 +64,33 @@ export const Payments = () => {
 
   useEffect(() => { fetchPayments(activeTab); }, [activeTab]);
 
+  useEffect(() => {
+    const fetchEmailStatus = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        const res = await fetch('http://localhost:8000/api/email/status', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.testMailbox) setTestMailbox(data.testMailbox);
+        }
+      } catch (e) {
+        // non-fatal
+      }
+    };
+    fetchEmailStatus();
+  }, []);
+
+  const handleOpenFollowUp = (payment) => {
+    setSelectedPayment(payment);
+    const initialEmail = payment.vendorEmail || testMailbox || `${payment.vendor.toLowerCase().replace(/[^a-z0-9]/g, '')}@example.com`;
+    setVendorEmail(initialEmail);
+    setFollowUpNote(payment.aiFollowUpRecommendation ? `Follow-up reminder: ${payment.aiFollowUpRecommendation}` : '');
+  };
+
+  const [vendorEmail, setVendorEmail] = useState('');
+
   const handleFollowUp = async (action) => {
     if (!selectedPayment) return;
     setIsActing(true);
@@ -67,13 +99,21 @@ export const Payments = () => {
       const res = await fetch(`http://localhost:8000/api/payments/${selectedPayment._id}/follow-up`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action, note: followUpNote })
+        body: JSON.stringify({ action, note: followUpNote, recipientEmail: vendorEmail })
       });
       if (!res.ok) throw new Error('Follow-up action failed');
-      const actionLabels = { reminder_sent: 'Reminder Sent', contacted: 'Contacted', disputed: 'Marked Disputed', escalated: 'Escalated' };
-      showToast('success', actionLabels[action] || 'Action Logged', `Follow-up recorded for ${selectedPayment.vendor}.`);
+      const data = await res.json();
+      
+      if (action === 'reminder_sent') {
+        const deliveredTo = data.emailDelivery?.to || vendorEmail || selectedPayment.vendor;
+        showToast('success', 'Email Reminder Dispatched', `Automated payment reminder delivered to ${deliveredTo}.`);
+      } else {
+        const actionLabels = { contacted: 'Contacted', disputed: 'Marked Disputed', escalated: 'Escalated' };
+        showToast('success', actionLabels[action] || 'Action Logged', `Follow-up recorded for ${selectedPayment.vendor}.`);
+      }
       setSelectedPayment(null);
       setFollowUpNote('');
+      setVendorEmail('');
       fetchPayments(activeTab);
     } catch (err) {
       showToast('error', 'Action Failed', err.message);
@@ -151,8 +191,9 @@ export const Payments = () => {
           description="Approve invoices to automatically schedule payments here. The AI Payment Follow-up Agent will monitor and flag overdue items."
         />
       ) : (
+        <>
         <div className="payments-list">
-          {payments.map(payment => {
+          {payments.slice((currentPage - 1) * pageSize, currentPage * pageSize).map(payment => {
             const cfg = statusConfig[payment.status] || statusConfig.upcoming;
             const Icon = cfg.icon;
             const daysLeft = getDaysUntilDue(payment.dueDate);
@@ -176,14 +217,14 @@ export const Payments = () => {
                   </div>
                 </div>
                 <div className="payment-card-right">
-                  <span className="payment-amount">${payment.amount?.toFixed(2)}</span>
+                  <span className="payment-amount">₹{payment.amount?.toFixed(2)}</span>
                   <Badge variant={payment.status === 'overdue' ? 'danger' : payment.status === 'completed' ? 'success' : payment.status === 'disputed' ? 'warning' : 'default'}>
                     {cfg.label}
                   </Badge>
                   <div className="payment-actions">
                     {payment.status !== 'completed' && (
                       <>
-                        <Button variant="secondary" onClick={() => setSelectedPayment(payment)}>
+                        <Button variant="secondary" onClick={() => handleOpenFollowUp(payment)}>
                           <Send size={14} style={{ marginRight: '0.4rem' }} />
                           Follow Up
                         </Button>
@@ -199,6 +240,8 @@ export const Payments = () => {
             );
           })}
         </div>
+        <Pagination currentPage={currentPage} totalItems={payments.length} pageSize={pageSize} onPageChange={setCurrentPage} itemLabel="payments" className="standalone" />
+      </>
       )}
 
       {/* Follow-up Modal */}
@@ -208,7 +251,7 @@ export const Payments = () => {
             <div style={{ background: 'var(--bg-subtle)', padding: '1rem', borderRadius: 'var(--radius-md)' }}>
               <p style={{ fontWeight: 600, marginBottom: '0.25rem' }}>{selectedPayment.vendor}</p>
               <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
-                Amount: <strong>${selectedPayment.amount?.toFixed(2)}</strong> &nbsp;·&nbsp;
+                Amount: <strong>₹{selectedPayment.amount?.toFixed(2)}</strong> &nbsp;·&nbsp;
                 Due: <strong>{new Date(selectedPayment.dueDate).toLocaleDateString()}</strong>
               </p>
               {selectedPayment.aiFollowUpRecommendation && (
@@ -218,13 +261,39 @@ export const Payments = () => {
               )}
             </div>
             <div>
-              <label style={{ display: 'block', fontWeight: 600, marginBottom: '0.5rem', fontSize: '0.875rem' }}>Note (optional)</label>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+                <label style={{ fontWeight: 600, fontSize: '0.875rem' }}>Vendor Notification Email</label>
+                {testMailbox && (
+                  <button
+                    type="button"
+                    onClick={() => setVendorEmail(testMailbox)}
+                    style={{ background: 'none', border: 'none', color: '#0a3a74', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 600, textDecoration: 'underline' }}
+                  >
+                    Use Testing Mailbox
+                  </button>
+                )}
+              </div>
+              <input
+                type="email"
+                value={vendorEmail}
+                onChange={e => setVendorEmail(e.target.value)}
+                placeholder="accounts@vendor.com"
+                style={{ width: '100%', padding: '0.65rem 0.75rem', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)', fontSize: '0.875rem', fontFamily: 'inherit', boxSizing: 'border-box' }}
+              />
+              {testMailbox && (
+                <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.35rem', marginBottom: 0 }}>
+                  Testing Mailbox Active: <strong>{testMailbox}</strong>
+                </p>
+              )}
+            </div>
+            <div>
+              <label style={{ display: 'block', fontWeight: 600, marginBottom: '0.5rem', fontSize: '0.875rem' }}>Note & Custom Message (optional)</label>
               <textarea
                 value={followUpNote}
                 onChange={e => setFollowUpNote(e.target.value)}
-                placeholder="Add context about this follow-up action..."
+                placeholder="Add context or custom note to include in the email reminder..."
                 rows={3}
-                style={{ width: '100%', padding: '0.75rem', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)', fontSize: '0.875rem', resize: 'vertical', fontFamily: 'inherit' }}
+                style={{ width: '100%', padding: '0.75rem', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)', fontSize: '0.875rem', resize: 'vertical', fontFamily: 'inherit', boxSizing: 'border-box' }}
               />
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>

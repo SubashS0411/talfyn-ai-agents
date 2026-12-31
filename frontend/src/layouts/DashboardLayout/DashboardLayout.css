@@ -12,48 +12,80 @@
 }
 
 .dashboard-topbar {
-  height: 64px;
+  height: 56px;
   background-color: var(--bg-surface);
   border-bottom: 1px solid var(--border-color);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 2rem;
+  padding: 0 1.75rem;
   position: sticky;
   top: 0;
   z-index: 10;
 }
 
-.search-input {
-  padding: 0.5rem 1rem;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--border-color);
-  background-color: var(--bg-primary);
+.topbar-context {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   font-size: 0.875rem;
-  width: 250px;
-  outline: none;
-  transition: border-color var(--transition-fast);
 }
 
-.search-input:focus {
-  border-color: var(--brand-primary);
+.topbar-brand {
+  font-weight: 700;
+  color: var(--brand-primary, #0284c7);
+  letter-spacing: -0.01em;
+}
+
+.topbar-divider {
+  color: #cbd5e1;
+}
+
+.topbar-section {
+  color: #64748b;
+  font-weight: 500;
+}
+
+.topbar-user {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.topbar-user-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.25;
+}
+
+.topbar-user-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.topbar-user-role {
+  font-size: 0.725rem;
+  color: #64748b;
 }
 
 .user-avatar {
-  width: 36px;
-  height: 36px;
-  background-color: var(--brand-primary);
+  width: 34px;
+  height: 34px;
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
   color: white;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 600;
-  font-size: 0.875rem;
+  font-size: 0.8rem;
+  box-shadow: 0 1px 3px rgba(2, 132, 199, 0.25);
 }
 
 .dashboard-content {
-  padding: 2rem;
+  padding: 1.25rem 1.75rem;
   flex: 1;
   overflow-y: auto;
 }

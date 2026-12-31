@@ -9,7 +9,19 @@ const invoiceSchema = new mongoose.Schema({
   uploadedBy: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
-    required: true
+    required: false
+  },
+  source: {
+    type: String,
+    enum: ['upload', 'email', 'n8n', 'api'],
+    default: 'upload'
+  },
+  emailMetadata: {
+    from: String,
+    to: String,
+    subject: String,
+    messageId: String,
+    receivedAt: Date
   },
   fileName: {
     type: String,
@@ -29,12 +41,22 @@ const invoiceSchema = new mongoose.Schema({
     enum: ['low', 'medium', 'high', 'critical'],
     default: 'low'
   },
+  riskAlertStatus: {
+    type: String,
+    enum: ['active', 'dismissed', 'escalated'],
+    default: 'active'
+  },
   extractedData: {
     vendor: String,
+    invoiceNumber: String,
     amount: Number,
+    subtotal: Number,
+    taxAmount: Number,
+    grandTotal: Number,
     date: Date,
     poNumber: String,
-    confidence: Number
+    confidence: Number,
+    rawText: String
   },
   findings: [{
     title: String,
@@ -44,7 +66,9 @@ const invoiceSchema = new mongoose.Schema({
   aiRecommendation: {
     action: String,
     reason: String
-  }
+  },
+  explanation: String,
+  detailedAnalysis: String
 }, { timestamps: true });
 
 module.exports = mongoose.model('Invoice', invoiceSchema);

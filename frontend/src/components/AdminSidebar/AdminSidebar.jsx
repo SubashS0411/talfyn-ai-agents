@@ -1,10 +1,11 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { 
   LayoutDashboard, Building2, Users, Bot, 
   Activity, BookOpen, Cable, CreditCard, 
   HeartPulse, Shield, HeadphonesIcon, Settings, LogOut 
 } from 'lucide-react';
+import { showToast } from '../Toast/Toast';
 import './AdminSidebar.css';
 
 const navItems = [
@@ -23,6 +24,19 @@ const navItems = [
 ];
 
 export const AdminSidebar = () => {
+  const navigate = useNavigate();
+
+  const handleLogout = (e) => {
+    e.preventDefault();
+    localStorage.removeItem('token');
+    localStorage.removeItem('talfyn_token');
+    localStorage.removeItem('talfyn_role');
+    localStorage.removeItem('talfyn_company_id');
+    localStorage.removeItem('talfyn_email');
+    showToast('info', 'Logged Out', 'You have been safely signed out.');
+    navigate('/login');
+  };
+
   return (
     <aside className="admin-sidebar">
       <div className="admin-sidebar-header">
@@ -46,10 +60,14 @@ export const AdminSidebar = () => {
       </nav>
 
       <div className="admin-sidebar-footer">
-        <NavLink to="/login" className="admin-nav-item logout">
+        <button 
+          onClick={handleLogout} 
+          className="admin-nav-item logout" 
+          style={{ width: '100%', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', font: 'inherit' }}
+        >
           <span className="admin-nav-icon"><LogOut size={20} /></span>
           <span className="admin-nav-label">Logout</span>
-        </NavLink>
+        </button>
       </div>
     </aside>
   );

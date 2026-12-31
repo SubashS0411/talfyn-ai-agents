@@ -4,19 +4,26 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node test_all.js",
+    "test:agents": "node test_all_agents.js",
+    "test:api": "node test_api_endpoints.js"
   },
   "keywords": [],
   "type": "commonjs",
   "dependencies": {
     "axios": "^1.20.0",
     "bcryptjs": "^3.0.3",
+    "bullmq": "^6.3.14",
     "cors": "^2.8.6",
     "dotenv": "^18.0.5",
     "express": "^5.2.1",
     "form-data": "^4.0.6",
+    "ioredis": "^6.0.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.11.0",
-    "multer": "^2.4.0"
+    "multer": "^2.4.0",
+    "neo4j-driver": "^6.2.0",
+    "node-fetch": "^3.3.2",
+    "nodemailer": "^10.2.0"
   }
 }

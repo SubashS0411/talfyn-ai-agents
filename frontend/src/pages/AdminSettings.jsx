@@ -1,23 +1,25 @@
 import React, { useState, useEffect } from 'react';
 import { Settings } from 'lucide-react';
 import { EmptyState } from '../components/EmptyState/EmptyState';
+import { showToast } from '../components/Toast/Toast';
 
 export const AdminSettings = () => {
-  const [data, setData] = useState([]);
+  const [data, setData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   const fetchData = async () => {
     try {
       setIsLoading(true);
       setError(null);
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('token') || localStorage.getItem('talfyn_token');
       const res = await fetch('http://localhost:8000/api/admin/settings', {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (!res.ok) {
         if (res.status === 404) {
-          setData([]);
+          setData(null);
           return;
         }
         throw new Error('Failed to fetch data');
@@ -35,6 +37,32 @@ export const AdminSettings = () => {
   useEffect(() => {
     fetchData();
   }, []);
+
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      const token = localStorage.getItem('token') || localStorage.getItem('talfyn_token');
+      const res = await fetch('http://localhost:8000/api/admin/settings', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error('Failed to save settings');
+      await res.json();
+      showToast('success', 'Settings Saved', 'Platform settings successfully updated.');
+    } catch (err) {
+      showToast('error', 'Save Failed', err.message);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleToggleMaintenance = () => {
+    setData(prev => ({ ...prev, maintenanceMode: !prev.maintenanceMode }));
+  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
@@ -63,27 +91,49 @@ export const AdminSettings = () => {
               <span className={`badge ${data.maintenanceMode ? 'badge-danger' : 'badge-success'}`}>
                 {data.maintenanceMode ? 'Enabled' : 'Disabled'}
               </span>
-              <button className="btn btn-ghost btn-sm">Toggle</button>
+              <button className="btn btn-ghost btn-sm" onClick={handleToggleMaintenance}>Toggle</button>
             </div>
           </div>
           <hr style={{ border: 'none', borderTop: '1px solid #eee' }} />
           <div>
             <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '0.5rem' }}>Global Alert Message</h3>
-            <input type="text" className="input" defaultValue={data.globalAlert || ''} placeholder="e.g. Scheduled maintenance at 2 AM" style={{ width: '100%', maxWidth: '400px', padding: '0.75rem', border: '1px solid #ddd', borderRadius: '4px' }} />
+            <input 
+              type="text" 
+              className="input" 
+              value={data.globalAlert || ''} 
+              onChange={(e) => setData(prev => ({ ...prev, globalAlert: e.target.value }))}
+              placeholder="e.g. Scheduled maintenance at 2 AM" 
+              style={{ width: '100%', maxWidth: '400px', padding: '0.75rem', border: '1px solid #ddd', borderRadius: '4px' }} 
+            />
           </div>
           <hr style={{ border: 'none', borderTop: '1px solid #eee' }} />
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.5rem' }}>
             <div>
               <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '0.5rem' }}>Max Upload Size (MB)</h3>
-              <input type="number" className="input" defaultValue={data.maxUploadSizeMB} style={{ width: '100%', padding: '0.75rem', border: '1px solid #ddd', borderRadius: '4px' }} />
+              <input 
+                type="number" 
+                className="input" 
+                value={data.maxUploadSizeMB} 
+                onChange={(e) => setData(prev => ({ ...prev, maxUploadSizeMB: parseInt(e.target.value) || 0 }))}
+                style={{ width: '100%', padding: '0.75rem', border: '1px solid #ddd', borderRadius: '4px' }} 
+              />
             </div>
             <div>
               <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '0.5rem' }}>AI Confidence Threshold</h3>
-              <input type="number" className="input" step="0.01" defaultValue={data.aiConfidenceThreshold} style={{ width: '100%', padding: '0.75rem', border: '1px solid #ddd', borderRadius: '4px' }} />
+              <input 
+                type="number" 
+                className="input" 
+                step="0.01" 
+                value={data.aiConfidenceThreshold} 
+                onChange={(e) => setData(prev => ({ ...prev, aiConfidenceThreshold: parseFloat(e.target.value) || 0 }))}
+                style={{ width: '100%', padding: '0.75rem', border: '1px solid #ddd', borderRadius: '4px' }} 
+              />
             </div>
           </div>
           <div style={{ marginTop: '1rem' }}>
-            <button className="btn btn-primary">Save Changes</button>
+            <button className="btn btn-primary" onClick={handleSave} disabled={isSaving}>
+              {isSaving ? 'Saving...' : 'Save Changes'}
+            </button>
           </div>
         </div>
       )}

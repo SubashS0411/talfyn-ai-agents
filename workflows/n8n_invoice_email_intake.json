@@ -1,0 +1,113 @@
+{
+  "name": "Talfyn AI - Inbound Invoice Email Intake",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "invoice-email-webhook",
+        "options": {}
+      },
+      "id": "1",
+      "name": "Inbound Email Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "talfyn-email-intake"
+    },
+    {
+      "parameters": {
+        "postprocessAction": "nothing",
+        "format": "resolved",
+        "options": {
+          "downloadAttachments": true
+        }
+      },
+      "id": "2",
+      "name": "IMAP Email Listener",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2,
+      "position": [240, 480],
+      "credentials": {
+        "imap": {
+          "id": "1",
+          "name": "Mailpit / Corporate IMAP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare attachment and metadata for Talfyn AI Ingestion Gateway\nconst item = $input.first();\nconst json = item.json;\nconst binary = item.binary;\n\nlet attachmentData = null;\nlet fileName = 'emailed_invoice.pdf';\n\nif (binary && Object.keys(binary).length > 0) {\n  const firstKey = Object.keys(binary)[0];\n  attachmentData = binary[firstKey].data;\n  fileName = binary[firstKey].fileName || 'emailed_invoice.pdf';\n} else if (json.attachment) {\n  attachmentData = json.attachment.data || json.attachment.content;\n  fileName = json.attachment.filename || 'emailed_invoice.pdf';\n}\n\nreturn [{\n  json: {\n    from: json.from || json.sender || 'vendor@example.com',\n    to: json.to || json.recipient || 'invoices@acmecorp.com',\n    subject: json.subject || 'Vendor Invoice',\n    source: 'n8n',\n    messageId: json.messageId || 'n8n-' + Date.now(),\n    attachment: {\n      filename: fileName,\n      data: attachmentData,\n      contentType: 'application/pdf'\n    }\n  }\n}];"
+      },
+      "id": "3",
+      "name": "Extract Invoice Attachment",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [500, 380]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/api/inbox/email-ingest",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Source",
+              "value": "n8n"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "4",
+      "name": "Send to Ingest Endpoint",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [760, 380]
+    }
+  ],
+  "connections": {
+    "Inbound Email Webhook": {
+      "main": [
+        [
+          {
+            "node": "Extract Invoice Attachment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IMAP Email Listener": {
+      "main": [
+        [
+          {
+            "node": "Extract Invoice Attachment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Invoice Attachment": {
+      "main": [
+        [
+          {
+            "node": "Send to Ingest Endpoint",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {}
+}

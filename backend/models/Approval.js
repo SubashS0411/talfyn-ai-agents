@@ -2,9 +2,8 @@ const mongoose = require('mongoose');
 
 const approvalSchema = new mongoose.Schema({
   companyId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Company',
-    required: true
+    type: String,
+    required: false
   },
   requestedBy: {
     type: mongoose.Schema.Types.ObjectId,
@@ -18,12 +17,12 @@ const approvalSchema = new mongoose.Schema({
   // What this approval is for
   entityType: {
     type: String,
-    enum: ['Invoice', 'Expense', 'Payment', 'Other'],
+    enum: ['Invoice', 'Expense', 'Payment', 'BankTransaction', 'FraudAlert', 'Report', 'Other'],
     required: true
   },
   entityId: {
-    type: mongoose.Schema.Types.ObjectId,
-    required: true
+    type: String,
+    required: false
   },
   // Display info
   title: { type: String, required: true },  // e.g. "Invoice from TechCorp - $4,250"

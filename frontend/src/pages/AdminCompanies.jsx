@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Plus, Building2, User, CheckCircle } from 'lucide-react';
 import { Button } from '../components/Button/Button';
 import { Table } from '../components/Table/Table';
@@ -6,8 +7,10 @@ import { Modal } from '../components/Modal/Modal';
 import { Input } from '../components/Input/Input';
 import { Badge } from '../components/Badge/Badge';
 import { EmptyState } from '../components/EmptyState/EmptyState';
+import { showToast } from '../components/Toast/Toast';
 
 export const AdminCompanies = () => {
+  const navigate = useNavigate();
   const [companies, setCompanies] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -23,7 +26,7 @@ export const AdminCompanies = () => {
     companyName: '', 
     maxEmployees: 10, 
     adminName: '', 
-    adminPhone: '',
+    adminPhone: '', 
     adminEmail: '', 
     adminPassword: '' 
   });
@@ -32,7 +35,7 @@ export const AdminCompanies = () => {
     try {
       setIsLoading(true);
       setError(null);
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('token') || localStorage.getItem('talfyn_token');
       
       const res = await fetch('http://localhost:8000/api/admin/companies', {
         headers: { 'Authorization': `Bearer ${token}` }
@@ -63,7 +66,7 @@ export const AdminCompanies = () => {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('token') || localStorage.getItem('talfyn_token');
       const res = await fetch('http://localhost:8000/api/admin/companies', {
         method: 'POST',
         headers: {
@@ -80,11 +83,12 @@ export const AdminCompanies = () => {
       
       const data = await res.json();
       setCreatedCompanyId(data.company.companyIdString || 'CMP-NEW');
+      showToast('success', 'Company Created', `${formData.companyName} registered successfully.`);
       setStep(3); // Success step
       
       fetchCompanies(); // Refresh the list
     } catch (err) {
-      alert(err.message);
+      showToast('error', 'Company Creation Failed', err.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -105,7 +109,7 @@ export const AdminCompanies = () => {
     { header: 'Max Employees', accessor: 'max_employees' },
     { header: 'Status', render: (row) => <Badge variant={row.status === 'active' ? 'success' : 'danger'}>{row.status ? row.status.toUpperCase() : 'ACTIVE'}</Badge> },
     { header: 'Date Added', render: (row) => new Date(row.createdAt).toLocaleDateString() },
-    { header: 'Action', render: (row) => <Button variant="secondary" onClick={() => window.location.href=`/admin/companies/${row._id}`}>View</Button> },
+    { header: 'Action', render: (row) => <Button variant="secondary" onClick={() => navigate(`/admin/companies/${row._id}`)}>View</Button> },
   ];
 
   return (

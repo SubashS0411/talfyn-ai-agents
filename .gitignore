@@ -53,3 +53,5 @@ coverage/
 
 # Machine Learning
 *.pkl
+playwright-report/
+test-results/

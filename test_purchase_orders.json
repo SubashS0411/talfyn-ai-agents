@@ -1,0 +1,89 @@
+[
+  {
+    "poNumber": "PO-2026-0412",
+    "vendor": "Kaveri Packaging Pvt Ltd",
+    "buyer": "Sri Lakshmi Traders",
+    "orderDate": "2026-10-10",
+    "paymentTerms": "Net 30 days",
+    "currency": "INR",
+    "lineItems": [
+      {
+        "itemNumber": 1,
+        "description": "Corrugated Box 5-ply, 350 x 250 x 200 mm",
+        "quantity": 2000,
+        "unit": "Pcs",
+        "unitPrice": 28.00,
+        "totalAmount": 56000.00
+      },
+      {
+        "itemNumber": 2,
+        "description": "Bubble Wrap Roll, 1 m x 50 m",
+        "quantity": 40,
+        "unit": "Roll",
+        "unitPrice": 450.00,
+        "totalAmount": 18000.00
+      },
+      {
+        "itemNumber": 3,
+        "description": "BOPP Packing Tape 48 mm x 100 m",
+        "quantity": 200,
+        "unit": "Pcs",
+        "unitPrice": 105.00,
+        "totalAmount": 21000.00
+      },
+      {
+        "itemNumber": 4,
+        "description": "Freight & Transportation Charges",
+        "quantity": 1,
+        "unit": "Lot",
+        "unitPrice": 5000.00,
+        "totalAmount": 5000.00
+      }
+    ],
+    "subtotal": 100000.00,
+    "taxAmount": 18000.00,
+    "grandTotal": 118000.00,
+    "status": "APPROVED",
+    "notes": "Freight charges capped at 5% of order value (max ₹5,000 allowed)."
+  },
+  {
+    "poNumber": "PO-2026-0431",
+    "vendor": "Lakeview IT Hardware Pvt Ltd",
+    "buyer": "Sri Lakshmi Traders",
+    "orderDate": "2026-10-12",
+    "paymentTerms": "Net 14 days",
+    "currency": "INR",
+    "lineItems": [
+      {
+        "itemNumber": 1,
+        "description": "Wireless Keyboard & Mouse Combo, Model WK-210",
+        "quantity": 10,
+        "unit": "Nos",
+        "unitPrice": 1450.00,
+        "totalAmount": 14500.00
+      },
+      {
+        "itemNumber": 2,
+        "description": "LED Monitor 24\" Full HD, Model LV-24F",
+        "quantity": 5,
+        "unit": "Nos",
+        "unitPrice": 9800.00,
+        "totalAmount": 49000.00
+      },
+      {
+        "itemNumber": 3,
+        "description": "USB 3.0 4-Port Hub, Model UH-340",
+        "quantity": 10,
+        "unit": "Nos",
+        "unitPrice": 650.00,
+        "totalAmount": 6500.00
+      }
+    ],
+    "subtotal": 70000.00,
+    "taxAmount": 12600.00,
+    "grandTotal": 82600.00,
+    "status": "APPROVED",
+    "notes": "Standard IT replenishment order under pre-negotiated corporate rates."
+  }
+]
+

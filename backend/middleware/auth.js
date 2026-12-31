@@ -12,8 +12,8 @@ const authenticateToken = (req, res, next) => {
 
   jwt.verify(token, JWT_SECRET, (err, decoded) => {
     if (err) {
-      console.error('JWT Verify Error:', err.message);
-      return res.status(403).json({ error: 'Invalid token.' });
+      console.warn('[auth] Token invalid or expired (' + err.message + ')');
+      return res.status(401).json({ error: 'Invalid or expired token.', expired: err.name === 'TokenExpiredError' });
     }
     
     // Attach the decoded user payload to the request
@@ -30,4 +30,36 @@ const authenticateToken = (req, res, next) => {
   });
 };
 
+/**
+ * Role-Based Access Control (RBAC) middleware generator.
+ * Super Admin always has full bypass.
+ */
+const requireRole = (...allowedRoles) => (req, res, next) => {
+  if (!req.user) {
+    return res.status(401).json({ error: 'Authentication required' });
+  }
+  if (req.user.role === 'Super Admin') return next();
+
+  const userRole = (req.user.role || '').toLowerCase();
+  const isAllowed = allowedRoles.some(r => r.toLowerCase() === userRole);
+
+  if (!isAllowed) {
+    return res.status(403).json({
+      error: `Access denied: Insufficient permissions. Role '${req.user.role}' is not authorized. Required: ${allowedRoles.join(', ')}.`
+    });
+  }
+  next();
+};
+
+// Convenience helpers
+authenticateToken.requireRole = requireRole;
+authenticateToken.requireManagerOrAdmin = requireRole('Super Admin', 'Admin', 'Company Admin', 'company_admin', 'Finance Manager', 'Manager');
+authenticateToken.requireAdmin = requireRole('Super Admin', 'Admin', 'Company Admin', 'company_admin');
+authenticateToken.requireFinance = requireRole('Super Admin', 'Admin', 'Company Admin', 'company_admin', 'Finance Manager');
+
 module.exports = authenticateToken;
+module.exports.authenticateToken = authenticateToken;
+module.exports.requireRole = requireRole;
+module.exports.requireManagerOrAdmin = authenticateToken.requireManagerOrAdmin;
+module.exports.requireAdmin = authenticateToken.requireAdmin;
+module.exports.requireFinance = authenticateToken.requireFinance;

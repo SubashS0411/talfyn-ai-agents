@@ -1,6 +1,7 @@
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { Login } from './pages/Login';
+import { Landing } from './pages/Landing';
 import { DashboardLayout } from './layouts/DashboardLayout/DashboardLayout';
 import { Dashboard } from './pages/Dashboard';
 import { Invoices } from './pages/Invoices';
@@ -8,6 +9,7 @@ import { InvoiceReview } from './pages/InvoiceReview';
 import { Inbox } from './pages/Inbox';
 import { Expenses } from './pages/Expenses';
 import { ExpenseReview } from './pages/ExpenseReview';
+import { BenefitsUtilized } from './pages/BenefitsUtilized';
 import { FraudRisk } from './pages/FraudRisk';
 import { Settings } from './pages/Settings';
 import { Team } from './pages/Team';
@@ -30,6 +32,7 @@ import { BankReconciliation } from './pages/BankReconciliation';
 import { Payments } from './pages/Payments';
 import { Reports } from './pages/Reports';
 import { Approvals } from './pages/Approvals';
+import { Escalations } from './pages/Escalations';
 import { Documents } from './pages/Documents';
 import { Knowledge } from './pages/Knowledge';
 import { Integrations } from './pages/Integrations';
@@ -41,7 +44,7 @@ function App() {
     <>
       <ToastContainer />
       <Routes>
-      <Route path="/" element={<Navigate to="/login" replace />} />
+      <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/admin/login" element={<Login />} />
       
@@ -53,11 +56,13 @@ function App() {
         <Route path="/invoices/:id" element={<InvoiceReview />} />
         <Route path="/expenses" element={<Expenses />} />
         <Route path="/expenses/:id" element={<ExpenseReview />} />
+        <Route path="/benefits-utilized" element={<BenefitsUtilized />} />
         <Route path="/fraud-risk" element={<FraudRisk />} />
         <Route path="/bank-reconciliation" element={<BankReconciliation />} />
         <Route path="/payments" element={<Payments />} />
         <Route path="/reports" element={<Reports />} />
         <Route path="/approvals" element={<Approvals />} />
+        <Route path="/escalations" element={<Escalations />} />
         <Route path="/documents" element={<Documents />} />
         <Route path="/knowledge" element={<Knowledge />} />
         <Route path="/integrations" element={<Integrations />} />

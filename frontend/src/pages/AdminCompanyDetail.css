@@ -60,13 +60,13 @@
   gap: 1rem;
 }
 
-.stats-grid {
+.admin-company-detail .stats-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 1.5rem;
 }
 
-.stat-card {
+.admin-company-detail .stat-card {
   background: white;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
@@ -77,7 +77,7 @@
   box-shadow: var(--shadow-sm);
 }
 
-.stat-icon {
+.admin-company-detail .stat-icon {
   width: 48px;
   height: 48px;
   background: rgba(10, 58, 116, 0.1);
@@ -89,23 +89,23 @@
   flex-shrink: 0;
 }
 
-.stat-info {
+.admin-company-detail .stat-info {
   display: flex;
   flex-direction: column;
 }
 
-.stat-value {
+.admin-company-detail .stat-value {
   font-size: 1.5rem;
   font-weight: 700;
   color: var(--text-primary);
 }
 
-.stat-label {
+.admin-company-detail .stat-label {
   font-size: 0.875rem;
   color: var(--text-secondary);
 }
 
-.content-section {
+.admin-company-detail .content-section {
   background: white;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
