@@ -28,7 +28,7 @@ async function testIntegrations() {
   console.log('\n--- 2. Connecting QuickBooks Online in Sandbox Mode ---');
   const connRes = await client.post('/api/integrations/quickbooks/connect', {
     environment: 'sandbox',
-    apiKey: 'qb_sand_ak_9918239014',
+    apiKey: 'quickbooks-sandbox-placeholder',
     realmId: 'QB-REALM-882194',
     syncFrequency: 'Every 6 Hours'
   });
@@ -43,7 +43,7 @@ async function testIntegrations() {
   console.log('\n--- 4. Connecting Stripe Payments ---');
   const stripeRes = await client.post('/api/integrations/stripe/connect', {
     environment: 'sandbox',
-    apiKey: 'pk_test_51MzDemoKey9921',
+    apiKey: 'stripe-sandbox-placeholder',
     realmId: 'STRIPE-ACCT-001',
     syncFrequency: 'Real-time Webhook Stream'
   });

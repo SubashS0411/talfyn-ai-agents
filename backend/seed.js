@@ -24,7 +24,7 @@ const Report = require('./models/Report');
 
 async function seedDatabase(targetUri, label) {
   try {
-    console.log(`\nConnecting to ${label} (${targetUri.slice(0, 30)}...)...`);
+    console.log(`\nConnecting to ${label}...`);
     await mongoose.connect(targetUri, { serverSelectionTimeoutMS: 5000 });
     console.log(`Connected to ${label}. Clearing old collections...`);
 
@@ -852,28 +852,41 @@ async function seedDatabase(targetUri, label) {
 
     console.log(`✅ [${label}] Successfully seeded!`);
   } catch (err) {
-    console.warn(`[${label}] Note during seed:`, err.message);
+    console.error(`[${label}] Seeding failed:`, err.message);
+    throw err;
   } finally {
     await mongoose.disconnect().catch(() => {});
   }
 }
 
 async function main() {
-  const localMongo = 'mongodb://127.0.0.1:27017/talfynai';
+  const localMongo = process.env.SEED_MONGO_URI;
   const atlasMongo = process.env.ATLAS_MONGO_URI;
+  const includeAtlas = process.argv.includes('--include-atlas');
 
-  // Seed local MongoDB first
+  if (!localMongo) {
+    throw new Error('SEED_MONGO_URI is required. Set it to the intended database before running this destructive seed script.');
+  }
+  if (includeAtlas && !atlasMongo) {
+    throw new Error('--include-atlas requires ATLAS_MONGO_URI to be configured.');
+  }
+
+  // Seed only the configured local target by default. Atlas is opt-in because
+  // seedDatabase clears collections before inserting demo records.
   await seedDatabase(localMongo, 'Local MongoDB');
 
-  // Seed Atlas Cloud if configured
-  if (atlasMongo) {
+  if (includeAtlas && atlasMongo) {
     await seedDatabase(atlasMongo, 'Atlas Cloud');
+  } else if (atlasMongo) {
+    console.log('\nAtlas seeding skipped. Pass --include-atlas to explicitly seed the configured Atlas database.');
   }
 
   console.log('\n======================================================');
-  console.log(' SEEDING COMPLETE FOR ALL ACTIVE DATABASE TARGETS!');
+  console.log(' SEEDING COMPLETE FOR SELECTED DATABASE TARGETS!');
   console.log('======================================================\n');
-  process.exit(0);
 }
 
-main();
+main().catch((err) => {
+  console.error('Seed failed:', err.message);
+  process.exitCode = 1;
+});

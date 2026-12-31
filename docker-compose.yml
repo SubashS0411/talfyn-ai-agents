@@ -16,6 +16,7 @@ services:
       - PORT=8000
       - MONGO_URI=mongodb://mongo:27017/talfynai
       - MONGODB_URL=mongodb://mongo:27017/talfynai
+      - SEED_MONGO_URI=mongodb://mongo:27017/talfynai
       - LOCAL_MONGO_URI=mongodb://mongo:27017/talfynai
       - ATLAS_MONGO_URI=${ATLAS_MONGO_URI}
       - REDIS_URL=redis://redis:6379
