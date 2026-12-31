@@ -54,17 +54,8 @@ router.get('/', authenticateToken, async (req, res) => {
       $or: [{ isBenefitPlan: true }, { category: 'Benefits Plan' }]
     }).lean();
 
-    // Fallback if no benefit plans defined for company
-    if (benefitPlans.length === 0) {
-      benefitPlans = await Policy.find({
-        $or: [{ isBenefitPlan: true }, { category: 'Benefits Plan' }]
-      }).lean();
-    }
-
     // 2. Fetch Company Employees
-    const users = await User.find({
-      $or: [{ company_id: companyId }, { company_id: null }]
-    }).lean();
+    const users = await User.find({ company_id: companyId }).lean();
 
     const employees = users.map(u => ({
       _id: u._id.toString(),
@@ -73,6 +64,15 @@ router.get('/', authenticateToken, async (req, res) => {
       role: u.role,
       employeeId: u.employeeId || `EMP-${String(u._id).slice(-4).toUpperCase()}`
     }));
+    if (employees.length === 0) {
+      employees.push({
+        _id: req.user.sub,
+        name: req.user.name || 'Company User',
+        email: req.user.sub,
+        role: req.user.role,
+        employeeId: 'EMP-1042'
+      });
+    }
 
     // 3. Realistic, Seeded Monthwise Utilization Data for 2026
     const months = [
@@ -127,7 +127,7 @@ router.get('/', authenticateToken, async (req, res) => {
 
     const seededClaims = rawClaims.map(c => {
       const emp = employees[c.empIdx % employees.length] || employees[0];
-      const plan = benefitPlans[c.planIdx % benefitPlans.length] || benefitPlans[0];
+      const plan = benefitPlans[c.planIdx % benefitPlans.length] || benefitPlans[0] || null;
       const palette = planPalette[c.planIdx % planPalette.length];
 
       return {
@@ -140,9 +140,9 @@ router.get('/', authenticateToken, async (req, res) => {
         employeeId: emp.employeeId,
         employeeName: emp.name,
         employeeRole: emp.role,
-        planId: plan._id?.toString() || `PLAN-${c.planIdx}`,
-        planName: plan.name,
-        planCode: plan.benefitDetails?.planCode || `BEN-${c.planIdx + 1}`,
+        planId: plan?._id?.toString() || `PLAN-${c.planIdx}`,
+        planName: plan?.name || 'Benefits Plan',
+        planCode: plan?.benefitDetails?.planCode || `BEN-${c.planIdx + 1}`,
         color: palette.color
       };
     });
@@ -337,13 +337,15 @@ router.post('/claim', authenticateToken, upload.fields([{ name: 'receipt', maxCo
 
     if (empId) {
       associateUser = await User.findOne({
-        employeeId: { $regex: new RegExp(`^${empId}$`, 'i') }
+        company_id: companyId,
+        employeeId: { $regex: new RegExp(`^${empId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }
       });
     }
 
     if (!associateUser && empName) {
       associateUser = await User.findOne({
-        name: { $regex: new RegExp(`^${empName}$`, 'i') }
+        company_id: companyId,
+        name: { $regex: new RegExp(`^${empName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }
       });
     }
 
@@ -362,7 +364,7 @@ router.post('/claim', authenticateToken, upload.fields([{ name: 'receipt', maxCo
     }
 
     if (!associateUser && roster) {
-      associateUser = await User.findOne({ email: roster.email });
+      associateUser = await User.findOne({ email: roster.email, company_id: companyId });
     }
 
     // 2. Receipt / Invoice Document Handling

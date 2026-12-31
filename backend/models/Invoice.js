@@ -41,6 +41,11 @@ const invoiceSchema = new mongoose.Schema({
     enum: ['low', 'medium', 'high', 'critical'],
     default: 'low'
   },
+  riskAlertStatus: {
+    type: String,
+    enum: ['active', 'dismissed', 'escalated'],
+    default: 'active'
+  },
   extractedData: {
     vendor: String,
     invoiceNumber: String,

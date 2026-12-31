@@ -69,6 +69,11 @@ const expenseSchema = new mongoose.Schema({
     enum: ['low', 'medium', 'high', 'critical'],
     default: 'low'
   },
+  riskAlertStatus: {
+    type: String,
+    enum: ['active', 'dismissed', 'escalated'],
+    default: 'active'
+  },
   policyCheck: {
     violations: [String],
     confidence: Number,

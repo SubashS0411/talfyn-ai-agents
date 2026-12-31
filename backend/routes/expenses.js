@@ -90,16 +90,19 @@ router.post('/', authenticateToken, upload.fields([{ name: 'receipt', maxCount: 
     let empId = (req.body.employeeId || '').trim();
     let empName = (req.body.employeeName || '').trim();
     let associateUser = null;
+    const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
     if (empId) {
       associateUser = await User.findOne({
-        employeeId: { $regex: new RegExp(`^${empId}$`, 'i') }
+        company_id: companyId,
+        employeeId: { $regex: new RegExp(`^${escapeRegex(empId)}$`, 'i') }
       });
     }
 
     if (!associateUser && empName) {
       associateUser = await User.findOne({
-        name: { $regex: new RegExp(`^${empName}$`, 'i') }
+        company_id: companyId,
+        name: { $regex: new RegExp(`^${escapeRegex(empName)}$`, 'i') }
       });
     }
 
@@ -118,7 +121,7 @@ router.post('/', authenticateToken, upload.fields([{ name: 'receipt', maxCount: 
     }
 
     if (!associateUser && roster) {
-      associateUser = await User.findOne({ email: roster.email });
+      associateUser = await User.findOne({ email: roster.email, company_id: companyId });
     }
 
     // 2. Receipt / Invoice Document Handling

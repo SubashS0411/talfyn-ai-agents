@@ -180,12 +180,11 @@ async function runApiTests() {
     console.log('ALL BACKEND API CONTRACT TESTS PASSED (6/6)!         ');
     console.log('=====================================================');
   } finally {
-    server.close();
-    process.exit(0);
+    await new Promise(resolve => server.close(resolve));
   }
 }
 
 runApiTests().catch(err => {
   console.error('API Test suite failed:', err);
-  process.exit(1);
+  process.exitCode = 1;
 });

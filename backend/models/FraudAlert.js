@@ -65,7 +65,7 @@ const fraudAlertSchema = new mongoose.Schema({
   // Resolution state
   status: {
     type: String,
-    enum: ['open', 'investigating', 'resolved', 'dismissed'],
+    enum: ['open', 'investigating', 'resolved', 'dismissed', 'escalated'],
     default: 'open'
   },
 

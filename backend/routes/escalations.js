@@ -7,6 +7,12 @@ const Approval = require('../models/Approval');
 const User = require('../models/User');
 const { syncExpense } = require('../services/neo4jSync');
 
+function entityScope(req, id) {
+  const scope = { _id: id };
+  if (req.user.role !== 'Super Admin') scope.companyId = req.user.company_id;
+  return scope;
+}
+
 // GET /api/escalations - Fetch all items flagged for verification/escalation
 router.get('/', authenticateToken, async (req, res) => {
   try {
@@ -14,9 +20,10 @@ router.get('/', authenticateToken, async (req, res) => {
     const { type, risk_level, search } = req.query;
 
     // Fetch company users for employee resolution
-    const users = await User.find({
-      $or: [{ company_id: companyId }, { company_id: null }]
-    }).select('name email employeeId role').lean();
+    const userQuery = req.user.role === 'Super Admin'
+      ? {}
+      : { company_id: companyId };
+    const users = await User.find(userQuery).select('name email employeeId role').lean();
 
     const userMapByEmpId = {};
     const userMapById = {};
@@ -200,18 +207,18 @@ router.get('/', authenticateToken, async (req, res) => {
 });
 
 // POST /api/escalations/verify - One-click approval / override of an escalated item
-router.post('/verify', authenticateToken, async (req, res) => {
+router.post('/verify', authenticateToken, authenticateToken.requireManagerOrAdmin, async (req, res) => {
   try {
     const { id, entityType, note } = req.body;
-    if (!id || !entityType) {
+    if (typeof id !== 'string' || !id || !entityType) {
       return res.status(400).json({ error: 'Item ID and entityType are required' });
     }
 
     let updatedItem = null;
 
     if (entityType === 'Expense' || entityType === 'BenefitClaim') {
-      updatedItem = await Expense.findByIdAndUpdate(
-        id,
+      updatedItem = await Expense.findOneAndUpdate(
+        entityScope(req, id),
         {
           $set: {
             status: 'approved',
@@ -224,8 +231,8 @@ router.post('/verify', authenticateToken, async (req, res) => {
         syncExpense(updatedItem).catch(e => console.warn('[neo4j] sync expense note:', e.message));
       }
     } else if (entityType === 'Invoice') {
-      updatedItem = await Invoice.findByIdAndUpdate(
-        id,
+      updatedItem = await Invoice.findOneAndUpdate(
+        entityScope(req, id),
         {
           $set: {
             status: 'approved',
@@ -235,8 +242,8 @@ router.post('/verify', authenticateToken, async (req, res) => {
         { returnDocument: 'after' }
       );
     } else if (entityType === 'Approval') {
-      updatedItem = await Approval.findByIdAndUpdate(
-        id,
+      updatedItem = await Approval.findOneAndUpdate(
+        { ...entityScope(req, id), status: 'pending' },
         {
           $set: {
             status: 'approved',
@@ -246,6 +253,8 @@ router.post('/verify', authenticateToken, async (req, res) => {
         },
         { returnDocument: 'after' }
       );
+    } else {
+      return res.status(400).json({ error: 'Unsupported escalation entity type' });
     }
 
     if (!updatedItem) {
@@ -264,18 +273,18 @@ router.post('/verify', authenticateToken, async (req, res) => {
 });
 
 // POST /api/escalations/reject - Reject an escalated item with audit reason
-router.post('/reject', authenticateToken, async (req, res) => {
+router.post('/reject', authenticateToken, authenticateToken.requireManagerOrAdmin, async (req, res) => {
   try {
     const { id, entityType, reason } = req.body;
-    if (!id || !entityType) {
+    if (typeof id !== 'string' || !id || !entityType) {
       return res.status(400).json({ error: 'Item ID and entityType are required' });
     }
 
     let updatedItem = null;
 
     if (entityType === 'Expense' || entityType === 'BenefitClaim') {
-      updatedItem = await Expense.findByIdAndUpdate(
-        id,
+      updatedItem = await Expense.findOneAndUpdate(
+        entityScope(req, id),
         {
           $set: {
             status: 'rejected',
@@ -288,8 +297,8 @@ router.post('/reject', authenticateToken, async (req, res) => {
         syncExpense(updatedItem).catch(e => console.warn('[neo4j] sync expense note:', e.message));
       }
     } else if (entityType === 'Invoice') {
-      updatedItem = await Invoice.findByIdAndUpdate(
-        id,
+      updatedItem = await Invoice.findOneAndUpdate(
+        entityScope(req, id),
         {
           $set: {
             status: 'rejected',
@@ -299,8 +308,8 @@ router.post('/reject', authenticateToken, async (req, res) => {
         { returnDocument: 'after' }
       );
     } else if (entityType === 'Approval') {
-      updatedItem = await Approval.findByIdAndUpdate(
-        id,
+      updatedItem = await Approval.findOneAndUpdate(
+        { ...entityScope(req, id), status: 'pending' },
         {
           $set: {
             status: 'rejected',
@@ -310,6 +319,8 @@ router.post('/reject', authenticateToken, async (req, res) => {
         },
         { returnDocument: 'after' }
       );
+    } else {
+      return res.status(400).json({ error: 'Unsupported escalation entity type' });
     }
 
     if (!updatedItem) {

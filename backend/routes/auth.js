@@ -3,6 +3,7 @@ const router = express.Router();
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const Company = require('../models/Company');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'talfyn_super_secret_key_123!';
 
@@ -23,6 +24,17 @@ router.post('/login', async (req, res) => {
     const isMatch = await bcrypt.compare(password, user.password_hash);
     if (!isMatch) {
       return res.status(401).json({ detail: 'Incorrect email or password' });
+    }
+
+    if (user.status && user.status.toLowerCase() !== 'active') {
+      return res.status(401).json({ detail: 'Incorrect email or password' });
+    }
+
+    if (user.company_id && user.role !== 'Super Admin') {
+      const company = await Company.findById(user.company_id).select('status');
+      if (!company || (company.status && company.status.toLowerCase() !== 'active')) {
+        return res.status(401).json({ detail: 'Incorrect email or password' });
+      }
     }
 
     const token = jwt.sign(

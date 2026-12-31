@@ -570,9 +570,11 @@ router.get('/:id', authenticateToken, async (req, res) => {
 });
 
 // GET: Direct Binary Document Streaming with cross-directory path resolution
-router.get('/:id/file', async (req, res) => {
+router.get('/:id/file', authenticateToken, async (req, res) => {
   try {
-    const invoice = await Invoice.findById(req.params.id);
+    const query = { _id: req.params.id };
+    if (req.user.role !== 'Super Admin') query.companyId = req.user.company_id;
+    const invoice = await Invoice.findOne(query);
     if (!invoice) return res.status(404).send('Invoice not found');
 
     const fileName = invoice.fileUrl ? path.basename(invoice.fileUrl) : (invoice.fileName || '');

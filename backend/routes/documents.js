@@ -179,8 +179,13 @@ router.get('/:id', authenticateToken, async (req, res) => {
     const { id } = req.params;
     const companyId = req.user.company_id;
 
-    // Check Document collection first
-    let doc = await Document.findById(id).lean();
+    const isSuperAdmin = req.user.role === 'Super Admin';
+
+    // Company users can view their own documents and shared platform documents.
+    const documentQuery = isSuperAdmin
+      ? { _id: id }
+      : { _id: id, companyId: { $in: [companyId, 'all'] } };
+    let doc = await Document.findOne(documentQuery).lean();
     if (doc) {
       return res.json({
         id: doc._id.toString(),
@@ -202,7 +207,8 @@ router.get('/:id', authenticateToken, async (req, res) => {
     }
 
     // Check Invoice collection
-    let inv = await Invoice.findOne({ _id: id, companyId }).populate('uploadedBy', 'name email').lean();
+    const invoiceQuery = isSuperAdmin ? { _id: id } : { _id: id, companyId };
+    let inv = await Invoice.findOne(invoiceQuery).populate('uploadedBy', 'name email').lean();
     if (inv) {
       return res.json({
         id: inv._id.toString(),

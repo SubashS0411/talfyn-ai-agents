@@ -33,7 +33,9 @@ router.get('/', authenticateToken, async (req, res) => {
         amount: fa.amount || 0,
         vendor: fa.vendor || 'Flagged Entity',
         anomalyScore: fa.anomalyScore || 0.89,
-        status: fa.status || 'active',
+        status: fa.status === 'dismissed'
+          ? 'dismissed'
+          : (fa.status === 'escalated' || fa.status === 'investigating' ? 'escalated' : 'active'),
         date: fa.createdAt
       });
     });
@@ -64,7 +66,7 @@ router.get('/', authenticateToken, async (req, res) => {
             amount: Number(inv.extractedData?.grandTotal || inv.extractedData?.amount || 0),
             vendor: inv.extractedData?.vendor || 'Unknown Vendor',
             anomalyScore: inv.extractedData?.confidence ? Number((1 - inv.extractedData.confidence).toFixed(2)) : 0.85,
-            status: inv.status === 'rejected' ? 'dismissed' : 'active',
+            status: inv.riskAlertStatus || (inv.status === 'rejected' ? 'dismissed' : 'active'),
             date: inv.createdAt
           });
         });
@@ -97,7 +99,7 @@ router.get('/', authenticateToken, async (req, res) => {
             amount: Number(exp.amount || 0),
             vendor: exp.merchant || exp.category || 'Employee Expense',
             anomalyScore: 0.82,
-            status: exp.status === 'rejected' ? 'dismissed' : 'active',
+            status: exp.riskAlertStatus || (exp.status === 'rejected' ? 'dismissed' : 'active'),
             date: exp.createdAt
           });
         });
@@ -150,35 +152,54 @@ router.get('/', authenticateToken, async (req, res) => {
   }
 });
 
+function alertEntityScope(req, id) {
+  const scope = { _id: id };
+  if (req.user.role !== 'Super Admin') scope.companyId = req.user.company_id;
+  return scope;
+}
+
 // PUT: Dismiss an alert as false alarm
-router.put('/:id/dismiss', authenticateToken, async (req, res) => {
+router.put('/:id/dismiss', authenticateToken, authenticateToken.requireManagerOrAdmin, async (req, res) => {
   try {
     const { id } = req.params;
     const baseId = id.split('-')[0];
 
-    // Try finding in FraudAlert
-    await FraudAlert.findByIdAndUpdate(baseId, { status: 'dismissed' }).catch(() => null);
-
-    // If invoice, update status or clear risk flag if desired
-    await Invoice.findByIdAndUpdate(baseId, { risk_level: 'low' }).catch(() => null);
+    const scope = alertEntityScope(req, baseId);
+    const [fraudAlert, invoice, expense] = await Promise.all([
+      FraudAlert.findOneAndUpdate(scope, { status: 'dismissed' }, { returnDocument: 'after' }),
+      Invoice.findOneAndUpdate(scope, { riskAlertStatus: 'dismissed' }, { returnDocument: 'after' }),
+      Expense.findOneAndUpdate(scope, { riskAlertStatus: 'dismissed' }, { returnDocument: 'after' })
+    ]);
+    if (!fraudAlert && !invoice && !expense) {
+      return res.status(404).json({ error: 'Risk alert not found or access denied' });
+    }
 
     res.json({ success: true, message: 'Threat alert marked as dismissed / verified safe.' });
   } catch (err) {
+    console.error('[fraud-risk] dismiss error:', err);
     res.status(500).json({ error: 'Failed to dismiss risk alert' });
   }
 });
 
 // PUT: Escalate an alert
-router.put('/:id/escalate', authenticateToken, async (req, res) => {
+router.put('/:id/escalate', authenticateToken, authenticateToken.requireManagerOrAdmin, async (req, res) => {
   try {
     const { id } = req.params;
     const baseId = id.split('-')[0];
 
-    await Invoice.findByIdAndUpdate(baseId, { status: 'escalated' }).catch(() => null);
-    await FraudAlert.findByIdAndUpdate(baseId, { status: 'escalated' }).catch(() => null);
+    const scope = alertEntityScope(req, baseId);
+    const [fraudAlert, invoice, expense] = await Promise.all([
+      FraudAlert.findOneAndUpdate(scope, { status: 'escalated' }, { returnDocument: 'after' }),
+      Invoice.findOneAndUpdate(scope, { riskAlertStatus: 'escalated' }, { returnDocument: 'after' }),
+      Expense.findOneAndUpdate(scope, { riskAlertStatus: 'escalated' }, { returnDocument: 'after' })
+    ]);
+    if (!fraudAlert && !invoice && !expense) {
+      return res.status(404).json({ error: 'Risk alert not found or access denied' });
+    }
 
     res.json({ success: true, message: 'Threat alert escalated directly to CFO and Compliance Officer.' });
   } catch (err) {
+    console.error('[fraud-risk] escalate error:', err);
     res.status(500).json({ error: 'Failed to escalate alert' });
   }
 });

@@ -78,14 +78,28 @@ router.get('/employees', authenticateToken, async (req, res) => {
 // Update an employee's role
 router.put('/employees/:id/role', authenticateToken, authenticateToken.requireAdmin, async (req, res) => {
   try {
-    const { role } = req.body;
+    const roleAliases = new Map([
+      ['employee', 'Employee'],
+      ['auditor', 'Auditor'],
+      ['finance manager', 'Finance Manager'],
+      ['manager', 'Manager'],
+      ['company admin', 'Company Admin']
+    ]);
+    const role = roleAliases.get(String(req.body?.role || '').trim().toLowerCase());
+    if (!role) {
+      return res.status(400).json({ error: 'Role must be Employee, Auditor, Finance Manager, Manager, or Company Admin.' });
+    }
+
     const user = await User.findOne({ _id: req.params.id, company_id: req.user.company_id });
     if (!user) return res.status(404).json({ error: 'Employee not found' });
     
     user.role = role;
     await user.save();
     
-    res.json({ message: 'Role updated successfully', user });
+    res.json({
+      message: 'Role updated successfully',
+      user: { id: user._id, name: user.name, email: user.email, role: user.role, company_id: user.company_id }
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

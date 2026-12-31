@@ -28,6 +28,15 @@ let _orchestratorWorker = null;
 let _orchestratorProcessor = null;
 let _redisAvailable = false;
 
+function withTimeout(promise, timeoutMs, operation) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${operation} timed out after ${timeoutMs}ms`)), timeoutMs);
+  });
+
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
 // ─── Connection Management ───────────────────────────────────────────────────
 
 function getRedisConnection() {
@@ -126,7 +135,7 @@ async function isHealthy() {
   try {
     const conn = getRedisConnection();
     if (!conn) return false;
-    const pong = await conn.ping();
+    const pong = await withTimeout(conn.ping(), 1000, 'Redis health check');
     _redisAvailable = (pong === 'PONG');
     return _redisAvailable;
   } catch {
@@ -152,7 +161,7 @@ async function addFollowUpJob(jobData, opts = {}) {
   const healthy = await isHealthy();
   if (healthy && _queue) {
     try {
-      const job = await _queue.add('send-reminder', jobData, opts);
+      const job = await withTimeout(_queue.add('send-reminder', jobData, opts), 2000, 'BullMQ job enqueue');
       return { queued: true, jobId: job.id, mode: 'bullmq' };
     } catch (err) {
       console.warn('[queueService] BullMQ add job failed, using fallback:', err.message);

@@ -130,4 +130,3 @@ volumes:
   redis-data:
   neo4j-data:
   ollama:
-    external: true
