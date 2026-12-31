@@ -386,23 +386,24 @@ function startOrchestratorWorker(customProcessor) {
  */
 async function closeQueue() {
   if (_worker) {
-    await _worker.close().catch(() => null);
+    await withTimeout(_worker.close(), 1000, 'Payment worker shutdown').catch(() => null);
     _worker = null;
   }
   if (_orchestratorWorker) {
-    await _orchestratorWorker.close().catch(() => null);
+    await withTimeout(_orchestratorWorker.close(), 1000, 'Orchestrator worker shutdown').catch(() => null);
     _orchestratorWorker = null;
   }
   if (_queue) {
-    await _queue.close().catch(() => null);
+    await withTimeout(_queue.close(), 1000, 'Payment queue shutdown').catch(() => null);
     _queue = null;
   }
   if (_orchestratorQueue) {
-    await _orchestratorQueue.close().catch(() => null);
+    await withTimeout(_orchestratorQueue.close(), 1000, 'Orchestrator queue shutdown').catch(() => null);
     _orchestratorQueue = null;
   }
   if (_redisConnection) {
-    await _redisConnection.quit().catch(() => null);
+    const connection = _redisConnection;
+    await withTimeout(connection.quit(), 1000, 'Redis connection shutdown').catch(() => connection.disconnect());
     _redisConnection = null;
   }
 }

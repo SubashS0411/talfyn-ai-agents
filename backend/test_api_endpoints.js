@@ -181,6 +181,7 @@ async function runApiTests() {
     console.log('=====================================================');
   } finally {
     await new Promise(resolve => server.close(resolve));
+    await require('./services/queueService').closeQueue();
   }
 }
 
